@@ -14,7 +14,7 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | Labour market | `data.json` of the Jobmarkt site | |
 | Government debt | IMF World Economic Outlook, `api.imf.org` (SDMX) | 27 EU countries, USA, Japan, China, one definition for all: general government gross debt. New edition every April and October. Forecast years are left out. The older DataMapper address refuses scripts. |
 
-If a source fails or changes its format, its old file stays online, and the workflow reports an error.
+Each source group has its own file. If a request fails, the old file stays online and the run shows a warning; only after 5 days without success, or when a format changes, the workflow fails. `checked` in the files is the date of the last success, renewed at most every 3 days.
 
 ## Calculations
 

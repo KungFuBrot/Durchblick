@@ -131,8 +131,6 @@ function start(data) {
   polls = data.polls.map((poll) => ({ ...poll, parties: [...poll.parties].sort((a, b) => (size.get(b.key) ?? 0) - (size.get(a.key) ?? 0)) }));
   const topics = [...new Set(polls.flatMap((p) => p.topics))].sort((a, b) => a.localeCompare(b, "de"));
   $("topic").append(...topics.map((t) => el("option", { value: t }, t)));
-  renderNews(data.news);
-  renderSessions(data.sessions);
   renderPolls();
   $("stand").textContent = `Stand: ${longDate(data.generated_at)}.`;
   for (const id of ["search", "topic", "result"]) $(id).addEventListener("input", () => { shown = PAGE; renderPolls(); });
@@ -141,3 +139,4 @@ function start(data) {
 
 registerApp();
 loadData("politik").then(start).catch(showError);
+loadData("aktuell").then((data) => { renderNews(data.news); renderSessions(data.sessions); }).catch(showError);

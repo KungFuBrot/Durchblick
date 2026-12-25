@@ -167,3 +167,12 @@ test("parameters are not outdated", () => {
   const age = (Date.now() - Date.parse(PARAMS.asOf)) / 864e5;
   assert.ok(age < 370, `benefit rules were last checked ${Math.round(age)} days ago - see docs/technical.md`);
 });
+
+test("exported amounts and app test cases are up to date (node scripts/export_rules.mjs)", async () => {
+  const { vectors } = await import("../scripts/export_rules.mjs");
+  const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  assert.deepEqual(read("../public/data/leistungen.json").params, JSON.parse(JSON.stringify(PARAMS)));
+  const { texts, cases } = read("../app/test/rules_vectors.json");
+  const stored = cases.map((c) => ({ input: c.input, results: c.results.map(([id, status, amount, text]) => [id, status, amount, texts[text]]) }));
+  assert.deepEqual(stored, JSON.parse(JSON.stringify(vectors())));
+});

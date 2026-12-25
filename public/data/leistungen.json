@@ -1,0 +1,204 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-25T09:10:24Z",
+ "params": {
+  "asOf": "2026-12-25",
+  "validFor": "Januar 2027",
+  "standardRate": {
+   "single": 563,
+   "partner": 506,
+   "adultChild": 451,
+   "age14to17": 471,
+   "age6to13": 390,
+   "age0to5": 357
+  },
+  "childBonus": 25,
+  "singleParentExtra": {
+   "low": 0.36,
+   "perChild": 0.12,
+   "max": 0.6
+  },
+  "pregnancyExtra": 0.17,
+  "assetsSgb2": [
+   [
+    0,
+    5000
+   ],
+   [
+    30,
+    10000
+   ],
+   [
+    40,
+    12500
+   ],
+   [
+    50,
+    20000
+   ]
+  ],
+  "assetsSgb12": {
+   "adult": 10000,
+   "child": 500
+  },
+  "childBenefit": 259,
+  "childSupplement": {
+   "max": 304,
+   "minIncomeCouple": 900,
+   "minIncomeSingle": 600,
+   "taper": 0.45,
+   "assetsFirst": 40000,
+   "assetsNext": 15000
+  },
+  "advanceMaintenance": {
+   "age0to5": 238,
+   "age6to11": 312,
+   "age12to17": 410,
+   "minIncome": 600
+  },
+  "careAllowance": {
+   "2": 347,
+   "3": 599,
+   "4": 800,
+   "5": 990
+  },
+  "parentalAllowance": {
+   "min": 300,
+   "max": 1800,
+   "incomeLimit": 175000
+  },
+  "housing": {
+   "minimum": 15,
+   "assetsFirst": 60000,
+   "assetsNext": 30000,
+   "assetsMax": 120000,
+   "maxRent": [
+    [
+     361,
+     408,
+     456,
+     511,
+     562,
+     615,
+     677
+    ],
+    [
+     437,
+     493,
+     551,
+     619,
+     680,
+     745,
+     820
+    ],
+    [
+     521,
+     587,
+     657,
+     737,
+     809,
+     887,
+     975
+    ],
+    [
+     608,
+     686,
+     766,
+     858,
+     946,
+     1035,
+     1139
+    ],
+    [
+     694,
+     782,
+     875,
+     982,
+     1080,
+     1183,
+     1302
+    ]
+   ],
+   "maxRentExtra": [
+    82,
+    94,
+    106,
+    119,
+    129,
+    149,
+    163
+   ],
+   "heating": [
+    110.4,
+    142.6,
+    170.2,
+    197.8,
+    225.4
+   ],
+   "heatingExtra": 27.6,
+   "climate": [
+    19.2,
+    24.8,
+    29.6,
+    34.4,
+    39.2
+   ],
+   "climateExtra": 4.8,
+   "a": [
+    0.04,
+    0.03,
+    0.02,
+    0.01,
+    0,
+    -0.01,
+    -0.02,
+    -0.03
+   ],
+   "b": [
+    0.0004797,
+    0.0003571,
+    0.0002917,
+    0.0002163,
+    0.0001907,
+    0.0001722,
+    0.0001592,
+    0.0001583
+   ],
+   "c": [
+    0.0000408,
+    0.0000304,
+    0.0000245,
+    0.0000176,
+    0.0000172,
+    0.0000166,
+    0.0000165,
+    0.0000165
+   ],
+   "singleParentAllowance": 110,
+   "workExpenses": 102.5,
+   "pensionExpenses": 8.5,
+   "minRent": [
+    54,
+    67,
+    79,
+    92,
+    103,
+    103,
+    115,
+    128
+   ],
+   "minIncome": [
+    396,
+    679,
+    906,
+    1132,
+    1358,
+    1585,
+    1811,
+    2037
+   ],
+   "minijob": 633,
+   "taxFrom": 1450
+  }
+ }
+}

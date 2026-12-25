@@ -2,8 +2,9 @@
 
 Standard library only. Sources, checks and formats: docs/technical.md
 
-Exit codes: 0 ok, 1 network problem, 2 a source changed its format.
+Exit codes: 0 ok, 1 a source could not be reached for days, 2 a source changed its format.
 On errors in one area its old file stays untouched; the other areas are still updated.
+A single failed request is normal and only a warning: the next run is a few hours away.
 """
 from __future__ import annotations
 
@@ -271,7 +272,7 @@ def session_item(item: dict) -> dict | None:
     }
 
 
-def update_politics(previous: dict | None) -> dict:
+def update_votes(previous: dict | None) -> dict:
     polls = aw_list(f"polls?field_legislature={PARLIAMENT_PERIOD}&sort_by=field_poll_date&sort_direction=desc")
     # The API returns votes of the same day in changing order; a fixed one avoids empty commits.
     polls.sort(key=lambda p: (p["field_poll_date"], p["id"]), reverse=True)
@@ -297,6 +298,11 @@ def update_politics(previous: dict | None) -> dict:
             PARTIAL.write_text(json.dumps({"polls": [{"id": i, "parties": p} for i, p in known.items()]}), "utf-8")
 
     PARTIAL.unlink(missing_ok=True)
+    # Titles, texts and the reading are rebuilt every time, only the counts are reused.
+    return {"polls": [build_poll(p, known[p["id"]]) for p in polls]}
+
+
+def update_news(previous: dict | None) -> dict:
     sessions = {}  # supplements repeat the same meeting: keep one entry, preferably with a time
     for s in filter(None, map(session_item, fetch_feed("tagesordnungen"))):
         old = sessions.get((s["committee"], s["date"]))
@@ -305,8 +311,6 @@ def update_politics(previous: dict | None) -> dict:
         elif s["public"]:
             old["public"] = True
     return {
-        # Titles, texts and the reading are rebuilt every time, only the counts are reused.
-        "polls": [build_poll(p, known[p["id"]]) for p in polls],
         "news": [news_item(i) for i in fetch_feed("hib")],
         "sessions": sorted(sessions.values(), key=lambda s: (s["date"], s["time"])),
     }
@@ -512,32 +516,51 @@ def read_json(path: Path) -> dict | None:
     return json.loads(path.read_text("utf-8")) if path.exists() else None
 
 
-def write_if_changed(path: Path, content: dict, previous: dict | None) -> bool:
-    """generated_at only moves when the content does, so there are no empty commits."""
-    old = {k: v for k, v in (previous or {}).items() if k not in ("schema_version", "generated_at")}
-    if old == json.loads(json.dumps(content)):
-        return False
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+META = ("schema_version", "generated_at", "checked")
+CONFIRM_AFTER = 3  # days until unchanged data is confirmed in the file, to keep commits rare
+STALE_AFTER = 5    # days without a successful check until the workflow reports an error
+
+
+def days_since_check(previous: dict | None) -> int:
+    return (date.today() - date.fromisoformat(previous["checked"])).days if previous and "checked" in previous else 999
+
+
+def write_if_changed(path: Path, content: dict, previous: dict | None) -> str:
+    """generated_at only moves when the content does; checked also when it is old."""
+    old = {k: v for k, v in (previous or {}).items() if k not in META}
+    changed = old != json.loads(json.dumps(content))
+    if not changed and days_since_check(previous) < CONFIRM_AFTER:
+        return "unchanged"
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if changed else previous["generated_at"]
     path.parent.mkdir(parents=True, exist_ok=True)
-    body = json.dumps({"schema_version": 1, "generated_at": stamp, **content}, ensure_ascii=False, indent=1)
+    body = json.dumps({"schema_version": 1, "generated_at": stamp, "checked": date.today().isoformat(), **content}, ensure_ascii=False, indent=1)
     path.write_text(body + "\n", "utf-8", newline="\n")
-    return True
+    return "updated" if changed else "confirmed"
+
+
+UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy), ("schulden", update_debt))
+
+
+def failed_host(error: Exception) -> str:
+    return urllib.parse.urlsplit(getattr(error, "url", "") or "").hostname or "source"
 
 
 def main() -> int:
     code = 0
-    for name, update in (("politik", update_politics), ("wirtschaft", update_economy), ("schulden", update_debt)):
+    for name, update in UPDATES:
         path = OUT / f"{name}.json"
         previous = read_json(path)
         try:
-            changed = write_if_changed(path, update(previous), previous)
-            print(f"{name}.json {'updated' if changed else 'unchanged'}")
+            print(f"{name}.json {write_if_changed(path, update(previous), previous)}")
         except (FormatError, KeyError, IndexError, TypeError, ValueError, ET.ParseError) as e:
             print(f"::error::{name}: unexpected format, old data kept: {type(e).__name__}: {e}", file=sys.stderr)
             code = 2
         except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
-            print(f"::error::{name}: network, old data kept: {e}", file=sys.stderr)
-            code = code or 1
+            days = days_since_check(previous)
+            level = "error" if days > STALE_AFTER else "warning"
+            print(f"::{level}::{name}: {failed_host(e)} not reachable, data from {days} days ago kept: {e}", file=sys.stderr)
+            if level == "error":
+                code = code or 1
     return code
 
 

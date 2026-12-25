@@ -82,7 +82,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # Sends the usual GitHub mail when a source could not be read.
+  # Sends the usual GitHub mail when a source changed its format or has been unreachable for days.
   report:
     needs: update
     if: needs.update.outputs.data_ok != 'true'

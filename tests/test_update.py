@@ -3,8 +3,10 @@ import contextlib
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -121,6 +123,38 @@ class Debt(unittest.TestCase):
         rows = [{"eu": True, "ratio": [100, 100], "gdp_usd": [1, 1]}, {"eu": True, "ratio": [50, None], "gdp_usd": [3, 3]},
                 {"eu": False, "ratio": [900, 900], "gdp_usd": [9, 9]}]
         self.assertEqual(u.eu_ratio(rows, 2), [62.5, None])
+
+
+class Writing(unittest.TestCase):
+    def write(self, previous, content):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "x.json"
+            return u.write_if_changed(path, content, previous), json.loads(path.read_text("utf-8")) if path.exists() else None
+
+    def previous(self, days, **content):
+        checked = (u.date.today() - u.timedelta(days=days)).isoformat()
+        return {"schema_version": 1, "generated_at": "2026-01-01T00:00:00Z", "checked": checked, **content}
+
+    def test_unchanged_recent_data_is_not_written(self):
+        self.assertEqual(self.write(self.previous(2, a=1), {"a": 1}), ("unchanged", None))
+
+    def test_unchanged_old_data_is_confirmed_without_new_date(self):
+        state, data = self.write(self.previous(3, a=1), {"a": 1})
+        self.assertEqual((state, data["generated_at"], data["checked"]), ("confirmed", "2026-01-01T00:00:00Z", u.date.today().isoformat()))
+
+    def test_new_data_gets_a_new_date(self):
+        state, data = self.write(self.previous(0, a=1), {"a": 2})
+        self.assertEqual((state, data["a"]), ("updated", 2))
+        self.assertNotEqual(data["generated_at"], "2026-01-01T00:00:00Z")
+
+    def test_exit_codes(self):
+        def fail(_):
+            raise u.urllib.error.HTTPError("https://example.org/x", 403, "Forbidden", None, None)
+        for days, code in ((1, 0), (6, 1)):
+            with self.subTest(days), contextlib.redirect_stderr(io.StringIO()) as log, \
+                    mock.patch.object(u, "UPDATES", (("x", fail),)), mock.patch.object(u, "read_json", return_value=self.previous(days)):
+                self.assertEqual(u.main(), code)
+                self.assertIn("example.org", log.getvalue())
 
 
 class PublishedData(unittest.TestCase):

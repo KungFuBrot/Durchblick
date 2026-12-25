@@ -1,0 +1,201 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-25T08:40:34Z",
+ "checked": "2026-12-25",
+ "news": [
+  {
+   "title": "Auskünfte der Bundesregierung zu den Nord-Stream-Leitungen",
+   "text": "Frühere und gegenwärtige Auskünfte der Bundesregierung zu den Nord-Stream-Leitungen sind Thema einer Kleinen Anfrage der AfD-Fraktion.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247178",
+   "date": "2026-12-23",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Unterhaltsvorschuss in den Jahren 2020 bis 2026",
+   "text": "Daten zu Umsetzung und Hürden des Unterhaltsvorschussgesetzes sind Thema einer Antwort der Bundesregierung auf eine Kleine Anfrage der AfD-Fraktion.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247166",
+   "date": "2026-12-23",
+   "topic": "Bildung, Familie, Senioren, Frauen und Jugend",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Kostentreiber beim Wohnungsbau",
+   "text": "Die Bundesregierung schreibt in einer Antwort auf eine AfD-Anfrage, dass sie auf wesentliche Kostentreiber im Wohnungsbau wie Finanzierungs- und Materialkosten keinen Einfluss hat.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247158",
+   "date": "2026-12-23",
+   "topic": "Wohnen, Stadtentwicklung, Bauwesen und Kommunen",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Transmänner\" und \"Transfrauen\" in Kriminalstatisktik",
+   "text": "Wie viele Straftatatverdächtige 2025 \"Transmänner\" bzw. \"Transfrauen\" waren, wird laut Bundesregierung nicht in der Polizeilichen Kriminalstatistik erfasst. Das antwortet sie der AfD-Fraktion.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247168",
+   "date": "2026-12-23",
+   "topic": "Inneres",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Organ- und Gewebespenden in Deutschland",
+   "text": "Nach der Zahl der Organspender seit 2015, denen mindestens ein Organ entnommen und transplantiert wurde, erkundigt sich die AfD-Fraktion in einer Kleinen Anfrage (21/9961(Dokument, öffnet ein neues Fenster)).",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247174",
+   "date": "2026-12-23",
+   "topic": "Gesundheit",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Umsetzung des deutsch-italienischen Aktionsplans",
+   "text": "Die Umsetzung des am 23. Januar 2026 unterzeichneten deutsch-italienischen Aktionsplans erläutert die Bundesregierung in einer Antwort auf eine Kleine Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247162",
+   "date": "2026-12-23",
+   "topic": "Auswärtiges",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Phosphorversorgung und -rückgewinnung in Deutschland",
+   "text": "Die staatlich geförderte Phosphorrückgewinnung und die Phosphorversorgung Deutschlands thematisiert die AfD-Fraktion in einer Kleinen Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247176",
+   "date": "2026-12-23",
+   "topic": "Umwelt, Klimaschutz, Naturschutz und nukleare Sicherheit",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Juristische Expertise in Bundesministerien",
+   "text": "In Bundesministerien und nachgeordneten Behörden beschäftigte Juristinnen und Juristen sowie die Heranziehung externer rechtlicher Expertise ist Thema einer Antwort auf eine AfD-Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247164",
+   "date": "2026-12-23",
+   "topic": "Digitales und Staatsmodernisierung",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Finanzierungsmöglichkeiten für Startups und Scaleups",
+   "text": "Die Finanzierungsmöglichkeiten für Startups und Scaleups in Deutschland bleiben trotz ihrer positiven Entwicklung im internationalen Vergleich ausbaufähig, antwortet die Bundesregierung der AfD.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247170",
+   "date": "2026-12-23",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Zahlungen an die Vereinten Nationen thematisiert",
+   "text": "Die AfD-Fraktion verlangt in einer Kleinen Anfrage eine detaillierte Aufschlüsselung der Zahlungen des Bundes an die Einrichtungen der Vereinten Nationen seit 2020.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247180",
+   "date": "2026-12-23",
+   "topic": "Auswärtiges",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Folgen der Ausschreibungen in der Hilfsmittelversorgung",
+   "text": "Die Versorgungssicherheit, Preisbildung und Marktstrukturen bei der Wiedereinführung von Ausschreibungen in der Hilfsmittelversorgung sind Thema einer Kleinen Anfrage der AfD-Fraktion.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247172",
+   "date": "2026-12-23",
+   "topic": "Bundestagsnachrichten",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Investitionsfonds für Wohnungsbau wird aufgelegt",
+   "text": "Die KfW ist von der Bundesregierung beauftragt worden, einen Investitionsfonds für Wohnungsbau aufzulegen, heißt es in der Antwort auf eine AfD-Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247160",
+   "date": "2026-12-23",
+   "topic": "Wohnen, Stadtentwicklung, Bauwesen und Kommunen",
+   "kind": "Antwort"
+  },
+  {
+   "title": "AfD fragt nach Ausgaben zum Schutz von IT-Systemen",
+   "text": "Die AfD-Fraktion hat eine weitere Kleine Anfrage zur Bereichsausnahme von der Schuldenbremse für Ausgaben zum Schutz informationstechnischer Systeme im Forschungsetat vorgelegt.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247138",
+   "date": "2026-12-23",
+   "topic": "Forschung, Technologie, Raumfahrt und Technikfolgenabschätzung",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Bund überprüft Gesetz zum Schutz vor Kinderehen",
+   "text": "Das BMJV evaluiert derzeit die praktischen Auswirkungen des im Jahr 2024 verabschiedeten Gesetzes zum Schutz Minderjähriger bei Auslandsehen, wie aus einer Antwort auf AfD-Anfrage hervorgeht.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247126",
+   "date": "2026-12-23",
+   "topic": "Recht und Verbraucherschutz",
+   "kind": "Antwort"
+  },
+  {
+   "title": "AfD fragt zu Ausgaben aus Infrastruktur-Sondervermögen",
+   "text": "Nach welchen Kriterien die Regierung Ausgaben aus dem Sondervermögen Infrastruktur und Klimaneutralität als Investitionen im Sinne des Grundgesetzes einstuft, will die AfD in einer Kleinen Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247148",
+   "date": "2026-12-23",
+   "topic": "Haushalt",
+   "kind": "Kleine Anfrage"
+  }
+ ],
+ "sessions": [
+  {
+   "committee": "Haushalt",
+   "title": "Haushalt: 2. Änderungs-/Ergänzungsmitteilung zur 58. Sitzung am 16. Dezember 2026",
+   "date": "2026-12-16",
+   "time": "",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1245778/to_058_aend-erg2.pdf"
+  },
+  {
+   "committee": "Bildung, Familie",
+   "title": "Bildung, Familie: 4. Änderungs-/Ergänzungsmitteilung zur 39. Sitzung am 16. Dezember 2026",
+   "date": "2026-12-16",
+   "time": "",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1245464/a13-39-TO-4-Erg.pdf"
+  },
+  {
+   "committee": "Finanzen",
+   "title": "Finanzen: 57. Sitzung des Finanzausschusses am Mittwoch, 16. Dezember 2026, 8:30 Uhr - 4. Änderungs-/Ergänzungsmitteilung",
+   "date": "2026-12-16",
+   "time": "08:30",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1245468/to-57-4-EM.pdf"
+  },
+  {
+   "committee": "Wirtschaft, Energie",
+   "title": "Wirtschaft, Energie: 2. Änderungs-/Ergänzungsmitteilung zur 62. Sitzung am Mittwoch, den 16. Dezember 2026, 10:30 Uhr, Paul-Löbe-Haus, Sitzungssaal PLH E.200 - nicht öffentlich",
+   "date": "2026-12-16",
+   "time": "10:30",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1245466/to_62_16-12-2026_2-ergaenzung.pdf"
+  },
+  {
+   "committee": "Inneres",
+   "title": "Inneres: 52. Sitzung am Mittwoch, dem 16. Dezember 2026, 10.30 Uhr - 2. Ergänzung - nicht öffentlich",
+   "date": "2026-12-16",
+   "time": "10:30",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1245454/TO-052-Sitzung-16-12-2026-2-Ergaenzung-um.pdf"
+  },
+  {
+   "committee": "Bauwesen, Bau, Wohnen, Kommunen, Städtebau, Stadtentwicklung",
+   "title": "Bauwesen, Bau, Wohnen, Kommunen, Städtebau, Stadtentwicklung: 38. Sitzung am Mittwoch, 16. Dezember 2026, 11:30 Uhr - 3. Ergänzungsmitteilung",
+   "date": "2026-12-16",
+   "time": "11:30",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1245206/38-Sitzung-16-12-2026-TO-3-E.pdf"
+  },
+  {
+   "committee": "Digitales, Staatsmodernisierung",
+   "title": "Digitales, Staatsmodernisierung: Tagesordnung der 40. Sitzung des Ausschusses für Digitales und Staatsmodernisierung am Mittwoch, dem 16. Dezember 2026, 14.30 Uhr",
+   "date": "2026-12-16",
+   "time": "14:30",
+   "public": false,
+   "url": "https://www.bundestag.de/resource/blob/1244388/TO-40-Sitzung.pdf"
+  },
+  {
+   "committee": "Wirtschaft, Energie",
+   "title": "Wirtschaft, Energie: 63. Sitzung am Dienstag, den 12. Januar 2027, 13:00 Uhr, Paul-Löbe-Haus, Sitzungssaal PLH E.300 - öffentlich",
+   "date": "2027-01-12",
+   "time": "13:00",
+   "public": true,
+   "url": "https://www.bundestag.de/resource/blob/1245914/to_63_12-01-2027_oeA_Einfuehrung_einer_Gasreserve.pdf"
+  },
+  {
+   "committee": "Gesundheit",
+   "title": "Gesundheit: 74. Sitzung des Ausschusses für Gesundheit am Mittwoch, dem 13. Januar 2027, 16:00 Uhr - öffentlich",
+   "date": "2027-01-13",
+   "time": "16:00",
+   "public": true,
+   "url": "https://www.bundestag.de/resource/blob/1246948/to_074.pdf"
+  }
+ ]
+}
