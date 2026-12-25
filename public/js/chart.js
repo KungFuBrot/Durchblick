@@ -1,0 +1,154 @@
+/* Two small SVG charts (lines, columns) with crosshair, tooltip and keyboard control. */
+import { el, svg } from "./common.js";
+
+const HEIGHT = 300;
+const PAD = { top: 14, bottom: 28, left: 44 };
+
+function ticks(low, high, count = 5) {
+  const raw = (high - low) / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * power).find((s) => s >= raw);
+  const first = Math.floor(low / step + 1e-9) * step;
+  const list = [];
+  for (let v = first; v < high + step * 0.999; v += step) list.push(Number(v.toFixed(6)));
+  return list;
+}
+
+/** Move end labels apart so they never overlap; they stay in the order of their lines. */
+function spread(labels, gap, low, high) {
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + gap);
+  const overflow = labels.length ? labels.at(-1).y - high : 0;
+  if (overflow > 0) for (const l of labels) l.y -= overflow;
+  for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - gap);
+  for (const l of labels) l.y = Math.max(low, l.y);
+}
+
+/**
+ * options: rows [{period, ...}], series [{key, name, color}], type "line" | "column",
+ *          format(value), label(period), yearOf(period), zero (axis starts at 0), title
+ */
+export function chart(host, options) {
+  const draw = () => render(host, options);
+  let width = 0;
+  new ResizeObserver(() => {
+    if (Math.abs(host.clientWidth - width) < 2) return;
+    width = host.clientWidth;
+    draw();
+  }).observe(host);
+}
+
+function render(host, { rows, series, type = "line", format, label, yearOf, zero = false, title }) {
+  const width = Math.max(280, host.clientWidth);
+  const narrow = width < 560;
+  const direct = type === "line" && !narrow;
+  const right = direct ? 118 : 12;
+  const plot = { x0: PAD.left, x1: width - right, y0: PAD.top, y1: HEIGHT - PAD.bottom };
+
+  const values = rows.flatMap((r) => series.map((s) => r[s.key]).filter((v) => v !== null && v !== undefined));
+  const scale = ticks(zero ? Math.min(0, ...values) : Math.min(...values), Math.max(...values));
+  const [low, high] = [scale[0], scale.at(-1)];
+  const y = (v) => plot.y1 - ((v - low) / (high - low)) * (plot.y1 - plot.y0);
+  const band = (plot.x1 - plot.x0) / rows.length;
+  const x = type === "column" ? (i) => plot.x0 + band * (i + 0.5)
+    : (i) => plot.x0 + (i / (rows.length - 1)) * (plot.x1 - plot.x0);
+
+  const root = svg("svg", { viewBox: `0 0 ${width} ${HEIGHT}`, role: "img", "aria-label": title, tabindex: 0 });
+  for (const t of scale) {
+    root.append(svg("line", { class: t === 0 && low < 0 ? "axis" : "grid", x1: plot.x0, x2: plot.x1, y1: y(t), y2: y(t) }),
+      svg("text", { x: plot.x0 - 9, y: y(t) + 4, "text-anchor": "end" }, format(t, true)));
+  }
+  // Year labels: first period of each year, thinned out until they fit
+  const years = rows.map((r, i) => ({ i, year: yearOf(r.period) })).filter((r, i, all) => i === 0 || all[i - 1].year !== r.year);
+  const every = Math.ceil(years.length / Math.max(2, (plot.x1 - plot.x0) / 52));
+  years.forEach(({ i, year }, n) => {
+    const crowded = n === 0 && years[1] && x(years[1].i) - x(i) < 40; // series starting late in a year
+    if (n % every === 0 && !crowded) root.append(svg("text", { x: x(i), y: HEIGHT - 8, "text-anchor": "middle" }, year));
+  });
+
+  const cross = svg("line", { class: "cross", y1: plot.y0, y2: plot.y1, visibility: "hidden" });
+  root.append(cross);
+
+  const bars = [];
+  if (type === "column") {
+    const w = Math.min(24, Math.max(2, band - 2));
+    rows.forEach((r, i) => {
+      const v = r[series[0].key];
+      const h = Math.abs(y(v) - y(0));
+      const radius = Math.min(4, w / 2, h);
+      const [left, zeroY, dir] = [x(i) - w / 2, y(0), v < 0 ? 1 : -1];
+      const d = `M${left} ${zeroY}v${dir * (h - radius)}q0 ${dir * radius} ${radius} ${dir * radius}h${w - 2 * radius}q${radius} 0 ${radius} ${-dir * radius}v${-dir * (h - radius)}z`;
+      bars.push(svg("path", { d, fill: v < 0 ? "var(--s2)" : series[0].color }));
+    });
+    root.append(...bars);
+  } else {
+    const ends = [];
+    for (const s of series) {
+      let d = "";
+      rows.forEach((r, i) => { d += `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(r[s.key]).toFixed(1)}`; });
+      const last = rows.at(-1)[s.key];
+      root.append(svg("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+        svg("circle", { cx: x(rows.length - 1), cy: y(last), r: 4.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
+      ends.push({ from: y(last), y: y(last), text: `${s.name} ${format(last)}`, color: s.color });
+    }
+    if (direct) {
+      spread(ends, 17, plot.y0 + 4, plot.y1);
+      for (const e of ends) {
+        root.append(svg("line", { x1: plot.x1 + 7, x2: plot.x1 + 17, y1: e.from, y2: e.y, stroke: e.color, "stroke-width": 1 }),
+          svg("text", { class: "end", x: plot.x1 + 21, y: e.y + 4 }, e.text));
+      }
+    }
+  }
+
+  const tip = el("div", { class: "tip", hidden: true });
+  let active = -1;
+  const show = (i) => {
+    active = Math.max(0, Math.min(rows.length - 1, i));
+    const px = x(active);
+    cross.setAttribute("x1", px);
+    cross.setAttribute("x2", px);
+    cross.setAttribute("visibility", type === "column" ? "hidden" : "visible");
+    bars.forEach((b, n) => b.setAttribute("opacity", n === active ? 1 : 0.55));
+    tip.replaceChildren(el("div", {}, el("span", {}, label(rows[active].period))), ...series.map((s) => {
+      const key = el("i", { class: "swatch line" });
+      const v = rows[active][s.key];
+      key.style.background = type === "column" && v < 0 ? "var(--s2)" : s.color;
+      return el("div", {}, key, el("b", {}, format(v)), el("span", {}, s.name));
+    }));
+    tip.hidden = false;
+    const w = tip.offsetWidth;
+    tip.style.left = `${px + 14 + w > width ? Math.max(0, px - w - 14) : px + 14}px`;
+  };
+  const hide = () => {
+    active = -1;
+    tip.hidden = true;
+    cross.setAttribute("visibility", "hidden");
+    bars.forEach((b) => b.removeAttribute("opacity"));
+  };
+  root.addEventListener("pointermove", (event) => {
+    const px = (event.clientX - root.getBoundingClientRect().left) * (width / root.getBoundingClientRect().width);
+    show(type === "column" ? Math.floor((px - plot.x0) / band) : Math.round(((px - plot.x0) / (plot.x1 - plot.x0)) * (rows.length - 1)));
+  });
+  root.addEventListener("pointerleave", hide);
+  root.addEventListener("focus", () => { if (root.matches(":focus-visible")) show(rows.length - 1); });
+  root.addEventListener("blur", hide);
+  root.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (step) { event.preventDefault(); show(active < 0 ? rows.length - 1 : active + step); }
+    if (event.key === "Escape") hide();
+  });
+
+  const legend = series.length > 1 ? el("ul", { class: "legend" }, ...series.map((s) => {
+    const key = el("i", { class: "swatch line" });
+    key.style.background = s.color;
+    return el("li", {}, key, s.name);
+  })) : "";
+  host.replaceChildren(...[legend, el("div", { class: "chart" }, root, tip)].filter(Boolean));
+}
+
+export function dataTable(host, { rows, series, format, label }) {
+  host.replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, el("th", {}, "Zeitraum"), ...series.map((s) => el("th", {}, s.name)))),
+    el("tbody", {}, ...rows.toReversed().map((r) => el("tr", {}, el("td", {}, label(r.period)),
+      ...series.map((s) => el("td", {}, format(r[s.key]))))))));
+}

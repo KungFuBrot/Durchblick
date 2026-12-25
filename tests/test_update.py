@@ -1,0 +1,145 @@
+"""Run: python -m unittest discover tests   (no network needed)"""
+import contextlib
+import io
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import update as u  # noqa: E402
+
+
+def party(key, yes=0, no=0, abstain=0, no_show=0):
+    counts = {"yes": yes, "no": no, "abstain": abstain, "no_show": no_show}
+    return {"key": key, "name": key, **counts, "position": u.majority(counts)}
+
+
+class Reading(unittest.TestCase):
+    """'Yes' to a rejection means 'no' to the motion - the most dangerous mistake on the site."""
+
+    REJECTION = ("Der Ausschuss empfahl die Ablehnung des Antrags. Abgestimmt wurde über einen Antrag der Fraktion "
+                 "Die Linke. Damit wurde der Antrag abgelehnt.")
+    TITLE = "Ablehnung eines Antrags der Linken zur Rente (Beschlussempfehlung)"
+
+    def test_rejection(self):
+        self.assertEqual(u.reading_of(self.TITLE, self.REJECTION, [party("linke", no=50), party("spd", yes=100)]), "inverted")
+
+    def test_implausible_rejection_is_not_inverted(self):
+        self.assertEqual(u.reading_of(self.TITLE, self.REJECTION, [party("linke", yes=50)]), "unclear")
+
+    def test_unknown_proposer_is_not_inverted(self):
+        intro = "Die Ablehnung wurde empfohlen. Damit wurde der Antrag abgelehnt."
+        self.assertEqual(u.reading_of("Ablehnung eines Antrags zur Rente (Beschlussempfehlung)", intro, []), "unclear")
+
+    def test_proposer(self):
+        for title, intro, expected in (
+            ("Ablehnung eines Antrags der Linken zur Rente", "", "linke"),
+            ("X", "Damit wurde der erste Antrag der Grünen abgelehnt. Enthalten hat sich Torben Braga (AfD).", "gruene"),
+            ("X", "Die Fraktion BÜNDNIS 90/DIE GRÜNEN fordert dies. AfD und Linke stimmten zu.", "gruene"),
+            ("X", "Anträge der Linken und der AfD-Fraktion.", None),
+        ):
+            self.assertEqual(u.proposer_of(title, intro), expected, intro)
+
+    def test_normal_bill(self):
+        self.assertEqual(u.reading_of("Reform der Pflegeversicherung", "Der Gesetzentwurf wurde angenommen.", []), "direct")
+
+    def test_rejected_motion_voted_directly(self):
+        self.assertEqual(u.reading_of("Einführung einer Übergewinnsteuer", "Der Antrag der Linken wurde abgelehnt.", []), "direct")
+
+
+class Votes(unittest.TestCase):
+    def test_majority(self):
+        self.assertEqual(party("a", yes=3, no=1)["position"], "yes")
+        self.assertEqual(party("a", yes=2, no=2)["position"], "split")
+        self.assertEqual(party("a", yes=2, no=1, abstain=1)["position"], "split")
+        self.assertEqual(party("a", no_show=5)["position"], "none")
+
+    def test_unknown_group_or_vote_stops(self):
+        with self.assertRaises(u.FormatError):
+            u.count_votes([{"vote": "yes", "fraction": {"label": "Neue Partei (Bundestag 2025 - 2029)"}}])
+        with self.assertRaises(u.FormatError):
+            u.count_votes([{"vote": "perhaps", "fraction": {"label": "SPD (Bundestag 2025 - 2029)"}}])
+
+    def test_soft_hyphen_in_group_name(self):
+        self.assertEqual(u.party_of("BÜNDNIS 90/\u00adDIE GRÜNEN (Bundestag 2025 - 2029)"), ("gruene", "Grüne"))
+
+
+class Result(unittest.TestCase):
+    def poll(self, accepted, yes, no):
+        source = {"id": 1, "label": "X", "field_intro": "<p>Y</p>", "field_accepted": accepted, "field_poll_date": "2026-01-01",
+                  "field_topics": [], "abgeordnetenwatch_url": "https://api.abgeordnetenwatch.de/bundestag/21/x"}
+        with contextlib.redirect_stdout(io.StringIO()):
+            return u.build_poll(source, [party("spd", yes=yes, no=no)])
+
+    def test_wrong_flag_in_source_is_corrected(self):
+        self.assertFalse(self.poll(True, 132, 445)["accepted"])
+
+    def test_missed_qualified_majority_stays_rejected(self):
+        self.assertFalse(self.poll(False, 300, 200)["accepted"])
+        self.assertTrue(self.poll(True, 300, 200)["accepted"])
+
+
+class Texts(unittest.TestCase):
+    def test_plain(self):
+        self.assertEqual(u.plain("<p>A &amp; <b>B</b></p><p>C</p>"), "A & B\nC")
+
+    def test_session(self):
+        s = u.session_item({"title": "Gesundheit: 74. Sitzung am Mittwoch, dem 13. Januar 2027, 16:00 Uhr - öffentlich", "url": "x"})
+        self.assertEqual((s["committee"], s["date"], s["time"], s["public"]), ("Gesundheit", "2027-01-13", "16:00", True))
+        s = u.session_item({"title": "Inneres: 3. Sitzung am 2. März 2027, 9.30 Uhr - nichtöffentlich", "url": "x"})
+        self.assertEqual((s["date"], s["time"], s["public"]), ("2027-03-02", "09:30", False))
+
+    def test_news_prefix(self):
+        item = {"title": "T", "text": "Gesundheit/Antwort Daten zu X.", "tags": ["Gesundheit", "Antwort"], "url": "x", "date": "2026-12-23"}
+        self.assertEqual(u.news_item(item)["text"], "Daten zu X.")
+
+
+class Series(unittest.TestCase):
+    def test_rolling_year_skips_gaps(self):
+        s = {"2020-Q1": 1, "2020-Q2": 2, "2020-Q3": 3, "2020-Q4": 4, "2021-Q2": 5}
+        self.assertEqual(u.rolling_year(s), {"2020-Q4": 10})
+
+    def test_quarterly_mean_needs_full_quarter(self):
+        self.assertEqual(u.quarterly_mean({"2020-01": 1, "2020-02": 2, "2020-03": 3, "2020-04": 9}), {"2020-Q1": 2})
+
+    def test_pension_changes_in_july(self):
+        values = [{"from": "2019-07-01", "euro": 33.05}, {"from": "2020-07-01", "euro": 34.19}]
+        self.assertEqual(u.pension_by_quarter(values, ["2020-Q2", "2020-Q3"]), {"2020-Q2": 33.05, "2020-Q3": 34.19})
+
+
+class PublishedData(unittest.TestCase):
+    """The files that go online."""
+
+    def load(self, name):
+        path = u.OUT / f"{name}.json"
+        if not path.exists():
+            self.skipTest(f"{name}.json not generated yet")
+        return json.loads(path.read_text("utf-8"))
+
+    def test_politics(self):
+        polls = self.load("politik")["polls"]
+        self.assertGreaterEqual(len(polls), 100)
+        self.assertEqual(len({p["id"] for p in polls}), len(polls))
+        for poll in polls:
+            with self.subTest(poll["title"]):
+                self.assertEqual(sum(sum(p[v] for v in u.VOTES) for p in poll["parties"]), sum(poll["total"].values()))
+                self.assertTrue(500 <= sum(poll["total"].values()) <= 700)
+                self.assertTrue(poll["url"].startswith("https://www.abgeordnetenwatch.de/bundestag/"))
+                self.assertTrue(poll["summary"] and "<" not in poll["title"])
+                self.assertGreaterEqual(len(poll["parties"]), 5)
+
+    def test_economy(self):
+        data = self.load("wirtschaft")
+        base = data["income"][0]
+        self.assertEqual((base["period"], base["wages"], base["profits"], base["pensions"], base["prices"]), ("2015-Q4", 100, 100, 100, 100))
+        for row in data["income"]:
+            for key in ("wages", "profits", "pensions", "prices"):
+                self.assertTrue(80 < row[key] < 250, row)
+        for row in data["labour"]:
+            self.assertTrue(row["unemployed"] > 1_000_000 and row["vacancies"] > 100_000, row)
+
+
+if __name__ == "__main__":
+    unittest.main()

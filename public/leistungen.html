@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Welche Sozialleistungen stehen mir zu?</title>
+  <meta name="description" content="Erste Einschätzung zu zwölf Sozialleistungen. Gerechnet wird nur im eigenen Browser.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/leistungen.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="wirtschaft.html">Wirtschaft</a><a href="leistungen.html" aria-current="page">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <h1>Welche Leistungen stehen mir zu?</h1>
+    <p class="lead">Ein paar Angaben genügen für eine erste Einschätzung zu zwölf Sozialleistungen.</p>
+
+    <div class="card privacy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0aac23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/></svg>
+      <div><h2>Deine Angaben bleiben auf deinem Gerät</h2>
+      <p>Gerechnet wird nur in diesem Browserfenster. Nichts wird gesendet oder gespeichert, und die Seite darf technisch keine Verbindungen aufbauen. Namen und Adresse fragt sie nicht ab. Beim Schließen oder Neuladen ist alles weg.</p></div>
+    </div>
+
+    <noscript><p class="card error">Für den Check muss JavaScript eingeschaltet sein.</p></noscript>
+    <form id="form" autocomplete="off" novalidate>
+      <fieldset><legend>Haushalt</legend>
+        <div class="fields">
+          <div class="field"><label for="age">Dein Alter</label><input type="number" id="age" inputmode="numeric" min="15" max="110"></div>
+          <div class="field"><label for="partner">Du lebst</label><select id="partner"><option value="">ohne Partner/in</option><option value="1">mit Partner/in</option></select></div>
+          <div class="field" data-partner hidden><label for="partnerAge">Alter Partner/in</label><input type="number" id="partnerAge" inputmode="numeric" min="15" max="110"></div>
+          <div class="field"><label for="childCount">Kinder unter 25 im Haushalt</label><select id="childCount"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        </div>
+        <div class="children" id="children" hidden>
+          <div><span class="group-label">Alter der Kinder <span class="hint">Für Babys unter einem Jahr 0 eintragen</span></span><div class="ages" id="ages"></div></div>
+          <div class="checks" data-single><label><input type="checkbox" id="maintenanceMissing"><span>Der andere Elternteil zahlt keinen, zu wenig oder unregelmäßig Unterhalt</span></label></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Situation</legend>
+        <p class="hint">Was trifft auf dich oder deine/n Partner/in zu?</p>
+        <div class="checks" id="situation">
+          <label><input type="checkbox" value="unemployed"><span>Arbeitslos oder bald arbeitslos</span></label>
+          <label data-insured hidden><input type="checkbox" value="insured12"><span>In den letzten 30 Monaten mindestens 12 Monate angestellt</span></label>
+          <label><input type="checkbox" value="student"><span>In Schule, Studium oder Ausbildung</span></label>
+          <label><input type="checkbox" value="pregnant"><span>Schwanger (ab der 13. Woche)</span></label>
+          <label><input type="checkbox" value="disabled"><span>Dauerhaft voll erwerbsgemindert</span></label>
+          <label><input type="checkbox" value="care"><span>Pflege oder Hilfe im Alltag nötig</span></label>
+        </div>
+        <div class="fields" data-care hidden><div class="field"><label for="careLevel">Pflegegrad</label><select id="careLevel"><option value="0">noch keiner</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div>
+      </fieldset>
+
+      <fieldset><legend>Wohnen</legend>
+        <div class="fields">
+          <div class="field"><label for="housing">Du wohnst</label><select id="housing"><option value="rent">zur Miete</option><option value="own">im Eigentum</option><option value="none">ohne eigene Wohnkosten</option></select></div>
+          <div class="field" data-housing><label for="coldRent"><span id="rentLabel">Miete mit Nebenkosten</span> <small id="rentHint">im Monat, ohne Heizung und Strom</small></label><div class="unit"><input type="number" id="coldRent" inputmode="decimal" min="0"></div></div>
+          <div class="field" data-housing><label for="heating">Heizung <small>im Monat, mit Warmwasser</small></label><div class="unit"><input type="number" id="heating" inputmode="decimal" min="0"></div></div>
+          <div class="field" data-housing><label for="rentLevel">Mietenstufe <small>steht auf der Seite deiner Stadt</small></label><select id="rentLevel"><option value="0">weiß ich nicht</option><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="5">V</option><option value="6">VI</option><option value="7">VII</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Geld im Monat</legend>
+        <div class="fields">
+          <div class="field"><label for="gross">Dein Lohn brutto</label><div class="unit"><input type="number" id="gross" inputmode="decimal" min="0"></div></div>
+          <div class="field"><label for="net">Dein Lohn netto</label><div class="unit"><input type="number" id="net" inputmode="decimal" min="0"></div></div>
+          <div class="field" data-partner hidden><label for="partnerGross">Partner/in brutto</label><div class="unit"><input type="number" id="partnerGross" inputmode="decimal" min="0"></div></div>
+          <div class="field" data-partner hidden><label for="partnerNet">Partner/in netto</label><div class="unit"><input type="number" id="partnerNet" inputmode="decimal" min="0"></div></div>
+          <div class="field"><label for="pension">Renten <small>zusammen, Zahlbetrag</small></label><div class="unit"><input type="number" id="pension" inputmode="decimal" min="0"></div></div>
+          <div class="field"><label for="otherIncome">Anderes Einkommen <small>z. B. Arbeitslosengeld, Unterhalt. Ohne Kindergeld und Wohngeld</small></label><div class="unit"><input type="number" id="otherIncome" inputmode="decimal" min="0"></div></div>
+          <div class="field"><label for="assets">Erspartes insgesamt <small>ohne Auto, eigene Wohnung und Altersvorsorge</small></label><div class="unit"><input type="number" id="assets" inputmode="decimal" min="0"></div></div>
+        </div>
+      </fieldset>
+
+      <p class="card error" id="error" role="alert" hidden></p>
+      <div class="actions"><button class="button primary" type="submit">Leistungen prüfen</button><button class="button" type="button" id="clear">Alles löschen</button></div>
+    </form>
+
+    <section id="results" aria-labelledby="h-results" tabindex="-1" hidden>
+      <div class="section-head"><h2 id="h-results">Deine Einschätzung</h2><p id="results-note"></p></div>
+      <div id="list"></div>
+      <div class="card"><h3>Gut zu wissen</h3>
+        <p class="small">Das ist eine Orientierung und keine Rechtsberatung. Entscheidend ist der Bescheid der zuständigen Stelle. Viele Leistungen gibt es erst ab dem Monat, in dem du den Antrag stellst. Ohne deutsche Staatsangehörigkeit können weitere Voraussetzungen gelten. Kostenlos beraten Sozialverbände, Caritas, Diakonie, AWO und die Verbraucherzentralen.</p></div>
+    </section>
+  </main>
+  <footer>
+    <p>Grundlage: Gesetzestexte auf <a href="https://www.gesetze-im-internet.de">gesetze-im-internet.de</a> und Angaben der Ministerien. <span id="stand"></span></p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

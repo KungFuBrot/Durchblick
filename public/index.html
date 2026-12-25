@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Was beschließt der Bundestag?</title>
+  <meta name="description" content="Aktuelle Themen im Bundestag und wie jede Fraktion abgestimmt hat, neutral und mit Quellen.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/politik.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html" aria-current="page">Politik</a><a href="wirtschaft.html">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <h1>Was beschließt der Bundestag?</h1>
+    <p class="lead">Worüber gerade beraten wird und wie jede Fraktion abgestimmt hat. Ohne Wertung, mit Link zur Quelle.</p>
+    <p class="card error" id="error" hidden></p>
+
+    <section aria-labelledby="h-now">
+      <div class="section-head"><h2 id="h-now">Gerade im Gespräch</h2></div>
+      <div class="two">
+        <div class="card"><h3>Neues aus dem Bundestag</h3><ul class="news" id="news"></ul><button class="button more" id="more-news" type="button" hidden>Mehr Meldungen</button></div>
+        <div class="card"><h3>Nächste Sitzungen</h3><ul class="dates" id="sessions"></ul></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-polls">
+      <div class="section-head">
+        <h2 id="h-polls">So haben die Fraktionen abgestimmt</h2>
+        <p>Namentliche Abstimmungen seit der Bundestagswahl 2025, wie abgeordnetenwatch.de sie erfasst. Die meisten Beschlüsse fallen per Handzeichen und fehlen hier, weil dabei keine Einzelstimmen erfasst werden.</p>
+      </div>
+      <div class="filters" role="search">
+        <label>Suche<input type="search" id="search" placeholder="z. B. Rente, Wohnen, Klima" autocomplete="off"></label>
+        <label>Thema<select id="topic"><option value="">Alle Themen</option></select></label>
+        <label>Ergebnis<select id="result"><option value="">Alle</option><option value="yes">Vorhaben angenommen</option><option value="no">Vorhaben abgelehnt</option></select></label>
+      </div>
+      <ul class="legend" aria-label="Legende">
+        <li><i class="swatch pro"></i>dafür</li><li><i class="swatch contra"></i>dagegen</li><li><i class="swatch abstain"></i>enthalten</li><li><i class="swatch absent"></i>nicht abgestimmt</li>
+      </ul>
+      <p class="small" id="count" aria-live="polite"></p>
+      <div id="polls"></div>
+      <button class="button more" id="more" type="button" hidden>Mehr anzeigen</button>
+    </section>
+  </main>
+  <footer>
+    <p>Quellen: <a href="https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen">abgeordnetenwatch.de</a> (Abstimmungen, CC0) und <a href="https://www.bundestag.de">Deutscher Bundestag</a> (Meldungen, Tagesordnungen). <span id="stand"></span></p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

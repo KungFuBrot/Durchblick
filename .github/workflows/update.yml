@@ -1,0 +1,93 @@
+name: Update data and publish
+
+on:
+  schedule:
+    - cron: "23 4 * * *"   # every morning
+    - cron: "23 17 * * 1-5" # weekday evenings, after votes and committee meetings
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # commit new data
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      data_ok: ${{ steps.data.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # A failing source keeps its old file; the other one is still updated.
+      - name: Fetch data
+        id: data
+        run: python scripts/update.py
+        continue-on-error: true
+
+      # Nothing that fails these tests is committed or published.
+      - name: Test benefit rules and data
+        run: |
+          node --test "tests/*.test.mjs"
+          python -m unittest discover tests
+
+      - name: Commit if the data changed
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain -- data public/data)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data public/data
+          git commit -m "Update data ($(date -u +%F))"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}  # branch tip, including the data commit
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Sends the usual GitHub mail when a source could not be read.
+  report:
+    needs: update
+    if: needs.update.outputs.data_ok != 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "::error::A data source failed. The site keeps the last good data. See the step 'Fetch data'."
+          exit 1

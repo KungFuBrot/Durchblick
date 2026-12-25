@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Wirtschaftslage in Deutschland</title>
+  <meta name="description" content="Wachstum, Löhne, Renten, Gewinne, Preise und Arbeitsmarkt in Deutschland aus amtlichen Zahlen.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/wirtschaft.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <h1>Wie steht es um die Wirtschaft?</h1>
+    <p class="lead">Wachstum, Einkommen und Arbeitsmarkt in Deutschland, aus amtlichen Zahlen.</p>
+    <p class="card error" id="error" hidden></p>
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" aria-labelledby="h-income">
+      <div class="section-head"><h2 id="h-income">Löhne, Renten, Gewinne und Preise</h2><p>Jahr 2015 = 100. Jeder Punkt fasst die letzten vier Quartale zusammen.</p></div>
+      <div id="income"></div>
+      <p class="reading" id="income-text"></p>
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Löhne:</b> Bruttolöhne und -gehälter je Arbeitnehmer, einschließlich Teilzeit und Sonderzahlungen.</p>
+        <p><b>Renten:</b> aktueller Rentenwert, also der Wert eines Rentenpunkts (bis 2022 West). Er zeigt die jährliche Rentenanpassung, nicht die Höhe einzelner Renten.</p>
+        <p><b>Gewinne:</b> Betriebsüberschuss aller Unternehmen und Einkommen der Selbstständigen, vor Abschreibungen und Steuern. Gewinne einzelner Konzerne können stark abweichen.</p>
+        <p><b>Preise:</b> harmonisierter Verbraucherpreisindex. Liegt eine Linie über den Preisen, ist die Kaufkraft gestiegen.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="income-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-growth">
+      <div class="section-head"><h2 id="h-growth">Wirtschaftswachstum</h2><p>Bruttoinlandsprodukt, Veränderung zum Vorquartal in Prozent, preis-, saison- und kalenderbereinigt.</p></div>
+      <div id="growth"></div>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="growth-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-labour">
+      <div class="section-head"><h2 id="h-labour">Arbeitslose und offene Stellen</h2><p>In Millionen. Gezählt sind Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. Tatsächlich gibt es mehr.</p></div>
+      <div id="labour"></div>
+      <p class="reading" id="labour-text"></p>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="labour-table"></div></details>
+      <p class="small">Mehr dazu, auch für die Softwareentwicklung: <a href="https://kungfubrot.github.io/Jobmarkt/">Jobmarkt</a></p>
+    </section>
+  </main>
+  <footer>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>. Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

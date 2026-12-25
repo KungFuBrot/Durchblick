@@ -1,0 +1,18 @@
+{
+ "note": "Aktueller Rentenwert (bis 2022: West) laut Rentenwertbestimmungsverordnung, gesetze-im-internet.de/rwbestv_JAHR/__1.html; 2022 laut Deutscher Rentenversicherung",
+ "values": [
+  {"from": "2014-07-01", "euro": 28.61},
+  {"from": "2015-07-01", "euro": 29.21},
+  {"from": "2016-07-01", "euro": 30.45},
+  {"from": "2017-07-01", "euro": 31.03},
+  {"from": "2018-07-01", "euro": 32.03},
+  {"from": "2019-07-01", "euro": 33.05},
+  {"from": "2020-07-01", "euro": 34.19},
+  {"from": "2021-07-01", "euro": 34.19},
+  {"from": "2022-07-01", "euro": 36.02},
+  {"from": "2023-07-01", "euro": 37.60},
+  {"from": "2024-07-01", "euro": 39.32},
+  {"from": "2025-07-01", "euro": 40.79},
+  {"from": "2026-07-01", "euro": 42.52}
+ ]
+}

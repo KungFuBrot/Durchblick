@@ -1,0 +1,477 @@
+"""Fetch all public data for Durchblick and write public/data/*.json.
+
+Standard library only. Sources, checks and formats: docs/technical.md
+
+Exit codes: 0 ok, 1 network problem, 2 a source changed its format.
+On errors in one area its old file stays untouched; the other areas are still updated.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "public" / "data"
+RENTENWERT = ROOT / "data" / "rentenwert.json"
+PARTIAL = ROOT / "data" / "politik.partial.json"  # progress of an interrupted first load, not in git
+
+USER_AGENT = "Mozilla/5.0 (compatible; Durchblick data update)"
+AW = "https://api.abgeordnetenwatch.de/api/v2"
+AW_WEB = "https://www.abgeordnetenwatch.de"
+PARLIAMENT_PERIOD = 161  # Bundestag 2025-2029
+AW_PAUSE = 3.0  # seconds between vote lists; the API answers 429 when asked too quickly
+EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+BUNDESTAG_RSS = "https://www.bundestag.de/static/appdata/includes/rss"
+JOBMARKT = "https://kungfubrot.github.io/Jobmarkt/data.json"
+START_YEAR = 2015
+
+
+class FormatError(Exception):
+    """A source answered, but not in the expected shape."""
+
+
+# ---------------------------------------------------------------- network
+
+def fetch(url: str, tries: int = 4) -> bytes:
+    for attempt in range(1, tries + 1):
+        wait = 3 * attempt
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=45) as response:
+                return response.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == tries:
+                raise
+            if e.code == 429:  # too many requests: do as we are told, or back off clearly
+                asked = e.headers.get("Retry-After", "")
+                wait = min(int(asked), 120) if asked.isdigit() else 30 * attempt
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == tries:
+                raise
+        time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def fetch_json(url: str) -> dict:
+    try:
+        return json.loads(fetch(url))
+    except json.JSONDecodeError as e:
+        raise FormatError(f"no JSON from {url}: {e}") from e
+
+
+# ---------------------------------------------------------------- politics
+
+PARTIES = {  # source label -> (key, display name)
+    "CDU/CSU": ("union", "CDU/CSU"),
+    "AfD": ("afd", "AfD"),
+    "SPD": ("spd", "SPD"),
+    "BÜNDNIS 90/DIE GRÜNEN": ("gruene", "Grüne"),
+    "Die Linke": ("linke", "Die Linke"),
+    "fraktionslos": ("fraktionslos", "Fraktionslos"),
+}
+PROPOSERS = [  # how motions name the proposing group, in titles and introductions
+    (r"AfD", "afd"),
+    (r"Grünen?\b|BÜNDNIS 90/DIE GRÜNEN", "gruene"),
+    (r"Linken?\b|Linksfraktion", "linke"),
+]
+VOTES = ("yes", "no", "abstain", "no_show")
+
+
+def plain(text: str | None) -> str:
+    """HTML to plain text; block elements become paragraph breaks."""
+    text = re.sub(r"(?i)</(p|li|h\d|ul|ol)>|<br\s*/?>", "\n", text or "")
+    text = html.unescape(re.sub(r"<[^>]*>", "", text)).replace("\u00ad", "")
+    lines = (re.sub(r"\s+", " ", line).strip() for line in text.split("\n"))
+    return "\n".join(line for line in lines if line)
+
+
+def party_of(label: str) -> tuple[str, str]:
+    name = label.replace("\u00ad", "").split(" (Bundestag")[0].strip()
+    if name not in PARTIES:
+        raise FormatError(f"unknown parliamentary group {name!r}")
+    return PARTIES[name]
+
+
+def looks_like_rejection(title: str, intro: str) -> bool:
+    """True if parliament voted on a recommendation to REJECT a motion.
+
+    In these votes a "yes" is a vote AGAINST the motion.
+    """
+    if "Beschlussempfehlung" not in title and not re.search(r"\bAblehnung (eine[sr]?|des|der)\b", title):
+        return False
+    return bool(re.search(
+        r"Ablehnung (des Antrags|der Anträge)?[^.]{0,60}empf"        # "die Ablehnung empfohlen"
+        r"|empf[^.]{0,80}(Ablehnung|abzulehnen)"
+        r"|Antrag[^.]{0,120}(abgelehnt|angelehnt)"                   # the source has this typo
+        r"|lehnte der Bundestag den Antrag"
+        r"|Beschlussempfehlung[^.]{0,120}(ablehn|abzulehnen|Ablehnung)", intro))
+
+
+def proposer_of(title: str, intro: str) -> str | None:
+    """Which opposition group tabled the motion - only if the text names exactly one.
+
+    From the most to the least specific wording. Names in brackets are members who
+    voted differently from their group, not the authors.
+    """
+    text = re.sub(r"\([^)]*\)", "", intro)
+    for text in (title,
+                 " ".join(re.findall(r"\b(?:Antrag|Antrags|Anträge) (?:der|von) [^.,]{0,40}", text)),
+                 " ".join(re.findall(r"\bFraktion [^.,]{0,30}|\b\w+-Fraktion|Linksfraktion", text)),
+                 text):
+        found = {key for pattern, key in PROPOSERS if re.search(pattern, text)}
+        if found:
+            return found.pop() if len(found) == 1 else None
+    return None
+
+
+def majority(counts: dict) -> str:
+    """Position of a group: yes / no / abstain, or 'split' without an absolute majority."""
+    cast = counts["yes"] + counts["no"] + counts["abstain"]
+    if not cast:
+        return "none"
+    best = max(("yes", "no", "abstain"), key=lambda k: counts[k])
+    return best if counts[best] * 2 > cast else "split"
+
+
+def reading_of(title: str, intro: str, parties: list[dict]) -> str:
+    """How a 'yes' has to be read: 'direct', 'inverted' or 'unclear'.
+
+    'inverted' needs the wording AND a plausibility check: the group that tabled
+    the motion must have voted against its rejection. Anything doubtful becomes
+    'unclear', and the site then shows the raw votes with a note.
+    """
+    if not looks_like_rejection(title, intro):
+        return "direct" if "Beschlussempfehlung" not in title else "recommendation"
+    proposer = proposer_of(title, intro)
+    if proposer is None:
+        return "unclear"
+    position = next((p["position"] for p in parties if p["key"] == proposer), None)
+    return "inverted" if position == "no" else "unclear"
+
+
+def count_votes(votes: list[dict]) -> list[dict]:
+    table: dict[str, Counter] = {}
+    names: dict[str, str] = {}
+    for vote in votes:
+        if vote["vote"] not in VOTES:
+            raise FormatError(f"unknown vote {vote['vote']!r}")
+        if not vote.get("fraction"):
+            raise FormatError(f"vote {vote.get('id')} without parliamentary group")
+        key, name = party_of(vote["fraction"]["label"])
+        names[key] = name
+        table.setdefault(key, Counter())[vote["vote"]] += 1
+    parties = []
+    for key, _ in PARTIES.values():  # fixed order; the site sorts by group size
+        if key in table:
+            counts = {v: table[key][v] for v in VOTES}
+            parties.append({"key": key, "name": names[key], **counts, "position": majority(counts)})
+    return parties
+
+
+def build_poll(poll: dict, parties: list[dict]) -> dict:
+    title = re.sub(r"\s+", " ", plain(poll["label"]))
+    intro = plain(poll["field_intro"])
+    total = {v: sum(p[v] for p in parties) for v in VOTES}
+    accepted = poll["field_accepted"]
+    if accepted and total["yes"] <= total["no"]:
+        # Impossible under any majority rule, so the flag in the source is wrong.
+        # (The reverse is possible: more yes than no, but a qualified majority missed.)
+        print(f"::warning::poll {poll['id']}: marked as accepted with {total}, shown as rejected")
+        accepted = False
+    slug = poll["abgeordnetenwatch_url"].split(".de", 1)[1]
+    return {
+        "id": poll["id"],
+        "date": poll["field_poll_date"],
+        "title": title,
+        "summary": intro.split("\n")[0].replace(" (PDF)", ""),
+        "accepted": accepted,
+        "reading": reading_of(title, intro, parties),
+        "topics": [t["label"] for t in poll.get("field_topics") or []],
+        "total": total,
+        "parties": parties,
+        "url": AW_WEB + slug,
+    }
+
+
+def aw_list(path: str) -> list[dict]:
+    """All pages of a list."""
+    rows: list[dict] = []
+    while True:
+        page = fetch_json(f"{AW}/{path}&range_start={len(rows)}&range_end=1000")
+        rows += page["data"]
+        total = page["meta"]["result"]["total"]
+        if len(rows) >= total or not page["data"]:
+            return rows
+
+
+def fetch_feed(name: str) -> list[dict]:
+    root = ET.fromstring(fetch(f"{BUNDESTAG_RSS}/{name}.rss"))
+    items = []
+    for item in root.iter("item"):
+        link = item.findtext("link") or ""
+        if not link.startswith("https://www.bundestag.de/"):
+            continue
+        items.append({
+            "title": plain(item.findtext("title")),
+            "text": plain(item.findtext("description")),
+            "url": link,
+            "date": parsedate_to_datetime(item.findtext("pubDate")).date().isoformat(),
+            "tags": [plain(c.text) for c in item.findall("category") if c.text],
+        })
+    if not items:
+        raise FormatError(f"feed {name} has no usable entries")
+    return items
+
+
+KINDS = {"KleineAnfrage": "Kleine Anfrage", "GroßeAnfrage": "Große Anfrage", "GrosseAnfrage": "Große Anfrage"}
+
+
+def news_item(item: dict) -> dict:
+    """hib entries start with 'Topic/Kind ' in the text; the same words are the tags."""
+    topic = item["tags"][0] if item["tags"] else "Bundestag"
+    kind = item["tags"][1] if len(item["tags"]) > 1 else ""
+    text = item["text"]
+    prefix = "/".join(item["tags"])
+    if prefix and text.startswith(prefix):
+        text = text[len(prefix):].strip()
+    return {"title": item["title"], "text": text, "url": item["url"], "date": item["date"],
+            "topic": topic, "kind": KINDS.get(kind, kind)}
+
+
+MONTHS = {m: i for i, m in enumerate(
+    "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(), 1)}
+
+
+def session_item(item: dict) -> dict | None:
+    """'Gesundheit: 74. Sitzung ... am Mittwoch, dem 13. Januar 2027, 16:00 Uhr - öffentlich'"""
+    match = re.search(r"(\d{1,2})\.\s*(%s)\s*(\d{4})(?:,\s*(\d{1,2}[:.]\d{2}))?" % "|".join(MONTHS), item["title"])
+    if not match:
+        return None
+    day, month, year, clock = match.groups()
+    return {
+        "committee": item["title"].split(":")[0].strip(),
+        "title": item["title"],
+        "date": f"{year}-{MONTHS[month]:02d}-{int(day):02d}",
+        "time": (clock or "").replace(".", ":").zfill(5) if clock else "",
+        "public": bool(re.search(r"(?<!nicht)(?<!nicht )\böffentlich", item["title"])),
+        "url": item["url"],
+    }
+
+
+def update_politics(previous: dict | None) -> dict:
+    polls = aw_list(f"polls?field_legislature={PARLIAMENT_PERIOD}&sort_by=field_poll_date&sort_direction=desc")
+    # The API returns votes of the same day in changing order; a fixed one avoids empty commits.
+    polls.sort(key=lambda p: (p["field_poll_date"], p["id"]), reverse=True)
+    if len(polls) < 100:
+        raise FormatError(f"only {len(polls)} polls, expected at least 100")
+
+    def load_parties(poll: dict) -> list[dict]:
+        votes = aw_list(f"votes?poll={poll['id']}")
+        if not 500 <= len(votes) <= 700:
+            raise FormatError(f"poll {poll['id']}: {len(votes)} votes")
+        return count_votes(votes)
+
+    # Corrections happen shortly after a vote: reload the last two weeks, reuse the rest.
+    saved = previous or read_json(PARTIAL) or {}
+    known = {p["id"]: p["parties"] for p in saved.get("polls", [])}
+    recent = (date.today() - timedelta(days=14)).isoformat()
+    fresh = [p for p in polls if p["field_poll_date"] >= recent or p["id"] not in known]
+    for number, poll in enumerate(fresh):
+        if number:
+            time.sleep(AW_PAUSE)
+        known[poll["id"]] = load_parties(poll)
+        if previous is None:
+            PARTIAL.write_text(json.dumps({"polls": [{"id": i, "parties": p} for i, p in known.items()]}), "utf-8")
+
+    PARTIAL.unlink(missing_ok=True)
+    sessions = {}  # supplements repeat the same meeting: keep one entry, preferably with a time
+    for s in filter(None, map(session_item, fetch_feed("tagesordnungen"))):
+        old = sessions.get((s["committee"], s["date"]))
+        if not old or (s["time"] and not old["time"]):
+            sessions[s["committee"], s["date"]] = s
+        elif s["public"]:
+            old["public"] = True
+    return {
+        # Titles, texts and the reading are rebuilt every time, only the counts are reused.
+        "polls": [build_poll(p, known[p["id"]]) for p in polls],
+        "news": [news_item(i) for i in fetch_feed("hib")],
+        "sessions": sorted(sessions.values(), key=lambda s: (s["date"], s["time"])),
+    }
+
+
+# ---------------------------------------------------------------- economy
+
+def eurostat(dataset: str, **filters: str) -> dict[str, float]:
+    """One time series {period: value}. Fails if the filters select more than one."""
+    query = urllib.parse.urlencode({"format": "JSON", "geo": "DE", **filters})
+    data = fetch_json(f"{EUROSTAT}/{dataset}?{query}")
+    if data.get("id", [None])[-1] != "time" or any(size != 1 for size in data["size"][:-1]):
+        raise FormatError(f"{dataset} {filters}: not a single series, {data.get('id')} {data.get('size')}")
+    periods = data["dimension"]["time"]["category"]["index"]
+    series = {p: data["value"][str(i)] for p, i in periods.items() if str(i) in data["value"]}
+    if len(series) < 8:
+        raise FormatError(f"{dataset} {filters}: only {len(series)} values")
+    return dict(sorted(series.items()))
+
+
+def rolling_year(series: dict[str, float]) -> dict[str, float]:
+    """Sum of four consecutive quarters - removes seasonal effects such as Christmas pay."""
+    keys = list(series)
+    numbers = [int(k[:4]) * 4 + int(k[-1]) for k in keys]
+    return {keys[i]: sum(series[k] for k in keys[i - 3:i + 1])
+            for i in range(3, len(keys)) if numbers[i] - numbers[i - 3] == 3}
+
+
+def quarter_of(month: str) -> str:
+    return f"{month[:4]}-Q{(int(month[5:7]) + 2) // 3}"
+
+
+def quarterly_mean(months: dict[str, float]) -> dict[str, float]:
+    groups: dict[str, list[float]] = {}
+    for month, value in months.items():
+        groups.setdefault(quarter_of(month), []).append(value)
+    return {q: sum(v) / 3 for q, v in groups.items() if len(v) == 3}
+
+
+def add_new_pension_value(file: dict) -> dict:
+    """The ordinance for each 1 July has a predictable address; add missing years."""
+    last = int(file["values"][-1]["from"][:4])
+    today = date.today()
+    for year in range(last + 1, today.year + (1 if today.month >= 7 else 0)):
+        url = f"https://www.gesetze-im-internet.de/rwbestv_{year}/__1.html"
+        try:
+            text = plain(fetch(url).decode("iso-8859-1"))
+        except urllib.error.HTTPError as e:
+            print(f"::warning::pension value for {year} not found ({e.code}), add it to data/rentenwert.json")
+            break
+        match = re.search(rf"aktuelle Rentenwert beträgt ab dem 1\. Juli {year} (\d+,\d\d) Euro", text)
+        if not match:
+            raise FormatError(f"no pension value in {url}")
+        value = float(match[1].replace(",", "."))
+        before = file["values"][-1]["euro"]
+        if not before <= value < before * 1.1:
+            raise FormatError(f"implausible pension value {value} for {year}")
+        file["values"].append({"from": f"{year}-07-01", "euro": value})
+        write_pension_file(file)
+    return file
+
+
+def write_pension_file(file: dict) -> None:
+    rows = ",\n".join(f'  {{"from": "{v["from"]}", "euro": {v["euro"]:.2f}}}' for v in file["values"])
+    note = json.dumps(file["note"], ensure_ascii=False)
+    RENTENWERT.write_text(f'{{\n "note": {note},\n "values": [\n{rows}\n ]\n}}\n', "utf-8", newline="\n")
+
+
+def pension_by_quarter(values: list[dict], quarters: list[str]) -> dict[str, float]:
+    """Pension value in force in each quarter (changes always on 1 July = start of Q3)."""
+    result = {}
+    for quarter in quarters:
+        valid = [v["euro"] for v in values if quarter_of(v["from"]) <= quarter]
+        if valid:
+            result[quarter] = valid[-1]
+    return result
+
+
+def index_to(series: dict[str, float], base: str) -> dict[str, float]:
+    return {k: round(100 * v / series[base], 1) for k, v in series.items() if k >= base}
+
+
+def update_economy(previous: dict | None) -> dict:
+    since_q, since_m = f"{START_YEAR}-Q1", f"{START_YEAR}-01"
+    jobs = {
+        "growth": lambda: eurostat("namq_10_gdp", unit="CLV_PCH_PRE", s_adj="SCA", na_item="B1GQ", sinceTimePeriod=since_q),
+        "gdp": lambda: eurostat("namq_10_gdp", unit="CLV_I20", s_adj="SCA", na_item="B1GQ", sinceTimePeriod=since_q),
+        "wages": lambda: eurostat("namq_10_gdp", unit="CP_MEUR", s_adj="NSA", na_item="D11", sinceTimePeriod=since_q),
+        "profits": lambda: eurostat("namq_10_gdp", unit="CP_MEUR", s_adj="NSA", na_item="B2A3G", sinceTimePeriod=since_q),
+        "employees": lambda: eurostat("namq_10_pe", unit="THS_PER", s_adj="NSA", na_item="SAL_DC", sinceTimePeriod=since_q),
+        "prices": lambda: eurostat("prc_hicp_minr", unit="I25", coicop18="TOTAL", sinceTimePeriod=since_m),
+        "inflation": lambda: eurostat("prc_hicp_minr", unit="RCH_A", coicop18="TOTAL", sinceTimePeriod=since_m),
+        "labour": lambda: fetch_json(JOBMARKT),
+    }
+    with ThreadPoolExecutor(4) as pool:
+        futures = {name: pool.submit(job) for name, job in jobs.items()}
+        raw = {name: future.result() for name, future in futures.items()}
+
+    wages, profits, employees = (rolling_year(raw[k]) for k in ("wages", "profits", "employees"))
+    prices = rolling_year(quarterly_mean(raw["prices"]))
+    quarters = [q for q in wages if q in profits and q in employees and q in prices]
+    base = f"{START_YEAR}-Q4"  # four quarters ending here = the whole start year
+    if base not in quarters:
+        raise FormatError(f"start period {base} is missing")
+
+    pension_file = add_new_pension_value(json.loads(RENTENWERT.read_text("utf-8")))
+    first = f"{START_YEAR}-Q1"
+    pension_q = pension_by_quarter(pension_file["values"], [q for q in raw["wages"] if q >= first])
+    pensions = rolling_year(pension_q)
+
+    income = {
+        "wages": index_to({q: wages[q] / employees[q] for q in quarters}, base),
+        "pensions": index_to({q: pensions[q] for q in quarters}, base),
+        "profits": index_to({q: profits[q] for q in quarters}, base),
+        "prices": index_to({q: prices[q] for q in quarters}, base),
+    }
+
+    labour = raw["labour"]
+    if labour.get("schema_version") != 1:
+        raise FormatError("Jobmarkt data.json has a new schema")
+    months = labour["series"]["total"]["months"]
+
+    return {
+        "growth": [{"period": k, "value": v} for k, v in raw["growth"].items()],
+        "gdp_index": [{"period": k, "value": v} for k, v in index_to(raw["gdp"], f"{START_YEAR}-Q1").items()],
+        "inflation": [{"period": k, "value": v} for k, v in raw["inflation"].items()],
+        "income": [{"period": q, **{k: s[q] for k, s in income.items()}} for q in quarters],
+        "pension_value": pension_file["values"],
+        "labour": [{"period": m["month"], "unemployed": m["unemployed"], "vacancies": m["vacancies"]} for m in months],
+    }
+
+
+# ---------------------------------------------------------------- output
+
+def read_json(path: Path) -> dict | None:
+    return json.loads(path.read_text("utf-8")) if path.exists() else None
+
+
+def write_if_changed(path: Path, content: dict, previous: dict | None) -> bool:
+    """generated_at only moves when the content does, so there are no empty commits."""
+    old = {k: v for k, v in (previous or {}).items() if k not in ("schema_version", "generated_at")}
+    if old == json.loads(json.dumps(content)):
+        return False
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = json.dumps({"schema_version": 1, "generated_at": stamp, **content}, ensure_ascii=False, indent=1)
+    path.write_text(body + "\n", "utf-8", newline="\n")
+    return True
+
+
+def main() -> int:
+    code = 0
+    for name, update in (("politik", update_politics), ("wirtschaft", update_economy)):
+        path = OUT / f"{name}.json"
+        previous = read_json(path)
+        try:
+            changed = write_if_changed(path, update(previous), previous)
+            print(f"{name}.json {'updated' if changed else 'unchanged'}")
+        except (FormatError, KeyError, IndexError, TypeError, ValueError, ET.ParseError) as e:
+            print(f"::error::{name}: unexpected format, old data kept: {type(e).__name__}: {e}", file=sys.stderr)
+            code = 2
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            print(f"::error::{name}: network, old data kept: {e}", file=sys.stderr)
+            code = code or 1
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
