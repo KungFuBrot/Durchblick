@@ -109,6 +109,20 @@ class Series(unittest.TestCase):
         self.assertEqual(u.pension_by_quarter(values, ["2020-Q2", "2020-Q3"]), {"2020-Q2": 33.05, "2020-Q3": 34.19})
 
 
+class Debt(unittest.TestCase):
+    XML = b"""<m:Data xmlns:m="x"><m:DataSet PUBLICATION_DATE="2026-10-13T02:00:00Z">
+      <Series COUNTRY="DEU" INDICATOR="GGXWDG"><Obs TIME_PERIOD="2025" OBS_VALUE="2838239000000"/><Obs TIME_PERIOD="2026"/></Series>
+      <Series COUNTRY="DEU" INDICATOR="OTHER"><Obs TIME_PERIOD="2025" OBS_VALUE="1"/></Series></m:DataSet></m:Data>"""
+
+    def test_parse(self):
+        self.assertEqual(u.parse_weo(self.XML), (2026, {"DEU": {"debt": {2025: 2838.239}}}))
+
+    def test_eu_ratio_is_weighted_and_needs_all_members(self):
+        rows = [{"eu": True, "ratio": [100, 100], "gdp_usd": [1, 1]}, {"eu": True, "ratio": [50, None], "gdp_usd": [3, 3]},
+                {"eu": False, "ratio": [900, 900], "gdp_usd": [9, 9]}]
+        self.assertEqual(u.eu_ratio(rows, 2), [62.5, None])
+
+
 class PublishedData(unittest.TestCase):
     """The files that go online."""
 
@@ -129,6 +143,19 @@ class PublishedData(unittest.TestCase):
                 self.assertTrue(poll["url"].startswith("https://www.abgeordnetenwatch.de/bundestag/"))
                 self.assertTrue(poll["summary"] and "<" not in poll["title"])
                 self.assertGreaterEqual(len(poll["parties"]), 5)
+
+    def test_debt(self):
+        data = self.load("schulden")
+        self.assertEqual(sum(c["eu"] for c in data["countries"]), 27)
+        self.assertEqual({c["code"] for c in data["countries"] if not c["eu"]}, {"USA", "JPN", "CHN"})
+        self.assertLess(data["years"][-1], data["published"])  # no forecasts
+        for c in data["countries"]:
+            for key in ("ratio", "debt", "gdp", "gdp_usd", "people"):
+                self.assertEqual(len(c[key]), len(data["years"]), c["name"])
+            for debt, gdp, ratio in zip(c["debt"], c["gdp"], c["ratio"]):
+                if None not in (debt, gdp, ratio):
+                    self.assertAlmostEqual(debt / gdp * 100, ratio, delta=2, msg=c["name"])
+        self.assertTrue(70 < data["eu_ratio"][-1] < 100)
 
     def test_economy(self):
         data = self.load("wirtschaft")

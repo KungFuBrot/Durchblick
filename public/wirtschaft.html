@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c11">
   <title>Durchblick: Wirtschaftslage in Deutschland</title>
-  <meta name="description" content="Wachstum, Löhne, Renten, Gewinne, Preise und Arbeitsmarkt in Deutschland aus amtlichen Zahlen.">
+  <meta name="description" content="Wachstum, Löhne, Renten, Gewinne, Preise und Arbeitsmarkt in Deutschland, dazu die Staatsverschuldung im Vergleich mit EU, USA, Japan und China.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -46,6 +46,35 @@
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="growth-table"></div></details>
     </section>
 
+    <section class="card" id="debt" aria-labelledby="h-debt">
+      <div class="section-head"><h2 id="h-debt">Staatsverschuldung</h2><p>Wie hoch sind die Schulden, gemessen an dem, was ein Land in einem Jahr erwirtschaftet?</p></div>
+      <div class="chips"><span id="debt-chips"></span><select id="debt-add" aria-label="Land zum Vergleich hinzufügen"></select></div>
+      <div id="debt-trend"></div>
+
+      <div class="sub">
+        <div class="sub-head"><h3>Alle Länder im Jahr <span data-debt-year></span></h3>
+          <select id="debt-metric" aria-label="Vergleichsgröße"><option value="ratio">gemessen an der Wirtschaftsleistung</option><option value="person">je Einwohner</option><option value="total">insgesamt</option></select></div>
+        <ul class="ranking" id="debt-ranking"></ul>
+        <p class="small" id="debt-ranking-note"></p>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head"><h3>Schulden und Wirtschaftsleistung</h3><label>Land <select id="debt-country"></select></label></div>
+        <p class="small" id="debt-country-unit"></p>
+        <div id="debt-country-chart"></div>
+        <p class="reading" id="debt-country-text"></p>
+      </div>
+
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Schulden:</b> Bruttoschulden des gesamten Staates, also Bund, Länder, Gemeinden und Sozialversicherungen, nach der einheitlichen Abgrenzung des Internationalen Währungsfonds. Vermögen des Staates ist nicht abgezogen. In Japan ist dieses Vermögen besonders groß.</p>
+        <p><b>Wirtschaftsleistung:</b> Bruttoinlandsprodukt, der Wert aller Waren und Dienste eines Jahres.</p>
+        <p><b>China:</b> Schulden von Finanzierungsgesellschaften der Provinzen und Städte sind nur teilweise enthalten. Mit ihnen läge der Wert deutlich höher.</p>
+        <p><b>Irland und Luxemburg:</b> Internationale Konzerne lassen die Wirtschaftsleistung größer erscheinen, als sie für die Menschen dort ist.</p>
+        <p>Werte des letzten Jahres sind für manche Länder geschätzt. „EU zusammen“ ist eine eigene Berechnung.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="debt-table"></div></details>
+    </section>
+
     <section class="card" aria-labelledby="h-labour">
       <div class="section-head"><h2 id="h-labour">Arbeitslose und offene Stellen</h2><p>In Millionen. Gezählt sind Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. Tatsächlich gibt es mehr.</p></div>
       <div id="labour"></div>
@@ -55,7 +84,7 @@
     </section>
   </main>
   <footer>
-    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>. Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>, <a href="https://data.imf.org">Internationaler Währungsfonds</a> (World Economic Outlook). Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
     <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
   </footer>
 </body>

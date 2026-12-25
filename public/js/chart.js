@@ -28,24 +28,37 @@ function spread(labels, gap, low, high) {
  * options: rows [{period, ...}], series [{key, name, color}], type "line" | "column",
  *          format(value), label(period), yearOf(period), zero (axis starts at 0), title
  */
+const drawn = new WeakMap(); // host -> its current options, so that a chart can be replaced
+
 export function chart(host, options) {
-  const draw = () => render(host, options);
-  let width = 0;
+  const known = drawn.get(host);
+  if (known) {
+    known.options = options;
+    render(host, options);
+    return;
+  }
+  const state = { options, width: host.clientWidth };
+  drawn.set(host, state);
+  render(host, options);
   new ResizeObserver(() => {
-    if (Math.abs(host.clientWidth - width) < 2) return;
-    width = host.clientWidth;
-    draw();
+    if (Math.abs(host.clientWidth - state.width) < 2) return;
+    state.width = host.clientWidth;
+    render(host, state.options);
   }).observe(host);
 }
 
-function render(host, { rows, series, type = "line", format, label, yearOf, zero = false, title }) {
+const missing = (v) => v === null || v === undefined;
+
+function render(host, { rows, series, type = "line", format, label, yearOf, zero = false, title, shortNames = {} }) {
   const width = Math.max(280, host.clientWidth);
   const narrow = width < 560;
   const direct = type === "line" && !narrow;
-  const right = direct ? 118 : 12;
+  // Room for the longest end label, about 7 px per character
+  const longest = Math.max(...series.map((s) => `${shortNames[s.key] ?? s.name} ${format(rows.at(-1)[s.key] ?? 0)}`.length));
+  const right = direct ? Math.max(118, 28 + longest * 7) : 12;
   const plot = { x0: PAD.left, x1: width - right, y0: PAD.top, y1: HEIGHT - PAD.bottom };
 
-  const values = rows.flatMap((r) => series.map((s) => r[s.key]).filter((v) => v !== null && v !== undefined));
+  const values = rows.flatMap((r) => series.map((s) => r[s.key]).filter((v) => !missing(v)));
   const scale = ticks(zero ? Math.min(0, ...values) : Math.min(...values), Math.max(...values));
   const [low, high] = [scale[0], scale.at(-1)];
   const y = (v) => plot.y1 - ((v - low) / (high - low)) * (plot.y1 - plot.y0);
@@ -85,11 +98,18 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
     const ends = [];
     for (const s of series) {
       let d = "";
-      rows.forEach((r, i) => { d += `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(r[s.key]).toFixed(1)}`; });
-      const last = rows.at(-1)[s.key];
+      let gap = true; // years without a value interrupt the line
+      rows.forEach((r, i) => {
+        const v = r[s.key];
+        if (!missing(v)) d += `${gap ? "M" : "L"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+        gap = missing(v);
+      });
+      const end = rows.findLastIndex((r) => !missing(r[s.key]));
+      if (end < 0) continue;
+      const last = rows[end][s.key];
       root.append(svg("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }),
-        svg("circle", { cx: x(rows.length - 1), cy: y(last), r: 4.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
-      ends.push({ from: y(last), y: y(last), text: `${s.name} ${format(last)}`, color: s.color });
+        svg("circle", { cx: x(end), cy: y(last), r: 4.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
+      ends.push({ from: y(last), y: y(last), text: `${shortNames[s.key] ?? s.name} ${format(last)}`, color: s.color });
     }
     if (direct) {
       spread(ends, 17, plot.y0 + 4, plot.y1);
@@ -109,7 +129,7 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
     cross.setAttribute("x2", px);
     cross.setAttribute("visibility", type === "column" ? "hidden" : "visible");
     bars.forEach((b, n) => b.setAttribute("opacity", n === active ? 1 : 0.55));
-    tip.replaceChildren(el("div", {}, el("span", {}, label(rows[active].period))), ...series.map((s) => {
+    tip.replaceChildren(el("div", {}, el("span", {}, label(rows[active].period))), ...series.filter((s) => !missing(rows[active][s.key])).map((s) => {
       const key = el("i", { class: "swatch line" });
       const v = rows[active][s.key];
       key.style.background = type === "column" && v < 0 ? "var(--s2)" : s.color;
@@ -150,5 +170,5 @@ export function dataTable(host, { rows, series, format, label }) {
   host.replaceChildren(el("table", {},
     el("thead", {}, el("tr", {}, el("th", {}, "Zeitraum"), ...series.map((s) => el("th", {}, s.name)))),
     el("tbody", {}, ...rows.toReversed().map((r) => el("tr", {}, el("td", {}, label(r.period)),
-      ...series.map((s) => el("td", {}, format(r[s.key]))))))));
+      ...series.map((s) => el("td", {}, missing(r[s.key]) ? "–" : format(r[s.key]))))))));
 }

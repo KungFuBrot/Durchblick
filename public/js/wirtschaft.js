@@ -1,5 +1,6 @@
 import { $, el, loadData, longDate, number, registerApp, showError, signed } from "./common.js";
 import { chart, dataTable } from "./chart.js";
+import { debtSection } from "./schulden.js";
 
 const quarter = (p) => `${p.slice(6)}. Quartal ${p.slice(0, 4)}`;
 const month = (p) => new Date(`${p}-15T12:00:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
@@ -65,3 +66,4 @@ function start(data) {
 
 registerApp();
 loadData("wirtschaft").then(start).catch(showError);
+loadData("schulden").then(debtSection).catch((error) => { $("debt").hidden = true; showError(error); });

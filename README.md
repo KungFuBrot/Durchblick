@@ -9,7 +9,7 @@
 ## What the site shows
 
 - **Politics:** what the Bundestag is debating and how each parliamentary group voted
-- **Economy:** growth, wages, pensions, profits, prices and the labour market
+- **Economy:** growth, wages, pensions, profits, prices, the labour market, and government debt compared with the EU, USA, Japan and China
 - **Benefits:** a quick check of twelve social benefits you may be entitled to
 
 Votes, news and figures update automatically every day. On a phone the site can be installed like an app.
@@ -37,6 +37,6 @@ Data sources, calculations and yearly maintenance: [docs/technical.md](docs/tech
 
 ## Sources
 
-[abgeordnetenwatch.de](https://www.abgeordnetenwatch.de) (CC0), [German Bundestag](https://www.bundestag.de), [Eurostat](https://ec.europa.eu/eurostat), [Federal Employment Agency statistics](https://statistik.arbeitsagentur.de) via [Jobmarkt](https://github.com/KungFuBrot/Jobmarkt), [gesetze-im-internet.de](https://www.gesetze-im-internet.de)
+[abgeordnetenwatch.de](https://www.abgeordnetenwatch.de) (CC0), [German Bundestag](https://www.bundestag.de), [Eurostat](https://ec.europa.eu/eurostat), [International Monetary Fund](https://data.imf.org), [Federal Employment Agency statistics](https://statistik.arbeitsagentur.de) via [Jobmarkt](https://github.com/KungFuBrot/Jobmarkt), [gesetze-im-internet.de](https://www.gesetze-im-internet.de)
 
 A private project with no ties to any party or authority.

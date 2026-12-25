@@ -12,12 +12,14 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | Prices | Eurostat `prc_hicp_minr` | `coicop18=TOTAL` |
 | Pension value | `data/rentenwert.json` | New years are read from `gesetze-im-internet.de/rwbestv_YEAR` |
 | Labour market | `data.json` of the Jobmarkt site | |
+| Government debt | IMF World Economic Outlook, `api.imf.org` (SDMX) | 27 EU countries, USA, Japan, China, one definition for all: general government gross debt. New edition every April and October. Forecast years are left out. The older DataMapper address refuses scripts. |
 
 If a source fails or changes its format, its old file stays online, and the workflow reports an error.
 
 ## Calculations
 
 - **Income chart:** index, 2015 = 100, sum of four quarters. Wages = gross wages and salaries (D11) per employee (domestic concept). Profits = gross operating surplus and mixed income (B2A3G), so it includes the self-employed and is before depreciation and tax. Pensions = pension value in force in each quarter, West until 2022.
+- **Debt:** percentages and national currency come from the IMF. Per person and total amounts are the ratio times GDP in US dollars. The EU figure is the average weighted by GDP in US dollars (2025: 82.6 %, Eurostat 81.5 %).
 - **Real wages tile:** wage index divided by price index, compared with one year earlier.
 
 ## How votes are read

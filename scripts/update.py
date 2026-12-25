@@ -34,6 +34,7 @@ PARLIAMENT_PERIOD = 161  # Bundestag 2025-2029
 AW_PAUSE = 3.0  # seconds between vote lists; the API answers 429 when asked too quickly
 EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
 BUNDESTAG_RSS = "https://www.bundestag.de/static/appdata/includes/rss"
+IMF = "https://api.imf.org/external/sdmx/2.1/data/WEO"
 JOBMARKT = "https://kungfubrot.github.io/Jobmarkt/data.json"
 START_YEAR = 2015
 
@@ -438,6 +439,73 @@ def update_economy(previous: dict | None) -> dict:
     }
 
 
+# ---------------------------------------------------------------- government debt
+
+DEBT_START = 2000
+COUNTRIES = {  # ISO code -> (German name, national currency); all but the last three are in the EU
+    "DEU": ("Deutschland", "EUR"), "FRA": ("Frankreich", "EUR"), "ITA": ("Italien", "EUR"), "ESP": ("Spanien", "EUR"),
+    "POL": ("Polen", "PLN"), "NLD": ("Niederlande", "EUR"), "BEL": ("Belgien", "EUR"), "AUT": ("Österreich", "EUR"),
+    "SWE": ("Schweden", "SEK"), "DNK": ("Dänemark", "DKK"), "FIN": ("Finnland", "EUR"), "IRL": ("Irland", "EUR"),
+    "PRT": ("Portugal", "EUR"), "GRC": ("Griechenland", "EUR"), "CZE": ("Tschechien", "CZK"), "ROU": ("Rumänien", "RON"),
+    "HUN": ("Ungarn", "HUF"), "SVK": ("Slowakei", "EUR"), "BGR": ("Bulgarien", "EUR"), "HRV": ("Kroatien", "EUR"),
+    "SVN": ("Slowenien", "EUR"), "LTU": ("Litauen", "EUR"), "LVA": ("Lettland", "EUR"), "EST": ("Estland", "EUR"),
+    "LUX": ("Luxemburg", "EUR"), "CYP": ("Zypern", "EUR"), "MLT": ("Malta", "EUR"),
+    "USA": ("USA", "USD"), "JPN": ("Japan", "JPY"), "CHN": ("China", "CNY"),
+}
+NON_EU = ("USA", "JPN", "CHN")
+# IMF code -> (our key, divisor): billions of currency units, millions of people
+DEBT_SERIES = {"GGXWDG_NGDP": ("ratio", 1), "GGXWDG": ("debt", 1e9), "NGDP": ("gdp", 1e9),
+               "NGDPD": ("gdp_usd", 1e9), "LP": ("people", 1e6)}
+
+
+def parse_weo(xml: bytes) -> tuple[int, dict]:
+    """IMF World Economic Outlook -> (year of publication, {country: {key: {year: value}}})."""
+    published, data = None, {}
+    for node in ET.fromstring(xml).iter():
+        tag = node.tag.rsplit("}", 1)[-1]
+        if tag == "DataSet":
+            published = int(node.attrib["PUBLICATION_DATE"][:4])
+        elif tag == "Series" and node.attrib["INDICATOR"] in DEBT_SERIES:
+            key, divisor = DEBT_SERIES[node.attrib["INDICATOR"]]
+            data.setdefault(node.attrib["COUNTRY"], {})[key] = {
+                int(o.attrib["TIME_PERIOD"]): float(o.attrib["OBS_VALUE"]) / divisor
+                for o in node if o.attrib.get("OBS_VALUE") not in (None, "", "NaN")}
+    if not published:
+        raise FormatError("IMF: no publication date")
+    return published, data
+
+
+def update_debt(previous: dict | None) -> dict:
+    url = f"{IMF}/{'+'.join(COUNTRIES)}.{'+'.join(DEBT_SERIES)}.A?startPeriod={DEBT_START}"
+    published, data = parse_weo(fetch(url))
+    years = list(range(DEBT_START, published))  # up to the last completed year, no forecasts
+    digits = {"ratio": 1, "debt": 1, "gdp": 1, "gdp_usd": 1, "people": 3}
+    countries = []
+    for code, (name, currency) in COUNTRIES.items():
+        series = data.get(code, {})
+        if set(series) != set(digits):
+            raise FormatError(f"IMF: {code} has only {sorted(series)}")
+        last = {key: values.get(years[-1]) for key, values in series.items()}
+        if None in last.values():
+            raise FormatError(f"IMF: {code} has no value for {years[-1]}")
+        if abs(last["debt"] / last["gdp"] * 100 - last["ratio"]) > 1:
+            raise FormatError(f"IMF: debt, GDP and ratio of {code} do not fit together")
+        countries.append({"code": code, "name": name, "currency": currency, "eu": code not in NON_EU,
+                          **{key: [round(values[y], digits[key]) if y in values else None for y in years]
+                             for key, values in series.items()}})
+    return {"published": published, "years": years, "countries": countries, "eu_ratio": eu_ratio(countries, len(years))}
+
+
+def eu_ratio(countries: list[dict], length: int) -> list[float | None]:
+    """Debt of all EU countries together relative to their joint GDP (weights: GDP in US dollars)."""
+    result = []
+    for i in range(length):
+        rows = [(c["ratio"][i], c["gdp_usd"][i]) for c in countries if c["eu"]]
+        complete = all(None not in row for row in rows)
+        result.append(round(sum(r * g for r, g in rows) / sum(g for _, g in rows), 1) if complete else None)
+    return result
+
+
 # ---------------------------------------------------------------- output
 
 def read_json(path: Path) -> dict | None:
@@ -458,7 +526,7 @@ def write_if_changed(path: Path, content: dict, previous: dict | None) -> bool:
 
 def main() -> int:
     code = 0
-    for name, update in (("politik", update_politics), ("wirtschaft", update_economy)):
+    for name, update in (("politik", update_politics), ("wirtschaft", update_economy), ("schulden", update_debt)):
         path = OUT / f"{name}.json"
         previous = read_json(path)
         try:

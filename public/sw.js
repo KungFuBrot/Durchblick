@@ -1,9 +1,9 @@
 /* Makes the site installable and usable offline: network first, last copy as fallback.
    Only GET requests to this site are touched. The benefits check sends no data at all. */
-const CACHE = "durchblick-v1";
+const CACHE = "durchblick-v2";
 const PAGES = ["./", "index.html", "wirtschaft.html", "leistungen.html", "style.css", "icon.svg",
-  "js/common.js", "js/chart.js", "js/politik.js", "js/wirtschaft.js", "js/leistungen.js", "js/rules.js",
-  "data/politik.json", "data/wirtschaft.json"];
+  "js/common.js", "js/chart.js", "js/politik.js", "js/wirtschaft.js", "js/leistungen.js", "js/rules.js", "js/schulden.js",
+  "data/politik.json", "data/wirtschaft.json", "data/schulden.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PAGES)).then(() => self.skipWaiting()));
