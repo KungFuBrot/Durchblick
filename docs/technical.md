@@ -80,7 +80,7 @@ flutter build apk --release
 - **Languages:** texts stand as pairs in the code, `t('Suche', 'Search')`. Names from the data are translated in `lib/texts.dart`; tests fail when one is missing.
 - **Personal data:** the benefits check never saves anything. The groups under "For me" are kept in `settings.json` in the app's folder only if the user turns that on.
 - **Changed data format:** raise `schema_version`. Older apps then keep their last data.
-- **Release:** raise the version in `app/pubspec.yaml` and `appVersion` in `app/lib/main.dart`, build, and attach the file as `Durchblick.apk`, because the README and the website link to that name.
+- **Release:** raise the version in `app/pubspec.yaml`, `appVersion` in `app/lib/settings_page.dart` and the download link in `README.md`; `flutter test` fails when they differ. Build, copy `app-release.apk` to `Durchblick-<version>.apk`, and attach it to the release `v<version>`. Publish the release before pushing the README, so that the link always works.
 - **Signing:** the key is outside the repository in `~/keys/durchblick/`. Android accepts updates only with the same key. Without it, a build uses the debug key.
 - **Browser preview:** `flutter build web`, then serve `app/build/web`.
 

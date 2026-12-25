@@ -328,6 +328,7 @@ void main() {
 
   test('version matches pubspec.yaml', () {
     expect(File('pubspec.yaml').readAsStringSync(), contains('version: $appVersion+'));
+    expect(File('../README.md').readAsStringSync(), contains('[Durchblick-$appVersion.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v$appVersion/Durchblick-$appVersion.apk)'));
   });
 
   test('entered data has no way out: no storage, network or log in the check', () {
