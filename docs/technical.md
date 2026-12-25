@@ -53,6 +53,23 @@ All amounts are in `PARAMS` in `public/js/rules.js`, with the legal basis next t
 
 **Deliberate simplifications:** full rent is accepted; tax and contributions for housing benefit are estimated from gross pay; children's own income is ignored; parents' share of rent for the child supplement uses rounded percentages; retirement age is 67 for everyone, with a note from 65. When in doubt the result is "worth checking".
 
+## Android app
+
+Flutter project in `app/`, tested with Flutter 3.50. It shows the same JSON files as the website: copies come with the app, newer ones are downloaded from the site and kept in the app's folder.
+
+```sh
+cp public/data/*.json app/assets/data/      # needed once, and before every release
+cd app
+flutter test
+flutter build apk --release
+```
+
+- **Rules:** `public/js/rules.js` is the original, `app/lib/rules.dart` a port. After a change run `node scripts/export_rules.mjs`. It writes the amounts to `public/data/leistungen.json`, which installed apps load by themselves, and 600 test households to `app/test/rules_vectors.json`. `flutter test` then compares app and website word for word. New amounts need no app update, new logic does.
+- **Changed data format:** raise `schema_version`. Older apps then keep their last data.
+- **Release:** raise the version in `app/pubspec.yaml` and `appVersion` in `app/lib/main.dart`, build, and attach the file as `Durchblick.apk`, because the README and the website link to that name.
+- **Signing:** the key is outside the repository in `~/keys/durchblick/`. Android accepts updates only with the same key. Without it, a build uses the debug key.
+- **Browser preview:** `flutter build web`, then serve `app/build/web`.
+
 ## Privacy
 
 `leistungen.html` has `connect-src 'none'` and `form-action 'none'`. A test checks this and that the scripts contain no network or storage calls. The form is emptied when the page is left or restored.

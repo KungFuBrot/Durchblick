@@ -12,11 +12,23 @@
 - **Economy:** growth, wages, pensions, profits, prices, the labour market, and government debt compared with the EU, USA, Japan and China
 - **Benefits:** a quick check of twelve social benefits you may be entitled to
 
-Votes, news and figures update automatically every day. On a phone the site can be installed like an app.
+Votes, news and figures update automatically every day.
+
+## Android app
+
+The same three areas as a native app. It works offline with the last data and needs no permission except internet access.
+
+<img src="docs/app-politics.jpg" alt="App: votes with one bar per parliamentary group" width="240"> <img src="docs/app-economy.jpg" alt="App: government debt of six countries" width="240">
+
+1. On the phone, download [Durchblick.apk](https://github.com/KungFuBrot/Durchblick/releases/latest/download/Durchblick.apk) (Android 8 or newer).
+2. Open the file. Android asks once whether your browser may install apps: allow it.
+3. If Play Protect warns about an unknown developer, choose **More details → Install anyway**. The app is not in the Play Store, so Google does not know it.
+
+**Update:** install the newer file from the [releases](https://github.com/KungFuBrot/Durchblick/releases) over the old one. New data arrives by itself.
 
 ## Your data stays with you
 
-The benefits check runs entirely in your browser. It sends nothing, stores nothing, and its Content Security Policy blocks all connections. The site uses no cookies, tracking or sign-up.
+The benefits check runs entirely in your browser or on your phone. It sends nothing and stores nothing. On the website, a Content Security Policy also blocks all connections. No cookies, tracking or sign-up.
 
 ## Good to know
 
@@ -24,7 +36,7 @@ The benefits check runs entirely in your browser. It sends nothing, stores nothi
 - When parliament votes on *rejecting* a motion, the site shows who was for and against the motion itself, and says so.
 - The benefits check gives orientation and is not legal advice.
 
-## Try it locally
+## Run it yourself
 
 ```sh
 python scripts/update.py                            # fetch data, no packages needed
@@ -33,7 +45,7 @@ node --test "tests/*.test.mjs"                      # benefit rules
 python -m unittest discover tests                   # data
 ```
 
-Data sources, calculations and yearly maintenance: [docs/technical.md](docs/technical.md)
+Building the app, data sources, calculations and yearly maintenance: [docs/technical.md](docs/technical.md)
 
 ## Sources
 
