@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Wofür stehen die Parteien?</title>
+  <meta name="description" content="Zentrale Punkte aus den Programmen von CDU/CSU, AfD, SPD, Grünen, Linken, BSW und FDP zur Bundestagswahl 2025, nach Partei oder Thema.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/parteien.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html" aria-current="page">Parteien</a><a href="wirtschaft.html">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <h1>Wofür stehen die Parteien?</h1>
+    <p class="lead">Zentrale Punkte aus den Programmen zur Bundestagswahl 2025. Für jede Partei dieselben Themen und gleich viel Platz.</p>
+    <p class="card error" id="error" hidden></p>
+    <div class="switch" role="group" aria-label="Ansicht"><button type="button" id="by-party" aria-pressed="true">Nach Partei</button><button type="button" id="by-topic" aria-pressed="false">Nach Thema</button></div>
+    <div class="chips" id="choices" role="group" aria-label="Auswahl"></div>
+    <section id="view" aria-live="polite"></section>
+    <p class="small">Forderungen, keine Beschlüsse. Einiges hat sich seit der Wahl am 23. Februar 2025 geändert. Die Reihenfolge folgt dem Wahlergebnis.</p>
+  </main>
+  <footer>
+    <p>Quellen: die Programme der Parteien, bei jeder Partei verlinkt. Kurzfassungen sind eigene Zusammenfassungen. <span id="stand"></span></p>
+    <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

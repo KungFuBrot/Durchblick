@@ -4,6 +4,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'texts.dart';
+
 abstract final class Palette {
   static const background = Color(0xFF0A0C11);
   static const surface = Color(0xFF12151C);
@@ -12,6 +14,7 @@ abstract final class Palette {
   static const text = Color(0xFFEEF0F6);
   static const muted = Color(0xFFA3ABBB);
   static const accent = Color(0xFF8B9DFF);
+  static const tint = Color(0x268B9DFF);
   static const grid = Color(0xFF262B36);
   static const axis = Color(0xFF475062);
 
@@ -98,54 +101,122 @@ class Panel extends StatelessWidget {
   );
 }
 
-/// Heading of a section, with an optional explanation behind an info button.
-class Heading extends StatelessWidget {
-  const Heading(this.text, {super.key, this.info, this.style = const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -0.3)});
+/// Two to four views side by side, one of them active. Equal widths, large targets.
+class Choice<T> extends StatelessWidget {
+  const Choice({super.key, required this.selected, required this.options, required this.onChanged});
 
-  final String text;
-  final List<(String, String)>? info;
-  final TextStyle style;
+  final T selected;
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(child: Semantics(header: true, child: Text(text, style: style))),
-      if (info != null)
-        IconButton(
-          tooltip: 'Erklärung zu $text',
-          icon: const Icon(Icons.info_outline, color: Palette.muted),
-          onPressed: () => showInfo(context, text, info!),
-        ),
-    ],
-  );
-}
-
-Future<void> showInfo(BuildContext context, String title, List<(String, String)> parts) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: Palette.border)),
+    child: Row(
       children: [
-        Text(title, style: titleText),
-        for (final (name, text) in parts)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Text.rich(
-              TextSpan(children: [if (name.isNotEmpty) TextSpan(text: '$name: ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: text)]),
-              style: const TextStyle(fontSize: 15, height: 1.45),
+        for (final MapEntry(key: value, value: name) in options.entries)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: value == selected,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(value),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  constraints: const BoxConstraints(minHeight: 40),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  decoration: BoxDecoration(color: value == selected ? Palette.accent : Colors.transparent, borderRadius: BorderRadius.circular(10)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      name,
+                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: value == selected ? Palette.background : Palette.muted),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
       ],
     ),
-  ),
-);
+  );
+}
+
+/// Content of a sheet from below. The button always stays visible, and above the sheet
+/// remains enough room to close it by tapping next to it.
+class SheetBody extends StatelessWidget {
+  const SheetBody({super.key, required this.child, required this.done});
+
+  final Widget child;
+  final String done;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.78),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: child)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(done))),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Explanations that open on demand.
+class Details extends StatelessWidget {
+  const Details(this.parts, {super.key, this.title});
+
+  final List<(String, String)> parts;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: EdgeInsets.zero,
+    child: Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        // Without a key of its own it would share its memory with the list around it.
+        key: PageStorageKey('details ${parts.first.$1}'),
+        title: Text(title ?? Texts.of(context)('Was genau gezählt wird', 'What exactly is counted'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (name, text) in parts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text.rich(
+                TextSpan(children: [TextSpan(text: '$name: ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: text)]),
+                style: const TextStyle(fontSize: 14.5, height: 1.45),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Heading of a section.
+class Heading extends StatelessWidget {
+  const Heading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.2)));
+}
 
 /// Opens an address in the browser. Only https, also for addresses from downloaded data.
 Future<void> openLink(BuildContext context, String url) async {
   final messenger = ScaffoldMessenger.of(context);
+  final failed = Texts.of(context)('Der Link ließ sich nicht öffnen.', 'The link could not be opened.');
   final uri = Uri.tryParse(url);
   var opened = false;
   if (uri != null && uri.scheme == 'https') {
@@ -155,7 +226,7 @@ Future<void> openLink(BuildContext context, String url) async {
       opened = false;
     }
   }
-  if (!opened) messenger.showSnackBar(const SnackBar(content: Text('Der Link ließ sich nicht öffnen.')));
+  if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
 }
 
 class LinkButton extends StatelessWidget {

@@ -2,6 +2,13 @@ import { $, el, link, loadData, longDate, number, registerApp, shortDate, showEr
 
 const PAGE = 10;
 const NEWS_PAGE = 6;
+/* The same groups as in the app (app/lib/profile.dart). The choice is never stored or sent. */
+const GROUPS = {
+  work: "Angestellt", self: "Selbstständig", retired: "In Rente", jobless: "Arbeitslos oder Grundsicherung", study: "Schule, Studium, Ausbildung",
+  kids: "Kinder", rent: "Zur Miete", own: "Eigene Wohnung oder Haus", car: "Auto", insured: "Gesetzlich krankenversichert", care: "Pflege",
+  young: "Zwischen 16 und 25", savings: "Geldanlagen, Erbe, Vermietung", foreign: "Ohne deutschen Pass", farm: "Landwirtschaft",
+};
+const mine = new Set();
 let polls = [];
 let shown = PAGE;
 
@@ -46,7 +53,7 @@ function explanation(poll) {
     return "Abgestimmt wurde über die Empfehlung, den Antrag abzulehnen. Ein Ja im Bundestag war also ein Nein zum Antrag. Hier siehst du, wer für und gegen den Antrag selbst war.";
   }
   if (poll.reading === "unclear") {
-    return "Abgestimmt wurde über eine Beschlussempfehlung, die einen Antrag wohl ablehnt. „Dafür“ heißt hier: für die Empfehlung, nicht für den Antrag. Lies am besten die Quelle dazu.";
+    return "Abgestimmt wurde über die Ablehnung eines Antrags. „Dafür“ heißt hier: für die Ablehnung.";
   }
   if (poll.reading === "recommendation") {
     return "Abgestimmt wurde über die Empfehlung eines Ausschusses. „Dafür“ heißt: für die Empfehlung.";
@@ -54,7 +61,7 @@ function explanation(poll) {
   return "";
 }
 
-/** The title of an inverted poll names the rejection. Say what the bars refer to. */
+/** Say what the result refers to: the motion, or a recommendation about it. */
 function resultText(poll) {
   const thing = isInverted(poll) ? "Antrag" : poll.reading === "direct" ? "" : "Empfehlung";
   const word = passed(poll) ? "angenommen" : "abgelehnt";
@@ -79,12 +86,20 @@ function pollCard(poll) {
       el("span", { class: "meta" }, `${longDate(poll.date)} · ${poll.topics.join(", ")}`),
       el("span", { class: "result" }, `${passed(poll) ? "✓" : "✕"} ${resultText(poll)}`, el("span", { class: "meta" }, `${s.pro} : ${s.contra}`))),
     el("h3", {}, poll.title),
+    poll.effect ? el("p", { class: "effect" }, reasons(poll), poll.effect) : "",
     note ? el("p", { class: "explain" }, note) : "",
     el("div", { class: "rows" }, ...poll.parties.filter((p) => p.key !== "fraktionslos").map((party) =>
       el("div", { class: "row" }, el("span", {}, party.name), bar(poll, party), el("span", { class: "position" }, positionText(poll, party))))),
     el("details", {}, el("summary", {}, "Worum ging es? Alle Zahlen"),
-      el("p", {}, poll.summary), table(poll),
+      el("p", {}, poll.summary), poll.source_title ? el("p", { class: "small" }, `Titel in der Quelle: ${poll.source_title}`) : "", table(poll),
       el("p", {}, link(poll.url, "Einzelne Abgeordnete auf abgeordnetenwatch.de"))));
+}
+
+/** With a choice under "Nur Themen, die mich betreffen": why this vote is in the list. */
+function reasons(poll) {
+  const names = Object.keys(GROUPS).filter((g) => mine.has(g) && poll.affects?.includes(g)).map((g) => GROUPS[g]);
+  if (mine.size && poll.affects?.includes("all")) names.push("Betrifft fast alle");
+  return names.length ? el("b", {}, `${names.join(", ")}: `) : "";
 }
 
 function selection() {
@@ -92,6 +107,7 @@ function selection() {
   const topic = $("topic").value;
   const result = $("result").value;
   return polls.filter((poll) => {
+    if (mine.size && !poll.affects?.some((g) => g === "all" || mine.has(g))) return false;
     if (topic && !poll.topics.includes(topic)) return false;
     if (result && passed(poll) !== (result === "yes")) return false;
     const text = `${poll.title} ${poll.summary} ${poll.topics.join(" ")}`.toLocaleLowerCase("de");
@@ -131,6 +147,16 @@ function start(data) {
   polls = data.polls.map((poll) => ({ ...poll, parties: [...poll.parties].sort((a, b) => (size.get(b.key) ?? 0) - (size.get(a.key) ?? 0)) }));
   const topics = [...new Set(polls.flatMap((p) => p.topics))].sort((a, b) => a.localeCompare(b, "de"));
   $("topic").append(...topics.map((t) => el("option", { value: t }, t)));
+  $("groups").append(...Object.entries(GROUPS).map(([key, name]) => {
+    const chip = el("button", { type: "button", class: "chip", "aria-pressed": "false" }, name);
+    chip.addEventListener("click", () => {
+      if (!mine.delete(key)) mine.add(key);
+      chip.setAttribute("aria-pressed", String(mine.has(key)));
+      shown = PAGE;
+      renderPolls();
+    });
+    return chip;
+  }));
   renderPolls();
   $("stand").textContent = `Stand: ${longDate(data.generated_at)}.`;
   for (const id of ["search", "topic", "result"]) $(id).addEventListener("input", () => { shown = PAGE; renderPolls(); });

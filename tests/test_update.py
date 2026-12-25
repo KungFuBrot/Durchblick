@@ -51,6 +51,42 @@ class Reading(unittest.TestCase):
         self.assertEqual(u.reading_of("Einführung einer Übergewinnsteuer", "Der Antrag der Linken wurde abgelehnt.", []), "direct")
 
 
+class PollTexts(unittest.TestCase):
+    TITLE = "Keine Abschaffung der CO2-Bepreisung (Beschlussempfehlung)"
+    INTRO = "Damit wurde der Antrag der AfD-Fraktion abgelehnt."
+
+    def test_flipped_vote_is_named_after_the_motion(self):
+        texts = {"1": {"motion": "CO2-Preis abschaffen", "motion_en": "Abolish the CO2 price"}}
+        self.assertEqual(u.texts_of(1, self.TITLE, self.INTRO, "inverted", texts), {
+            "reading": "inverted", "title": "CO2-Preis abschaffen (Antrag der AfD)",
+            "title_en": "Abolish the CO2 price (motion by the AfD)", "source_title": self.TITLE})
+
+    def test_without_a_motion_text_the_vote_is_not_flipped(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(u.texts_of(1, self.TITLE, self.INTRO, "inverted", {}), {"reading": "unclear", "title": self.TITLE})
+
+    def test_every_text_belongs_to_a_known_poll(self):
+        polls = {str(p["id"]) for p in json.loads((u.OUT / "politik.json").read_text("utf-8"))["polls"]}
+        texts = json.loads(u.POLL_TEXTS.read_text("utf-8"))
+        self.assertEqual(set(texts) - polls, set())
+        for key, entry in texts.items():
+            names = set(entry) - {"affects", "effect", "effect_en"}
+            self.assertIn(names, ({"title_en"}, {"motion", "motion_en"}), key)
+            self.assertIn(len(entry) - len(names), (0, 3), key)
+            self.assertLessEqual(set(entry.get("affects", [])), set(u.GROUPS), key)
+
+    def test_effects_name_the_right_result(self):
+        for p in json.loads((u.OUT / "politik.json").read_text("utf-8"))["polls"]:
+            if "effect" in p:
+                passed = p["accepted"] != (p["reading"] == "inverted")
+                self.assertTrue(p["effect"].startswith("Angenommen." if passed else "Abgelehnt."), p["title"])
+                self.assertTrue(p["effect_en"].startswith("Passed." if passed else "Rejected."), p["title"])
+
+    def test_groups_of_new_votes_come_from_the_topics(self):
+        self.assertEqual(u.concerns(1, ["Verkehr", "Energie", "Neu"], {}), {"affects": ["car", "own", "rent"]})
+        self.assertEqual(u.concerns(1, ["Verkehr"], {"1": {"title_en": "X"}}), {})
+
+
 class Votes(unittest.TestCase):
     def test_majority(self):
         self.assertEqual(party("a", yes=3, no=1)["position"], "yes")

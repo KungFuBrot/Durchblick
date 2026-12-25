@@ -144,6 +144,21 @@ th:first-child, td:first-child { text-align: left; }
 th { color: var(--muted); font-weight: 600; }
 .more { display: block; margin: 6px auto 0; }
 
+.mine { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.mine[open] { padding-bottom: 16px; }
+.mine p { margin: 6px 0 12px; }
+.poll .effect { margin: 9px 0 0; font-size: 0.95rem; }
+.poll .effect b { font-weight: 650; }
+
+/* ---------- Parties ---------- */
+.switch { display: inline-flex; gap: 4px; margin: 24px 0 14px; padding: 4px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.switch button { min-height: 40px; padding: 6px 18px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--accent); color: #0a0c11; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #0a0c11; font-weight: 650; }
+.points { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.point p { margin: 5px 0 0; font-size: 0.97rem; }
+#view { margin-top: 18px; }
+
 /* ---------- Economy ---------- */
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 26px; }
 .tile .label { color: var(--muted); font-size: 0.89rem; }
@@ -153,6 +168,12 @@ th { color: var(--muted); font-weight: 600; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .chart text.end { fill: var(--text); font-size: 12.5px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .draw .line { stroke-dasharray: 1; animation: draw 1s ease-in-out; }
+  .draw .wash { animation: appear 0.6s 0.7s ease-out backwards; }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } }
 .grid { stroke: var(--grid); } .axis { stroke: var(--axis); }
 .cross { stroke: var(--axis); }
 .tip {
@@ -230,12 +251,13 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance:
   .tiles { grid-template-columns: 1fr 1fr; }
   .two, .pair { grid-template-columns: 1fr; }
   .ranking { columns: 1; }
+  .points { grid-template-columns: 1fr; }
   .fields { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
   .top-inner { flex-direction: column; align-items: stretch; padding-block: 9px 7px; }
   html { scroll-padding-top: 112px; }
-  nav a { flex: 1; text-align: center; padding-inline: 6px; }
+  nav a { flex: 1; text-align: center; padding-inline: 2px; font-size: 0.89rem; }
   .filters, .checks { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr auto; gap: 2px 12px; }
   .row .bar { grid-column: 1 / -1; grid-row: 2; }

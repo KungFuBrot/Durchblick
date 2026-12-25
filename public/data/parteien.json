@@ -1,0 +1,266 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-25T12:00:00Z",
+ "election": "2025-02-23",
+ "topics": [
+  {
+   "key": "tax",
+   "name": "Steuern",
+   "name_en": "Taxes"
+  },
+  {
+   "key": "work",
+   "name": "Arbeit und Grundsicherung",
+   "name_en": "Work and basic income support"
+  },
+  {
+   "key": "pension",
+   "name": "Rente",
+   "name_en": "Pensions"
+  },
+  {
+   "key": "housing",
+   "name": "Wohnen",
+   "name_en": "Housing"
+  },
+  {
+   "key": "climate",
+   "name": "Klima und Energie",
+   "name_en": "Climate and energy"
+  },
+  {
+   "key": "migration",
+   "name": "Migration",
+   "name_en": "Migration"
+  },
+  {
+   "key": "defence",
+   "name": "Verteidigung und Europa",
+   "name_en": "Defence and Europe"
+  },
+  {
+   "key": "health",
+   "name": "Gesundheit und Pflege",
+   "name_en": "Health and care"
+  }
+ ],
+ "parties": [
+  {
+   "key": "union",
+   "name": "CDU/CSU",
+   "name_en": "CDU/CSU",
+   "full": "Christlich Demokratische Union und Christlich-Soziale Union",
+   "full_en": "Christian Democratic Union and Christian Social Union",
+   "votes": 28.5,
+   "in_bundestag": true,
+   "programme": "Politikwechsel für Deutschland",
+   "url": "https://www.cdu.de/app/uploads/2025/01/km_btw_2025_wahlprogramm_langfassung_ansicht.pdf",
+   "points": {
+    "tax": "Grundfreibetrag erhöhen, Spitzensteuersatz erst ab deutlich höherem Einkommen. Keine Vermögensteuer.",
+    "work": "Bürgergeld durch eine „Neue Grundsicherung“ ersetzen. Zuschläge für Überstunden bei Vollzeit steuerfrei.",
+    "pension": "Rentenalter und Rente nach 45 Jahren beibehalten. Wer danach weiterarbeitet, bekommt bis zu 2.000 € im Monat steuerfrei.",
+    "housing": "Mehr bauen und Sozialwohnungen fördern. Freibeträge bei der Grunderwerbsteuer für das erste eigene Zuhause.",
+    "climate": "Klimaneutral bis 2045, vor allem über den Emissionshandel. Heizungsgesetz abschaffen, Kernenergie als Option.",
+    "migration": "Kontrollen und Zurückweisungen an den Grenzen. Fachkräfte über eine digitale Agentur anwerben.",
+    "defence": "Schrittweise Wehrpflicht und mindestens 2 % der Wirtschaftsleistung für Verteidigung. Ukraine auch mit Waffen unterstützen.",
+    "health": "Folgen der Krankenhausreform korrigieren. Notfallversorgung und Rettungsdienste stärken."
+   },
+   "points_en": {
+    "tax": "Raise the basic tax allowance, top tax rate only from a clearly higher income. No wealth tax.",
+    "work": "Replace the citizen's benefit with a “new basic income support”. Tax-free overtime bonuses for full-time staff.",
+    "pension": "Keep the retirement age and the pension after 45 years. Those who work on earn up to €2,000 a month tax-free.",
+    "housing": "Build more and support social housing. Allowances on property transfer tax for a first home.",
+    "climate": "Climate-neutral by 2045, mainly through emissions trading. Abolish the heating law, nuclear power as an option.",
+    "migration": "Checks and rejections at the borders. Recruit skilled workers through a digital agency.",
+    "defence": "Gradual return to conscription and at least 2% of GDP for defence. Support Ukraine, also with weapons.",
+    "health": "Correct effects of the hospital reform. Strengthen emergency care and ambulance services."
+   }
+  },
+  {
+   "key": "afd",
+   "name": "AfD",
+   "name_en": "AfD",
+   "full": "Alternative für Deutschland",
+   "full_en": "Alternative for Germany",
+   "votes": 20.8,
+   "in_bundestag": true,
+   "programme": "Zeit für Deutschland",
+   "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+   "points": {
+    "tax": "Grundfreibetrag auf 15.000 € erhöhen. Solidaritätszuschlag und Erbschaftsteuer abschaffen.",
+    "work": "Bürgergeld durch eine „Aktivierende Grundsicherung“ ersetzen. Arbeitslosengeld für neu Beschäftigte erst nach drei Beitragsjahren.",
+    "pension": "Flexibles Rentenalter, ohne Abschläge nach 45 Arbeitsjahren. Langfristig 70 % des letzten Nettoeinkommens als Ziel.",
+    "housing": "Grundsteuer und Grunderwerbsteuer für Selbstnutzer abschaffen. Mehr Wohngeld statt sozialem Wohnungsbau.",
+    "climate": "CO₂-Abgabe abschaffen und das Pariser Klimaabkommen verlassen. Kernkraft wieder nutzen.",
+    "migration": "Ausreisepflichtige konsequent abschieben, Schutz endet mit dem Fluchtgrund. Die Partei nennt das „Remigration“.",
+    "defence": "Wehrpflicht wieder einsetzen. Den Euro verlassen und die EU durch einen „Bund europäischer Nationen“ ersetzen.",
+    "health": "Kranken- und Pflegeversicherung zusammenlegen. Kassenbeiträge für Bürgergeld-Empfänger ganz aus Steuern zahlen."
+   },
+   "points_en": {
+    "tax": "Raise the basic tax allowance to €15,000. Abolish the solidarity surcharge and inheritance tax.",
+    "work": "Replace the citizen's benefit with an “activating basic income support”. For new employees, unemployment benefit only after three years of contributions.",
+    "pension": "Flexible retirement age, full pension after 45 years of work. Long-term goal of 70% of the last net income.",
+    "housing": "Abolish property tax, and transfer tax for owner-occupiers. More housing benefit instead of social housing.",
+    "climate": "Abolish the CO₂ levy and leave the Paris climate agreement. Use nuclear power again.",
+    "migration": "Deport people without a right to stay, protection ends with the reason for flight. The party calls this “remigration”.",
+    "defence": "Bring back conscription. Leave the euro and replace the EU with a “federation of European nations”.",
+    "health": "Merge health and care insurance. Pay health contributions for benefit recipients entirely from taxes."
+   }
+  },
+  {
+   "key": "spd",
+   "name": "SPD",
+   "name_en": "SPD",
+   "full": "Sozialdemokratische Partei Deutschlands",
+   "full_en": "Social Democratic Party of Germany",
+   "votes": 16.4,
+   "in_bundestag": true,
+   "programme": "Mehr für Dich. Besser für Deutschland.",
+   "url": "https://www.spd.de/fileadmin/Dokumente/Beschluesse/Programm/2025_SPD_Regierungsprogramm.pdf",
+   "points": {
+    "tax": "Rund 95 % der Steuerzahlenden entlasten, sehr hohe Einkommen und Vermögen stärker belasten. 5 % Mehrwertsteuer auf Lebensmittel.",
+    "work": "Mindestlohn von 15 € spätestens ab 2026. Ein passendes Angebot für alle, die Bürgergeld beziehen.",
+    "pension": "Rentenniveau dauerhaft bei mindestens 48 % sichern.",
+    "housing": "Mietpreisbremse unbefristet und auch für Wohnungen, die bis 2019 bezogen wurden.",
+    "climate": "Industrie auf klimafreundliche Verfahren umstellen. Tempolimit von 130 km/h auf Autobahnen.",
+    "migration": "Asylverfahren deutlich beschleunigen, Recht auf Asyl erhalten. Keine pauschalen Zurückweisungen an den Grenzen.",
+    "defence": "Mindestens 2 % der Wirtschaftsleistung für Verteidigung, Wehrdienst freiwillig. Ukraine unterstützen, aber keine Taurus-Raketen.",
+    "health": "Bürgerversicherung für alle. Eigenanteil im Pflegeheim auf 1.000 € im Monat begrenzen."
+   },
+   "points_en": {
+    "tax": "Relief for about 95% of taxpayers, higher taxes on very high incomes and wealth. 5% VAT on food.",
+    "work": "Minimum wage of €15 by 2026 at the latest. A suitable offer for everyone on the citizen's benefit.",
+    "pension": "Secure the pension level permanently at 48% or more.",
+    "housing": "Rent brake without a time limit, also for flats first occupied up to 2019.",
+    "climate": "Switch industry to climate-friendly processes. Speed limit of 130 km/h on motorways.",
+    "migration": "Speed up asylum procedures, keep the right to asylum. No blanket rejections at the borders.",
+    "defence": "At least 2% of GDP for defence, voluntary military service. Support Ukraine, but no Taurus missiles.",
+    "health": "One insurance system for all citizens. Cap the personal share for nursing homes at €1,000 a month."
+   }
+  },
+  {
+   "key": "gruene",
+   "name": "Grüne",
+   "name_en": "Greens",
+   "full": "Bündnis 90/Die Grünen",
+   "full_en": "Alliance 90/The Greens",
+   "votes": 11.6,
+   "in_bundestag": true,
+   "programme": "Zusammen wachsen",
+   "url": "https://cms.gruene.de/uploads/assets/20250318_Regierungsprogramm_DIGITAL_DINA5.pdf",
+   "points": {
+    "tax": "Grundfreibetrag erhöhen und niedrige Einkommen entlasten. Weltweite Milliardärssteuer, weniger Ausnahmen bei sehr großen Erbschaften.",
+    "work": "Mindestlohn von zunächst 15 €, auch für unter 18-Jährige.",
+    "pension": "Rentenniveau bei mindestens 48 % halten. Schrittweise sollen auch Abgeordnete und Selbstständige einzahlen.",
+    "housing": "Mietpreisbremse verlängern und verschärfen, auch für Wohnungen ab einem Alter von fünf Jahren.",
+    "climate": "80 % Ökostrom bis 2030, ab 2035 nur noch klimaneutrale Autos neu zulassen. Klimageld für niedrige und mittlere Einkommen.",
+    "migration": "Grundrecht auf Asyl verteidigen, zügige und faire Verfahren. Menschenrechte auch an den Außengrenzen.",
+    "defence": "Dauerhaft deutlich mehr als 2 % der Wirtschaftsleistung für Verteidigung, auch über Kredite. Ukraine weiter unterstützen.",
+    "health": "Bürgerversicherung, die auch privat Versicherte einbezieht."
+   },
+   "points_en": {
+    "tax": "Raise the basic tax allowance and relieve low incomes. Global tax on billionaires, fewer exceptions for very large inheritances.",
+    "work": "Minimum wage of €15 to start with, also for people under 18.",
+    "pension": "Keep the pension level at 48% or more. Step by step, members of parliament and self-employed people are to pay in too.",
+    "housing": "Extend and tighten the rent brake, also for flats older than five years.",
+    "climate": "80% green electricity by 2030, only climate-neutral new cars from 2035. Climate payment for low and middle incomes.",
+    "migration": "Defend the right to asylum, swift and fair procedures. Human rights also at the external borders.",
+    "defence": "Permanently well over 2% of GDP for defence, also through borrowing. Continue to support Ukraine.",
+    "health": "One insurance system that also includes privately insured people."
+   }
+  },
+  {
+   "key": "linke",
+   "name": "Die Linke",
+   "name_en": "The Left",
+   "full": "Die Linke",
+   "full_en": "The Left",
+   "votes": 8.8,
+   "in_bundestag": true,
+   "programme": "Alle wollen regieren. Wir wollen verändern.",
+   "url": "https://www.die-linke.de/fileadmin/user_upload/Wahlprogramm_Langfassung_Linke-BTW25_01.pdf",
+   "points": {
+    "tax": "Vermögensteuer ab einer Million € pro Person. Keine Mehrwertsteuer auf Grundnahrungsmittel.",
+    "work": "Mindestlohn von 15 €, ab 2026 16 €. Bürgergeld durch eine Mindestsicherung ohne Sanktionen ersetzen.",
+    "pension": "Rentenniveau auf 53 % anheben. Alle Erwerbstätigen zahlen in eine gemeinsame Rentenversicherung ein.",
+    "housing": "Bundesweiter Mietendeckel und mehr gemeinnütziger Wohnungsbau.",
+    "climate": "Klimaneutral bis 2040. Deutschlandticket für 9 € und ein Klimageld von 320 € im Jahr.",
+    "migration": "Recht auf Asyl ohne Einschränkung, sichere Fluchtwege. Abschiebungen in Krieg und Elend ablehnen.",
+    "defence": "Keine Waffenlieferungen in Kriegsgebiete, keine Wehrpflicht. Ukrainekrieg durch internationale Verhandlungen beenden.",
+    "health": "Alle in die gesetzliche Krankenversicherung, Beiträge auf alle Einkommen und ohne Obergrenze."
+   },
+   "points_en": {
+    "tax": "Wealth tax above one million euros per person. No VAT on basic food.",
+    "work": "Minimum wage of €15, €16 from 2026. Replace the citizen's benefit with a minimum income without sanctions.",
+    "pension": "Raise the pension level to 53%. Everyone who works pays into one pension scheme.",
+    "housing": "Nationwide rent cap and more non-profit housing.",
+    "climate": "Climate-neutral by 2040. Deutschlandticket for €9 and a climate payment of €320 a year.",
+    "migration": "Right to asylum without restriction, safe escape routes. No deportations into war and hardship.",
+    "defence": "No arms deliveries to war zones, no conscription. End the war in Ukraine through international negotiations.",
+    "health": "Everyone in statutory health insurance, contributions on all income and without an upper limit."
+   }
+  },
+  {
+   "key": "bsw",
+   "name": "BSW",
+   "name_en": "BSW",
+   "full": "Bündnis Sahra Wagenknecht",
+   "full_en": "Sahra Wagenknecht Alliance",
+   "votes": 4.98,
+   "in_bundestag": false,
+   "programme": "Unser Land verdient mehr!",
+   "url": "https://bsw-vg.de/wp-content/themes/bsw/assets/downloads/BSW%20Wahlprogramm%202025.pdf",
+   "points": {
+    "tax": "Vermögensteuer ab 25 Millionen €. Keine Mehrwertsteuer auf Grundnahrungsmittel.",
+    "work": "Mindestlohn sofort auf 15 € anheben.",
+    "pension": "120 € mehr Rente im Monat für alle. Mindestrente von 1.500 € nach 40 Jahren, langfristig ein System wie in Österreich.",
+    "housing": "Bundesweiter Mietendeckel. In teuren Regionen Mieten bis zum Ende des Jahrzehnts einfrieren.",
+    "climate": "Zum Pariser Klimaabkommen stehen, aber das Verbrenner-Verbot kippen. Wieder Erdgas aus Russland beziehen.",
+    "migration": "Asylverfahren möglichst in sicheren Staaten außerhalb der EU durchführen.",
+    "defence": "Keine US-Mittelstreckenraketen in Deutschland, keine Wehrpflicht. Ukrainekrieg durch Verhandlungen beenden.",
+    "health": "Bürgerversicherung für alle. Zusatzbeiträge der Krankenkassen abschaffen."
+   },
+   "points_en": {
+    "tax": "Wealth tax above €25 million. No VAT on basic food.",
+    "work": "Raise the minimum wage to €15 immediately.",
+    "pension": "€120 more pension a month for everyone. Minimum pension of €1,500 after 40 years, in the long run a system like Austria's.",
+    "housing": "Nationwide rent cap. Freeze rents in expensive regions until the end of the decade.",
+    "climate": "Stand by the Paris climate agreement, but drop the ban on combustion cars. Buy natural gas from Russia again.",
+    "migration": "Carry out asylum procedures in safe countries outside the EU where possible.",
+    "defence": "No US medium-range missiles in Germany, no conscription. End the war in Ukraine through negotiations.",
+    "health": "One insurance system for all citizens. Abolish the health insurers' additional contributions."
+   }
+  },
+  {
+   "key": "fdp",
+   "name": "FDP",
+   "name_en": "FDP",
+   "full": "Freie Demokratische Partei",
+   "full_en": "Free Democratic Party",
+   "votes": 4.3,
+   "in_bundestag": false,
+   "programme": "Alles lässt sich ändern",
+   "url": "https://www.fdp.de/sites/default/files/2024-12/fdp-wahlprogramm_2025.pdf",
+   "points": {
+    "tax": "Grundfreibetrag um mindestens 1.000 € erhöhen, Spitzensteuersatz erst ab 96.600 €. Solidaritätszuschlag abschaffen.",
+    "work": "Bürgergeld grundlegend reformieren, wirksamere Sanktionen. Zuschläge für Überstunden steuerfrei.",
+    "pension": "Eintritt in die Rente flexibel wählen wie in Schweden. Einen kleinen Teil der Beiträge am Kapitalmarkt anlegen.",
+    "housing": "Mietpreisbremse auslaufen lassen, damit mehr gebaut wird. Kein Mietendeckel.",
+    "climate": "Klimaneutral bis 2050 statt 2045, gesteuert über den europäischen Emissionshandel. Kernkraft rechtlich wieder ermöglichen.",
+    "migration": "Ein Gesetzbuch für Einwanderung und Asyl, mehr Zuwanderung in den Arbeitsmarkt. Zurückweisungen an den Grenzen erproben.",
+    "defence": "Taurus-Raketen an die Ukraine liefern. Keine Rückkehr zur Wehrpflicht.",
+    "health": "Gesetzliche und private Krankenversicherung beibehalten, Wechsel erleichtern. Keine Bürgerversicherung."
+   },
+   "points_en": {
+    "tax": "Raise the basic tax allowance by at least €1,000, top tax rate only from €96,600. Abolish the solidarity surcharge.",
+    "work": "Fundamentally reform the citizen's benefit, more effective sanctions. Tax-free overtime bonuses.",
+    "pension": "Choose freely when to retire, as in Sweden. Invest a small part of the contributions on the capital market.",
+    "housing": "Let the rent brake expire so that more is built. No rent cap.",
+    "climate": "Climate-neutral by 2050 instead of 2045, steered by European emissions trading. Make nuclear power legally possible again.",
+    "migration": "One code for immigration and asylum, more migration into the labour market. Try out rejections at the borders.",
+    "defence": "Deliver Taurus missiles to Ukraine. No return to conscription.",
+    "health": "Keep statutory and private health insurance, make switching easier. No single system for all."
+   }
+  }
+ ]
+}

@@ -26,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "data"
 RENTENWERT = ROOT / "data" / "rentenwert.json"
+POLL_TEXTS = ROOT / "data" / "poll_texts.json"
 PARTIAL = ROOT / "data" / "politik.partial.json"  # progress of an interrupted first load, not in git
 
 USER_AGENT = "Mozilla/5.0 (compatible; Durchblick data update)"
@@ -182,7 +183,49 @@ def count_votes(votes: list[dict]) -> list[dict]:
     return parties
 
 
-def build_poll(poll: dict, parties: list[dict]) -> dict:
+# Who a vote may concern in daily life. Entries in data/poll_texts.json name the groups and the
+# effect; for votes that nobody has described yet, the topics give a first idea.
+GROUPS = ("work", "self", "retired", "jobless", "study", "kids", "rent", "own", "car", "care",
+          "young", "savings", "farm", "foreign", "insured", "all")
+TOPIC_GROUPS = {
+    "Arbeit und Beschäftigung": ["work"], "Bildung und Erziehung": ["kids", "study"], "Energie": ["own", "rent"],
+    "Gesundheit": ["insured"], "Landwirtschaft und Ernährung": ["farm"], "Migration und Aufenthaltsrecht": ["foreign"],
+    "Raumordnung, Bau- und Wohnungswesen": ["own", "rent"], "Soziale Sicherung": ["jobless", "retired"], "Verkehr": ["car"],
+}
+
+
+def concerns(poll_id: int, topics: list[str], texts: dict) -> dict:
+    entry = texts.get(str(poll_id))
+    if entry is None:
+        return {"affects": sorted({g for t in topics for g in TOPIC_GROUPS.get(t, [])})}
+    return {key: entry[key] for key in ("affects", "effect", "effect_en") if key in entry}
+
+
+PROPOSER_NAMES = {"afd": ("der AfD", "the AfD"), "gruene": ("der Grünen", "the Greens"), "linke": ("der Linken", "The Left")}
+
+
+def texts_of(poll_id: int, title: str, intro: str, reading: str, texts: dict) -> dict:
+    """Titles in both languages, and the final reading.
+
+    The source names a rejected motion after the rejection ("Keine Abschaffung ..."). Votes for
+    and against the MOTION under such a title would be read the wrong way round. So a vote is
+    only flipped if data/poll_texts.json says in neutral words what the motion demanded.
+    """
+    entry = texts.get(str(poll_id), {})
+    if reading == "inverted":
+        if "motion" in entry:
+            german, english = PROPOSER_NAMES[proposer_of(title, intro)]
+            return {"reading": reading, "title": f"{entry['motion']} (Antrag {german})",
+                    "title_en": f"{entry['motion_en']} (motion by {english})", "source_title": title}
+        print(f"::warning::poll {poll_id}: rejection without a motion text, add it to data/poll_texts.json: {title}")
+        reading = "unclear"
+    result = {"reading": reading, "title": title}
+    if "title_en" in entry:
+        result["title_en"] = entry["title_en"]
+    return result
+
+
+def build_poll(poll: dict, parties: list[dict], texts: dict | None = None) -> dict:
     title = re.sub(r"\s+", " ", plain(poll["label"]))
     intro = plain(poll["field_intro"])
     total = {v: sum(p[v] for p in parties) for v in VOTES}
@@ -193,14 +236,15 @@ def build_poll(poll: dict, parties: list[dict]) -> dict:
         print(f"::warning::poll {poll['id']}: marked as accepted with {total}, shown as rejected")
         accepted = False
     slug = poll["abgeordnetenwatch_url"].split(".de", 1)[1]
+    topics = [t["label"] for t in poll.get("field_topics") or []]
     return {
         "id": poll["id"],
         "date": poll["field_poll_date"],
-        "title": title,
+        **texts_of(poll["id"], title, intro, reading_of(title, intro, parties), texts or {}),
         "summary": intro.split("\n")[0].replace(" (PDF)", ""),
         "accepted": accepted,
-        "reading": reading_of(title, intro, parties),
-        "topics": [t["label"] for t in poll.get("field_topics") or []],
+        "topics": topics,
+        **concerns(poll["id"], topics, texts or {}),
         "total": total,
         "parties": parties,
         "url": AW_WEB + slug,
@@ -299,7 +343,8 @@ def update_votes(previous: dict | None) -> dict:
 
     PARTIAL.unlink(missing_ok=True)
     # Titles, texts and the reading are rebuilt every time, only the counts are reused.
-    return {"polls": [build_poll(p, known[p["id"]]) for p in polls]}
+    texts = json.loads(POLL_TEXTS.read_text("utf-8"))
+    return {"polls": [build_poll(p, known[p["id"]], texts) for p in polls]}
 
 
 def update_news(previous: dict | None) -> dict:

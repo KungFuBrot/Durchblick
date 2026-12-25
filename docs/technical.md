@@ -31,11 +31,23 @@ Committees often recommend *rejecting* a motion. A "yes" is then a "no" to the m
 | `direct` | vote on the bill or motion itself | as recorded |
 | `inverted` | vote on a rejection | flipped, with an explanation |
 | `recommendation` | other committee recommendation | as recorded, with a note |
-| `unclear` | probably a rejection, but not certain | as recorded, with a note |
+| `unclear` | rejection without a motion text, or not certain | as recorded, with a note |
 
 The source sometimes marks a vote as accepted although more members voted no (poll 6724). The script corrects this and logs a warning.
 
-`inverted` needs two things: the wording, and that the group that tabled the motion voted against the rejection. Do not loosen this check: a wrong flip would turn a party's position into its opposite.
+`inverted` needs three things: the wording, that the group that tabled the motion voted against the rejection, and a text in `data/poll_texts.json` that says neutrally what the motion demanded. The source names such votes after the rejection ("Keine Abschaffung ..."); under that title, flipped votes would be misread. Without a text the vote is shown as `unclear` and the run logs a warning. Do not loosen this: a wrong flip would turn a party's position into its opposite.
+
+`data/poll_texts.json` also holds, per vote:
+
+- the English title for the app: `"title_en"`, or `"motion"` and `"motion_en"` for rejected motions
+- `"affects"`: whom it may concern in daily life, from `GROUPS` in `scripts/update.py`
+- `"effect"` and `"effect_en"`: one to three neutral sentences on what the result means for these people. They begin with the result (tests check that), describe only what the source says, and judge nothing.
+
+New votes appear with their German title and without an effect until someone adds an entry. Until then `"affects"` is guessed from the topics.
+
+## Parties
+
+`public/data/parteien.json` is written by hand from the programmes for the 2025 federal election, which are linked there. Rules: the same eight topics for every party, similar length, the parties' own demands without comment, order by election result. After an election or a new programme, replace the texts in both languages and `generated_at`.
 
 At the next election, change `PARLIAMENT_PERIOD` and, if necessary, `PARTIES` and `PROPOSERS`.
 
@@ -65,6 +77,8 @@ flutter build apk --release
 ```
 
 - **Rules:** `public/js/rules.js` is the original, `app/lib/rules.dart` a port. After a change run `node scripts/export_rules.mjs`. It writes the amounts to `public/data/leistungen.json`, which installed apps load by themselves, and 600 test households to `app/test/rules_vectors.json`. `flutter test` then compares app and website word for word. New amounts need no app update, new logic does.
+- **Languages:** texts stand as pairs in the code, `t('Suche', 'Search')`. Names from the data are translated in `lib/texts.dart`; tests fail when one is missing.
+- **Personal data:** the benefits check never saves anything. The groups under "For me" are kept in `settings.json` in the app's folder only if the user turns that on.
 - **Changed data format:** raise `schema_version`. Older apps then keep their last data.
 - **Release:** raise the version in `app/pubspec.yaml` and `appVersion` in `app/lib/main.dart`, build, and attach the file as `Durchblick.apk`, because the README and the website link to that name.
 - **Signing:** the key is outside the repository in `~/keys/durchblick/`. Android accepts updates only with the same key. Without it, a build uses the debug key.

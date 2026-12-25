@@ -1,9 +1,11 @@
-/// Line and column chart. The legend doubles as readout: it shows the latest values, or
-/// those under the finger while it moves over the chart.
+/// Line and column chart, and a small sparkline for overviews. The legend doubles as
+/// readout: it shows the latest values, or those under the finger.
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ui.dart';
@@ -27,7 +29,7 @@ class TrendChart extends StatefulWidget {
     required this.label,
     this.fromZero = false,
     this.columns = false,
-    this.height = 230,
+    this.height = 250,
   });
 
   final List<String> periods;
@@ -47,8 +49,19 @@ class TrendChart extends StatefulWidget {
   State<TrendChart> createState() => _TrendChartState();
 }
 
-class _TrendChartState extends State<TrendChart> {
+class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateMixin {
+  late final _draw = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
   int? _touched;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _draw.value = 1;
+    } else if (!_draw.isCompleted) {
+      _draw.forward();
+    }
+  }
 
   @override
   void didUpdateWidget(TrendChart old) {
@@ -56,12 +69,19 @@ class _TrendChartState extends State<TrendChart> {
     if (old.periods.length != widget.periods.length) _touched = null;
   }
 
+  @override
+  void dispose() {
+    _draw.dispose();
+    super.dispose();
+  }
+
   void _touch(double dx, double width) {
     final n = widget.periods.length;
-    final plot = ChartPainter.plotWidth(width);
-    final t = (dx - ChartPainter.left) / plot;
-    final i = widget.columns ? (t * n).floor() : (t * (n - 1)).round();
-    setState(() => _touched = i.clamp(0, n - 1));
+    final t = (dx - ChartPainter.left) / ChartPainter.plotWidth(width);
+    final i = (widget.columns ? (t * n).floor() : (t * (n - 1)).round()).clamp(0, n - 1);
+    if (i == _touched) return;
+    HapticFeedback.selectionClick();
+    setState(() => _touched = i);
   }
 
   void _release() => setState(() => _touched = null);
@@ -78,17 +98,21 @@ class _TrendChartState extends State<TrendChart> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(widget.periodName(widget.periods[index]), style: mutedText),
-              const SizedBox(height: 6),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 150),
+                style: mutedText.copyWith(color: _touched == null ? Palette.muted : Palette.accent, fontWeight: _touched == null ? FontWeight.w400 : FontWeight.w600),
+                child: Text(widget.periodName(widget.periods[index])),
+              ),
+              const SizedBox(height: 8),
               Wrap(
-                spacing: 16,
-                runSpacing: 5,
+                spacing: 8,
+                runSpacing: 8,
                 children: [for (final s in widget.series) _Readout(s, value(s, index), negative: widget.columns && (s.values[index] ?? 0) < 0)],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         Semantics(
           label: '${widget.label}. ${widget.periodName(widget.periods.last)}: $spoken',
           child: LayoutBuilder(
@@ -98,10 +122,11 @@ class _TrendChartState extends State<TrendChart> {
               onHorizontalDragStart: (d) => _touch(d.localPosition.dx, box.maxWidth),
               onHorizontalDragUpdate: (d) => _touch(d.localPosition.dx, box.maxWidth),
               onHorizontalDragEnd: (_) => _release(),
-              onHorizontalDragCancel: () {},
-              child: CustomPaint(
-                size: Size(box.maxWidth, widget.height),
-                painter: ChartPainter(widget, _touched, MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3)),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: Size(box.maxWidth, widget.height),
+                  painter: ChartPainter(widget, _touched, MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3), _draw),
+                ),
               ),
             ),
           ),
@@ -111,6 +136,7 @@ class _TrendChartState extends State<TrendChart> {
   }
 }
 
+/// A small pill with colour, value and name.
 class _Readout extends StatelessWidget {
   const _Readout(this.series, this.value, {required this.negative});
 
@@ -119,19 +145,27 @@ class _Readout extends StatelessWidget {
   final bool negative;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 14,
-        height: 3,
-        decoration: BoxDecoration(color: negative ? Palette.contra : series.color, borderRadius: BorderRadius.circular(2)),
-      ),
-      const SizedBox(width: 6),
-      Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, fontFeatures: [FontFeature.tabularFigures()])),
-      const SizedBox(width: 5),
-      Flexible(child: Text(series.name, style: mutedText)),
-    ],
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(color: Palette.raised, borderRadius: BorderRadius.circular(9)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 9, height: 9, decoration: BoxDecoration(color: negative ? Palette.contra : series.color, shape: BoxShape.circle)),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: series.name, style: const TextStyle(color: Palette.muted)),
+                TextSpan(text: '  $value', style: const TextStyle(fontWeight: FontWeight.w700)),
+              ],
+            ),
+            style: const TextStyle(fontSize: 13.5, fontFeatures: [FontFeature.tabularFigures()]),
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -146,14 +180,71 @@ List<double> axisTicks(double low, double high, [int count = 4]) {
   return [for (var i = first; i <= last; i++) i * step];
 }
 
+/// A smooth line through [points] that never swings beyond them (monotone cubic after
+/// Fritsch and Carlson). So the curve shows no highs or lows that are not in the data.
+Path smoothPath(List<Offset> points) {
+  final path = Path()..moveTo(points.first.dx, points.first.dy);
+  final n = points.length;
+  if (n < 3) {
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    return path;
+  }
+  final slope = [for (var i = 0; i < n - 1; i++) (points[i + 1].dy - points[i].dy) / (points[i + 1].dx - points[i].dx)];
+  final tangent = [
+    slope.first,
+    for (var i = 1; i < n - 1; i++) slope[i - 1] * slope[i] <= 0 ? 0.0 : 2 * slope[i - 1] * slope[i] / (slope[i - 1] + slope[i]),
+    slope.last,
+  ];
+  for (var i = 0; i < n - 1; i++) {
+    final third = (points[i + 1].dx - points[i].dx) / 3;
+    path.cubicTo(
+      points[i].dx + third, points[i].dy + tangent[i] * third, //
+      points[i + 1].dx - third, points[i + 1].dy - tangent[i + 1] * third, //
+      points[i + 1].dx, points[i + 1].dy,
+    );
+  }
+  return path;
+}
+
+/// Runs of neighbouring values; years without a value interrupt the line.
+List<List<Offset>> _runs(List<double?> values, double Function(int) x, double Function(double) y) {
+  final runs = <List<Offset>>[];
+  var gap = true;
+  for (final (i, v) in values.indexed) {
+    if (v != null) {
+      if (gap) runs.add([]);
+      runs.last.add(Offset(x(i), y(v)));
+    }
+    gap = v == null;
+  }
+  return runs;
+}
+
+/// The colour below a line, fading out towards the bottom.
+void _wash(Canvas canvas, Path line, List<Offset> run, double bottom, Color color, double strength) {
+  final top = run.map((p) => p.dy).reduce(math.min);
+  if (bottom - top < 1) return;
+  final area = Path.from(line)
+    ..lineTo(run.last.dx, bottom)
+    ..lineTo(run.first.dx, bottom)
+    ..close();
+  canvas.drawPath(
+    area,
+    Paint()..shader = ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [color.withValues(alpha: strength), color.withValues(alpha: 0)]),
+  );
+}
+
 class ChartPainter extends CustomPainter {
-  ChartPainter(this.chart, this.touched, this.scaler);
+  ChartPainter(this.chart, this.touched, this.scaler, this.progress) : super(repaint: progress);
 
   final TrendChart chart;
   final int? touched;
   final TextScaler scaler;
+  final Animation<double> progress;
 
-  static const left = 46.0, right = 10.0, top = 8.0, bottom = 24.0;
+  static const left = 46.0, right = 12.0, top = 10.0, bottom = 26.0;
   static double plotWidth(double width) => width - left - right;
 
   TextPainter _text(String text) => TextPainter(
@@ -177,23 +268,58 @@ class ChartPainter extends CustomPainter {
     final band = width / n;
     double x(int i) => chart.columns ? left + band * (i + 0.5) : left + width * i / (n - 1);
 
-    for (final t in ticks) {
-      final zero = t == 0 && ticks.first < 0;
-      canvas.drawLine(Offset(left, y(t)), Offset(left + width, y(t)), Paint()..color = zero ? Palette.axis : Palette.grid);
-      final label = _text(chart.axisFormat(t));
-      label.paint(canvas, Offset(left - 7 - label.width, y(t) - label.height / 2));
+    for (final v in ticks) {
+      final zero = v == 0 && ticks.first < 0;
+      canvas.drawLine(Offset(left, y(v)), Offset(left + width, y(v)), Paint()..color = zero ? Palette.axis : Palette.grid);
+      final label = _text(chart.axisFormat(v));
+      label.paint(canvas, Offset(left - 8 - label.width, y(v) - label.height / 2));
     }
     _years(canvas, size, x);
 
-    if (touched != null && !chart.columns) {
-      canvas.drawLine(Offset(x(touched!), top), Offset(x(touched!), top + height), Paint()..color = Palette.axis);
-    }
+    final drawn = Curves.easeInOutCubic.transform(progress.value);
     if (chart.columns) {
-      _columns(canvas, x, y, band);
-    } else {
-      for (final s in chart.series) {
-        _line(canvas, s, x, y);
+      _columns(canvas, x, y, band, drawn);
+      return;
+    }
+    if (touched != null) {
+      canvas.drawLine(
+        Offset(x(touched!), top),
+        Offset(x(touched!), top + height),
+        Paint()
+          ..strokeWidth = 1.5
+          ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, top + height), [Palette.accent.withValues(alpha: 0), Palette.accent.withValues(alpha: 0.8)]),
+      );
+    }
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(0, 0, left + (width + right) * drawn, size.height));
+    // With many lines the washes would mix into a murky colour.
+    final strength = chart.series.length <= 2 ? 0.26 : 0.0;
+    for (final s in chart.series) {
+      for (final run in _runs(s.values, x, y)) {
+        final path = smoothPath(run);
+        if (strength > 0) _wash(canvas, path, run, top + height, s.color, strength);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = s.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round,
+        );
       }
+    }
+    canvas.restore();
+    if (drawn < 1) return;
+    for (final s in chart.series) {
+      final dot = touched ?? s.values.lastIndexWhere((v) => v != null);
+      if (dot < 0 || s.values[dot] == null) continue;
+      final center = Offset(x(dot), y(s.values[dot]!));
+      canvas
+        ..drawCircle(center, touched == null ? 8 : 10, Paint()..color = s.color.withValues(alpha: 0.22))
+        ..drawCircle(center, 5.5, Paint()..color = Palette.surface)
+        ..drawCircle(center, 3.8, Paint()..color = s.color);
     }
   }
 
@@ -216,49 +342,88 @@ class ChartPainter extends CustomPainter {
     }
   }
 
-  void _columns(Canvas canvas, double Function(int) x, double Function(double) y, double band) {
+  void _columns(Canvas canvas, double Function(int) x, double Function(double) y, double band, double drawn) {
     final width = math.min(24.0, math.max(2.0, band - 2));
     final values = chart.series.first.values;
+    final radius = Radius.circular(math.min(4, width / 2));
     for (var i = 0; i < values.length; i++) {
       final v = values[i];
-      if (v == null) continue;
-      final radius = Radius.circular(math.min(4, width / 2));
-      final rect = Rect.fromLTRB(x(i) - width / 2, math.min(y(v), y(0)), x(i) + width / 2, math.max(y(v), y(0)));
+      if (v == null || v == 0) continue;
+      final end = y(0) + (y(v) - y(0)) * drawn;
+      final rect = Rect.fromLTRB(x(i) - width / 2, math.min(end, y(0)), x(i) + width / 2, math.max(end, y(0)));
       final color = v < 0 ? Palette.contra : chart.series.first.color;
+      final alpha = touched == null || touched == i ? 1.0 : 0.4;
       canvas.drawRRect(
         v < 0
             ? RRect.fromRectAndCorners(rect, bottomLeft: radius, bottomRight: radius)
             : RRect.fromRectAndCorners(rect, topLeft: radius, topRight: radius),
-        Paint()..color = touched == null || touched == i ? color : color.withValues(alpha: 0.5),
+        Paint()..color = color.withValues(alpha: alpha),
       );
     }
   }
 
-  void _line(Canvas canvas, ChartSeries s, double Function(int) x, double Function(double) y) {
-    final path = Path();
-    var gap = true; // years without a value interrupt the line
-    for (var i = 0; i < s.values.length; i++) {
-      final v = s.values[i];
-      if (v != null) gap ? path.moveTo(x(i), y(v)) : path.lineTo(x(i), y(v));
-      gap = v == null;
+  @override
+  bool shouldRepaint(ChartPainter old) => old.chart != chart || old.touched != touched || old.scaler != scaler;
+}
+
+/// A line without axes, for overviews.
+class Sparkline extends StatelessWidget {
+  const Sparkline(this.values, this.color, {super.key, this.columns = false});
+
+  final List<double?> values;
+  final Color color;
+  final bool columns;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: CustomPaint(size: Size.infinite, painter: _SparkPainter(values, color, columns)));
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.values, this.color, this.columns);
+
+  final List<double?> values;
+  final Color color;
+  final bool columns;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = values.nonNulls.toList();
+    if (all.length < 2) return;
+    var low = all.reduce(math.min), high = all.reduce(math.max);
+    if (columns) {
+      low = math.min(0, low);
+      high = math.max(0, high);
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = s.color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-    final dot = touched ?? s.values.lastIndexWhere((v) => v != null);
-    if (dot < 0 || s.values[dot] == null) return;
-    final center = Offset(x(dot), y(s.values[dot]!));
-    canvas
-      ..drawCircle(center, 6, Paint()..color = Palette.surface)
-      ..drawCircle(center, 4, Paint()..color = s.color);
+    if (high == low) high = low + 1;
+    const pad = 5.0;
+    double y(double v) => pad + (size.height - 2 * pad) * (1 - (v - low) / (high - low));
+    if (columns) {
+      final band = size.width / values.length;
+      for (final (i, v) in values.indexed) {
+        if (v == null) continue;
+        final rect = Rect.fromLTRB(band * i + 1, math.min(y(v), y(0)) - 0.5, band * (i + 1) - 1, math.max(y(v), y(0)) + 0.5);
+        canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)), Paint()..color = v < 0 ? Palette.contra : color);
+      }
+      return;
+    }
+    double x(int i) => pad + (size.width - 2 * pad) * i / (values.length - 1);
+    for (final run in _runs(values, x, y)) {
+      final path = smoothPath(run);
+      _wash(canvas, path, run, size.height, color, 0.3);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    final last = values.lastIndexWhere((v) => v != null);
+    canvas.drawCircle(Offset(x(last), y(values[last]!)), 3.2, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(ChartPainter old) => old.chart != chart || old.touched != touched || old.scaler != scaler;
+  bool shouldRepaint(_SparkPainter old) => old.values != values || old.color != color;
 }

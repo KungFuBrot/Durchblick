@@ -1,7 +1,7 @@
 /// Data of the app: the same files the website uses.
 ///
 /// Each file comes with the app, so everything works without internet from the first start.
-/// Newer versions are downloaded and kept on the phone. Only these five fixed addresses are
+/// Newer versions are downloaded and kept on the phone. Only these six fixed addresses are
 /// ever requested, and nothing the user enters is part of a request.
 library;
 
@@ -15,6 +15,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'rules.dart';
+import 'texts.dart';
 
 const siteUrl = 'https://kungfubrot.github.io/Durchblick';
 const repoUrl = 'https://github.com/KungFuBrot/Durchblick';
@@ -53,6 +54,11 @@ class Poll {
   Poll.fromJson(Json j)
     : date = j['date'] as String,
       title = j['title'] as String,
+      titleEn = j['title_en'] as String?,
+      sourceTitle = j['source_title'] as String?,
+      affects = {...?(j['affects'] as List?)?.cast<String>()},
+      effect = j['effect'] as String?,
+      effectEn = j['effect_en'] as String?,
       summary = j['summary'] as String,
       accepted = j['accepted'] as bool,
       reading = Reading.values.byName(j['reading'] as String),
@@ -62,6 +68,13 @@ class Poll {
       url = j['url'] as String;
 
   final String date, title, summary, url;
+
+  /// The title in the source, if this one names the motion instead of its rejection.
+  final String? titleEn, sourceTitle;
+
+  /// Groups of people it may concern (see `traits` in profile.dart), and a short neutral note.
+  final Set<String> affects;
+  final String? effect, effectEn;
   final bool accepted;
   final Reading reading;
   final List<String> topics;
@@ -73,40 +86,73 @@ class Poll {
   /// Whether the motion itself passed.
   bool get passed => inverted ? !accepted : accepted;
 
-  late final String searchText = '$title $summary ${topics.join(' ')}'.toLowerCase();
+  late final String searchText = '$title ${titleEn ?? ''} $summary ${topics.join(' ')} ${topics.map(const Texts(Lang.en).name).join(' ')}'.toLowerCase();
 
-  String get resultText {
-    final word = passed ? 'angenommen' : 'abgelehnt';
+  String titleIn(Texts t) => t.german ? title : titleEn ?? title;
+
+  String? effectIn(Texts t) => t.german ? effect : effectEn;
+
+  String resultText(Texts t) {
+    final word = passed ? t('angenommen', 'passed') : t('abgelehnt', 'rejected');
     return switch (reading) {
       Reading.direct => word[0].toUpperCase() + word.substring(1),
-      Reading.inverted => 'Antrag $word',
-      Reading.recommendation || Reading.unclear => 'Empfehlung $word',
+      Reading.inverted => t('Antrag $word', 'Motion $word'),
+      Reading.recommendation || Reading.unclear => t('Empfehlung $word', 'Recommendation $word'),
     };
   }
 
-  String get explanation => switch (reading) {
+  String explanation(Texts t) => switch (reading) {
     Reading.direct => '',
-    Reading.inverted =>
-      'Abgestimmt wurde über die Empfehlung, den Antrag abzulehnen. Ein Ja im Bundestag war also ein Nein zum Antrag. '
-          'Hier siehst du, wer für und gegen den Antrag selbst war.',
-    Reading.recommendation => 'Abgestimmt wurde über die Empfehlung eines Ausschusses. „Dafür“ heißt: für die Empfehlung.',
-    Reading.unclear =>
-      'Abgestimmt wurde über eine Beschlussempfehlung, die einen Antrag wohl ablehnt. „Dafür“ heißt hier: für die '
-          'Empfehlung, nicht für den Antrag. Lies am besten die Quelle dazu.',
+    Reading.inverted => t(
+      'Abgestimmt wurde über die Empfehlung, den Antrag abzulehnen. Ein Ja im Bundestag war also ein Nein zum Antrag. Hier siehst du, wer für und gegen den Antrag selbst war.',
+      'Parliament voted on a recommendation to reject the motion. So a yes in the Bundestag was a no to the motion. Here you see who was for and against the motion itself.',
+    ),
+    Reading.recommendation => t(
+      'Abgestimmt wurde über die Empfehlung eines Ausschusses. „Dafür“ heißt: für die Empfehlung.',
+      'Parliament voted on the recommendation of a committee. “For” means: for the recommendation.',
+    ),
+    Reading.unclear => t(
+      'Abgestimmt wurde über die Ablehnung eines Antrags. „Dafür“ heißt hier: für die Ablehnung.',
+      'Parliament voted on rejecting a motion. “For” here means: for the rejection.',
+    ),
   };
 
-  String positionOf(PartyVotes party) {
-    const words = {Side.pro: 'dafür', Side.contra: 'dagegen', Side.abstain: 'enthalten'};
-    final sides = party.votes.sides(inverted: inverted);
-    final cast = words.keys.fold(0, (sum, s) => sum + sides[s]!);
-    if (cast == 0) return 'nicht abgestimmt';
-    final best = words.keys.reduce((a, b) => sides[b]! > sides[a]! ? b : a);
-    final count = sides[best]!;
-    if (count == cast) return 'geschlossen ${words[best]}';
-    if (count / cast >= 0.9) return 'fast alle ${words[best]}';
-    return count * 2 > cast ? 'mehrheitlich ${words[best]}' : 'uneinheitlich';
+  Position positionOf(PartyVotes party) => Position.of(party.votes.sides(inverted: inverted));
+}
+
+/// How a parliamentary group voted.
+class Position {
+  const Position(this.side, this.share);
+
+  factory Position.of(Map<Side, int> sides) {
+    const voted = [Side.pro, Side.contra, Side.abstain];
+    final cast = voted.fold(0, (sum, s) => sum + sides[s]!);
+    if (cast == 0) return const Position(null, 0);
+    final best = voted.reduce((a, b) => sides[b]! > sides[a]! ? b : a);
+    return Position(best, sides[best]! / cast);
+  }
+
+  /// What most of those present chose; null if nobody voted.
+  final Side? side;
+  final double share;
+
+  bool get split => side != null && share <= 0.5;
+
+  String text(Texts t) {
+    if (side == null) return t('nicht abgestimmt', 'did not vote');
+    if (split) return t('uneinheitlich', 'split');
+    final word = sideName(side!, t);
+    if (share == 1) return t('geschlossen $word', 'all $word');
+    return share >= 0.9 ? t('fast alle $word', 'almost all $word') : t('mehrheitlich $word', 'mostly $word');
   }
 }
+
+String sideName(Side side, Texts t) => switch (side) {
+  Side.pro => t('dafür', 'for'),
+  Side.contra => t('dagegen', 'against'),
+  Side.abstain => t('enthalten', 'abstained'),
+  Side.absent => t('nicht abgestimmt', 'did not vote'),
+};
 
 class Politics {
   Politics.fromJson(Json j) : polls = [for (final p in j['polls'] as List) Poll.fromJson(p as Json)] {
@@ -121,24 +167,21 @@ class Politics {
   }
 
   final List<Poll> polls;
-  late final List<String> topics = {for (final p in polls) ...p.topics}.toList()..sort(_german);
+  late final Set<String> topics = {for (final p in polls) ...p.topics};
 
-  List<Poll> search({String text = '', String? topic, bool? passed}) {
+  /// With [groups], only votes that may concern someone in one of them.
+  List<Poll> search({String text = '', String? topic, bool? passed, Set<String>? groups}) {
     final words = text.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     return [
       for (final p in polls)
         if ((topic == null || p.topics.contains(topic)) &&
             (passed == null || p.passed == passed) &&
+            (groups == null || p.affects.any((g) => g == 'all' || groups.contains(g))) &&
             words.every(p.searchText.contains))
           p,
     ];
   }
 }
-
-/// Ä sorts like A, as in a German dictionary.
-int _german(String a, String b) => _plain(a).compareTo(_plain(b));
-String _plain(String s) =>
-    s.toLowerCase().replaceAll('ä', 'a').replaceAll('ö', 'o').replaceAll('ü', 'u').replaceAll('ß', 'ss');
 
 class NewsItem {
   NewsItem.fromJson(Json j)
@@ -263,7 +306,50 @@ class Debt {
   final double euRatio;
 
   Country byCode(String code) => countries.firstWhere((c) => c.code == code);
-  late final List<Country> sorted = [...countries]..sort((a, b) => a.eu == b.eu ? _german(a.name, b.name) : (a.eu ? -1 : 1));
+  List<Country> sorted(Texts t) => [...countries]..sort((a, b) => a.eu == b.eu ? t.compare(a.name, b.name) : (a.eu ? -1 : 1));
+}
+
+// ---------------------------------------------------------------- parties
+
+class Party {
+  Party.fromJson(Json j)
+    : key = j['key'] as String,
+      name = j['name'] as String,
+      full = j['full'] as String,
+      fullEn = j['full_en'] as String,
+      votes = (j['votes'] as num).toDouble(),
+      inBundestag = j['in_bundestag'] as bool,
+      programme = j['programme'] as String,
+      url = j['url'] as String,
+      points = (j['points'] as Map).cast<String, String>(),
+      pointsEn = (j['points_en'] as Map).cast<String, String>();
+
+  final String key, name, full, fullEn, programme, url;
+
+  /// Share of the second votes in the last federal election, in percent.
+  final double votes;
+  final bool inBundestag;
+  final Map<String, String> points, pointsEn;
+
+  String point(String topic, Texts t) => (t.german ? points : pointsEn)[topic]!;
+}
+
+class Parties {
+  Parties.fromJson(Json j)
+    : topics = [for (final x in j['topics'] as List) (key: (x as Json)['key'] as String, de: x['name'] as String, en: x['name_en'] as String)],
+      list = [for (final p in j['parties'] as List) Party.fromJson(p as Json)] {
+    for (final p in list) {
+      for (final topic in topics) {
+        if (p.points[topic.key] == null || p.pointsEn[topic.key] == null) throw FormatException('${p.key}: ${topic.key}');
+      }
+    }
+  }
+
+  /// The same topics for every party, in the same order.
+  final List<({String key, String de, String en})> topics;
+
+  /// By result in the last federal election.
+  final List<Party> list;
 }
 
 // ---------------------------------------------------------------- loading
@@ -300,13 +386,15 @@ class AppData extends ChangeNotifier {
   final _current = _File('aktuell', Current.fromJson);
   final _economy = _File('wirtschaft', Economy.fromJson);
   final _debt = _File('schulden', Debt.fromJson);
+  final _parties = _File('parteien', Parties.fromJson);
   final _rules = _File('leistungen', (j) => BenefitRules(j['params'] as Json)..check(const BenefitInput(age: 40, coldRent: 500)));
-  late final List<_File<Object>> _files = [_politics, _current, _economy, _debt, _rules];
+  late final List<_File<Object>> _files = [_politics, _current, _economy, _debt, _parties, _rules];
 
   Politics get politics => _politics.value!;
   Current get current => _current.value!;
   Economy get economy => _economy.value!;
   Debt get debt => _debt.value!;
+  Parties get parties => _parties.value!;
   BenefitRules get rules => _rules.value!;
   String get politicsDate => _politics.date;
   String get economyDate => _economy.date;

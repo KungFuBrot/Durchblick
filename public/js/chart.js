@@ -47,6 +47,26 @@ export function chart(host, options) {
   }).observe(host);
 }
 
+/** Smooth path that never swings beyond the values (monotone cubic, Fritsch and Carlson). */
+export function smoothPath(points) {
+  const f = (v) => v.toFixed(1);
+  let d = `M${f(points[0][0])} ${f(points[0][1])}`;
+  if (points.length < 3) return d + points.slice(1).map(([x, y]) => `L${f(x)} ${f(y)}`).join("");
+  const slope = points.slice(1).map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]));
+  const tangent = points.map((_, i) => {
+    if (i === 0) return slope[0];
+    if (i === points.length - 1) return slope.at(-1);
+    return slope[i - 1] * slope[i] <= 0 ? 0 : (2 * slope[i - 1] * slope[i]) / (slope[i - 1] + slope[i]);
+  });
+  for (let i = 0; i < points.length - 1; i++) {
+    const [[x0, y0], [x1, y1]] = [points[i], points[i + 1]];
+    const third = (x1 - x0) / 3;
+    d += `C${f(x0 + third)} ${f(y0 + tangent[i] * third)} ${f(x1 - third)} ${f(y1 - tangent[i + 1] * third)} ${f(x1)} ${f(y1)}`;
+  }
+  return d;
+}
+
+let gradients = 0;
 const missing = (v) => v === null || v === undefined;
 
 function render(host, { rows, series, type = "line", format, label, yearOf, zero = false, title, shortNames = {} }) {
@@ -97,17 +117,26 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
   } else {
     const ends = [];
     for (const s of series) {
-      let d = "";
-      let gap = true; // years without a value interrupt the line
+      const runs = []; // years without a value interrupt the line
       rows.forEach((r, i) => {
-        const v = r[s.key];
-        if (!missing(v)) d += `${gap ? "M" : "L"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
-        gap = missing(v);
+        if (missing(r[s.key])) return;
+        if (i === 0 || missing(rows[i - 1][s.key])) runs.push([]);
+        runs.at(-1).push([x(i), y(r[s.key])]);
       });
+      const d = runs.map(smoothPath).join("");
+      if (series.length <= 2) { // with many lines the washes would mix into a murky colour
+        const id = `wash${++gradients}`;
+        root.append(svg("defs", {}, svg("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 },
+          svg("stop", { offset: 0, "stop-color": s.color, "stop-opacity": 0.28 }), svg("stop", { offset: 1, "stop-color": s.color, "stop-opacity": 0 }))));
+        for (const run of runs) {
+          root.append(svg("path", { d: `${smoothPath(run)}L${run.at(-1)[0]} ${plot.y1}L${run[0][0]} ${plot.y1}Z`, fill: `url(#${id})`, class: "wash" }));
+        }
+      }
       const end = rows.findLastIndex((r) => !missing(r[s.key]));
       if (end < 0) continue;
       const last = rows[end][s.key];
-      root.append(svg("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+      root.append(svg("path", { d, class: "line", pathLength: 1, fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+        svg("circle", { cx: x(end), cy: y(last), r: 9, fill: s.color, opacity: 0.22 }),
         svg("circle", { cx: x(end), cy: y(last), r: 4.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
       ends.push({ from: y(last), y: y(last), text: `${shortNames[s.key] ?? s.name} ${format(last)}`, color: s.color });
     }
@@ -163,7 +192,9 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
     key.style.background = s.color;
     return el("li", {}, key, s.name);
   })) : "";
-  host.replaceChildren(...[legend, el("div", { class: "chart" }, root, tip)].filter(Boolean));
+  // Draw the lines only the first time, not after every change of size or selection.
+  const first = !host.firstChild;
+  host.replaceChildren(...[legend, el("div", { class: first ? "chart draw" : "chart" }, root, tip)].filter(Boolean));
 }
 
 export function dataTable(host, { rows, series, format, label }) {

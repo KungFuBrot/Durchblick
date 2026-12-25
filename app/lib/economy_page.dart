@@ -1,9 +1,15 @@
+/// The economy: five figures at a glance, each with a page behind it.
+library;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'charts.dart';
 import 'data.dart';
-import 'format.dart';
+import 'debt_page.dart';
+import 'texts.dart';
 import 'ui.dart';
+
+List<double?> _tail(List<double?> values, int count) => values.length <= count ? values : values.sublist(values.length - count);
 
 class EconomyPage extends StatelessWidget {
   const EconomyPage({super.key, required this.data});
@@ -12,436 +18,260 @@ class EconomyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Texts.of(context);
     final e = data.economy;
     final labour = e.labour;
-    final perJob = labour.last('unemployed') / labour.last('vacancies');
+    final germany = data.debt.byCode('DEU');
+    void open(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
     return ListView(
       key: const PageStorageKey('economy'),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       children: [
-        _Tiles([
-          ('Wachstum', '${signed(e.growth.last('value'))}\u00a0%', '${quarterName(e.growth.periods.last)}, zum Vorquartal'),
-          ('Inflation', percent(e.inflation.last('value')), '${monthName(e.inflation.periods.last)}, zum Vorjahr'),
-          ('Reallöhne', '${signed(e.realWages)}\u00a0%', 'Löhne nach Abzug der Inflation, zum Vorjahr'),
-          ('Arbeitslose je Stelle', number(perJob, 1), monthName(labour.periods.last)),
-        ]),
-        const SizedBox(height: 12),
-        _IncomeCard(e.income),
-        _DebtCard(data.debt),
-        _DebtCountryCard(data.debt),
-        _GrowthCard(e.growth),
-        _LabourCard(labour),
+        _Figure(
+          title: t('Wirtschaftswachstum', 'Economic growth'),
+          value: t.signedPercent(e.growth.last('value')),
+          note: t('${t.quarterName(e.growth.periods.last)}, zum Vorquartal', '${t.quarterName(e.growth.periods.last)}, on the previous quarter'),
+          chart: Sparkline(_tail(e.growth.values['value']!, 12), Palette.series[0], columns: true),
+          onTap: () => open(_GrowthPage(e.growth)),
+        ),
+        _Figure(
+          title: t('Inflation', 'Inflation'),
+          value: t.percent(e.inflation.last('value')),
+          note: t('${t.monthName(e.inflation.periods.last)}, zum Vorjahr', '${t.monthName(e.inflation.periods.last)}, on the previous year'),
+          chart: Sparkline(_tail(e.inflation.values['value']!, 48), Palette.series[3]),
+          onTap: () => open(_InflationPage(e.inflation)),
+        ),
+        _Figure(
+          title: t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'),
+          value: t.signedPercent(e.realWages),
+          note: t('Löhne nach Abzug der Inflation, zum Vorjahr', 'wages after inflation, on the previous year'),
+          chart: Sparkline(_tail(e.income.values['wages']!, 40), Palette.series[0]),
+          onTap: () => open(_IncomePage(e.income)),
+        ),
+        _Figure(
+          title: t('Staatsschulden', 'Government debt'),
+          value: t.percent(germany.ratio.last!),
+          note: t('der Wirtschaftsleistung, ${data.debt.years.last}', 'of GDP, ${data.debt.years.last}'),
+          chart: Sparkline(germany.ratio, Palette.series[1]),
+          onTap: () => open(DebtPage(data.debt)),
+        ),
+        _Figure(
+          title: t('Arbeitsmarkt', 'Labour market'),
+          value: t.number(labour.last('unemployed') / labour.last('vacancies'), 1),
+          note: t('Arbeitslose je offene Stelle, ${t.monthName(labour.periods.last)}', 'unemployed per vacancy, ${t.monthName(labour.periods.last)}'),
+          chart: Sparkline([
+            for (var i = 0; i < labour.periods.length; i++) labour.values['unemployed']![i]! / labour.values['vacancies']![i]!,
+          ], Palette.series[2]),
+          onTap: () => open(_LabourPage(labour)),
+        ),
       ],
     );
   }
 }
 
-class _Tiles extends StatelessWidget {
-  const _Tiles(this.items);
+class _Figure extends StatelessWidget {
+  const _Figure({required this.title, required this.value, required this.note, required this.chart, required this.onTap});
 
-  final List<(String, String, String)> items;
+  final String title, value, note;
+  final Widget chart;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    Widget tile((String, String, String) item) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Palette.border)),
-        child: MergeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.$1, style: mutedText),
-              Text(item.$2, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-              Text(item.$3, style: mutedText.copyWith(fontSize: 12.5)),
-            ],
-          ),
-        ),
-      ),
-    );
-    return Column(
-      children: [
-        for (var i = 0; i < items.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [tile(items[i]), const SizedBox(width: 10), tile(items[i + 1])],
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Panel(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 13, 10, 13),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                Text(value, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800, letterSpacing: -0.6, height: 1.25)),
+                Text(note, style: mutedText.copyWith(fontSize: 12.5)),
+              ],
             ),
           ),
+          const SizedBox(width: 10),
+          Expanded(flex: 2, child: SizedBox(height: 54, child: chart)),
+          const Icon(Icons.chevron_right, color: Palette.muted),
         ],
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }
 
-class _ChartCard extends StatelessWidget {
-  const _ChartCard({required this.title, required this.subtitle, required this.children, this.info});
+/// A page with one chart and what is behind it.
+class ChartPage extends StatelessWidget {
+  const ChartPage({super.key, required this.title, required this.subtitle, required this.chart, this.text, this.details = const [], this.links = const []});
 
   final String title, subtitle;
-  final List<Widget> children;
-  final List<(String, String)>? info;
+  final Widget chart;
+  final String? text;
+  final List<(String, String)> details;
+  final List<Widget> links;
 
   @override
-  Widget build(BuildContext context) => Panel(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
-        Heading(title, info: info, style: titleText),
         Text(subtitle, style: mutedText),
         const SizedBox(height: 14),
-        ...children,
+        Panel(child: chart),
+        if (text != null) Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text(text!, style: const TextStyle(fontSize: 15.5, height: 1.5))),
+        if (details.isNotEmpty) Details(details),
+        ...links,
       ],
     ),
   );
 }
 
-class _IncomeCard extends StatelessWidget {
-  const _IncomeCard(this.income);
+class _GrowthPage extends StatelessWidget {
+  const _GrowthPage(this.growth);
+
+  final Series growth;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return ChartPage(
+      title: t('Wirtschaftswachstum', 'Economic growth'),
+      subtitle: t('Veränderung zum Vorquartal', 'Change on the previous quarter'),
+      chart: TrendChart(
+        columns: true,
+        periods: growth.periods,
+        series: [ChartSeries(t('zum Vorquartal', 'on previous quarter'), Palette.series[0], growth.values['value']!)],
+        format: t.signedPercent,
+        axisFormat: (v) => t.percent(v, 0),
+        periodName: t.quarterName,
+        label: t('Säulendiagramm: Wirtschaftswachstum je Quartal', 'Column chart: economic growth per quarter'),
+      ),
+      details: [
+        (
+          t('Bruttoinlandsprodukt', 'Gross domestic product'),
+          t('Der Wert aller Waren und Dienste, die in Deutschland entstehen, bereinigt um Preise, Jahreszeiten und Arbeitstage. Quelle: Eurostat.',
+              'The value of all goods and services produced in Germany, adjusted for prices, seasons and working days. Source: Eurostat.'),
+        ),
+      ],
+    );
+  }
+}
+
+class _InflationPage extends StatelessWidget {
+  const _InflationPage(this.inflation);
+
+  final Series inflation;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return ChartPage(
+      title: t('Inflation', 'Inflation'),
+      subtitle: t('Anstieg der Preise im Vergleich zum Vorjahr', 'Rise in prices compared with the previous year'),
+      chart: TrendChart(
+        fromZero: true,
+        periods: inflation.periods,
+        series: [ChartSeries(t('Inflation', 'Inflation'), Palette.series[3], inflation.values['value']!)],
+        format: t.percent,
+        axisFormat: (v) => t.percent(v, v % 1 == 0 ? 0 : 1),
+        periodName: t.monthName,
+        label: t('Liniendiagramm: Inflation je Monat', 'Line chart: inflation per month'),
+      ),
+      details: [
+        (
+          t('Verbraucherpreise', 'Consumer prices'),
+          t('Harmonisierter Verbraucherpreisindex, der in der ganzen EU gleich berechnet wird. Er weicht leicht vom Wert des Statistischen Bundesamts ab. Quelle: Eurostat.',
+              'Harmonised index of consumer prices, calculated the same way across the EU. It differs slightly from the figure of the German statistics office. Source: Eurostat.'),
+        ),
+      ],
+    );
+  }
+}
+
+class _IncomePage extends StatelessWidget {
+  const _IncomePage(this.income);
 
   final Series income;
 
   @override
   Widget build(BuildContext context) {
-    String since(String key) => '${number(income.last(key) - 100)}\u00a0%';
-    return _ChartCard(
-      title: 'Löhne, Renten, Gewinne, Preise',
-      subtitle: 'Jahr 2015 = 100',
-      info: const [
-        ('Zeitraum', 'Jeder Punkt fasst die letzten vier Quartale zusammen.'),
-        ('Löhne', 'Bruttolöhne und -gehälter je Arbeitnehmer, einschließlich Teilzeit und Sonderzahlungen.'),
-        ('Renten', 'Aktueller Rentenwert, also der Wert eines Rentenpunkts (bis 2022 West). Er zeigt die jährliche Rentenanpassung, nicht die Höhe einzelner Renten.'),
-        ('Gewinne', 'Betriebsüberschuss aller Unternehmen und Einkommen der Selbstständigen, vor Abschreibungen und Steuern. Gewinne einzelner Konzerne können stark abweichen.'),
-        ('Preise', 'Harmonisierter Verbraucherpreisindex. Liegt eine Linie über den Preisen, ist die Kaufkraft gestiegen.'),
-      ],
-      children: [
-        TrendChart(
-          periods: income.periods,
-          series: [
-            ChartSeries('Löhne', Palette.series[0], income.values['wages']!),
-            ChartSeries('Gewinne', Palette.series[1], income.values['profits']!),
-            ChartSeries('Renten', Palette.series[2], income.values['pensions']!),
-            ChartSeries('Preise', Palette.series[3], income.values['prices']!),
-          ],
-          format: (v) => number(v, 1),
-          axisFormat: number,
-          periodName: (p) => 'Vier Quartale bis ${quarterName(p)}',
-          label: 'Liniendiagramm: Löhne, Gewinne, Renten und Preise, 2015 gleich 100',
+    final t = Texts.of(context);
+    String since(String key) => t.percent(income.last(key) - 100, 0);
+    return ChartPage(
+      title: t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'),
+      subtitle: t('Entwicklung seit 2015, Jahr 2015 = 100', 'Development since 2015, year 2015 = 100'),
+      chart: TrendChart(
+        periods: income.periods,
+        series: [
+          ChartSeries(t('Löhne', 'Wages'), Palette.series[0], income.values['wages']!),
+          ChartSeries(t('Gewinne', 'Profits'), Palette.series[1], income.values['profits']!),
+          ChartSeries(t('Renten', 'Pensions'), Palette.series[2], income.values['pensions']!),
+          ChartSeries(t('Preise', 'Prices'), Palette.series[3], income.values['prices']!),
+        ],
+        format: (v) => t.number(v, 1),
+        axisFormat: t.number,
+        periodName: (p) => t('Vier Quartale bis ${t.quarterName(p)}', 'Four quarters to ${t.quarterName(p)}'),
+        label: t('Liniendiagramm: Löhne, Gewinne, Renten und Preise, 2015 gleich 100', 'Line chart: wages, profits, pensions and prices, 2015 equals 100'),
+      ),
+      text: t(
+        'Seit 2015 stiegen die Löhne um ${since('wages')}, die Gewinne um ${since('profits')} und die Renten um ${since('pensions')}. Die Preise stiegen um ${since('prices')}.',
+        'Since 2015 wages have risen by ${since('wages')}, profits by ${since('profits')} and pensions by ${since('pensions')}. Prices have risen by ${since('prices')}.',
+      ),
+      details: [
+        (t('Löhne', 'Wages'), t('Bruttolöhne und -gehälter je Arbeitnehmer, einschließlich Teilzeit und Sonderzahlungen.', 'Gross wages and salaries per employee, including part-time work and bonuses.')),
+        (
+          t('Renten', 'Pensions'),
+          t('Aktueller Rentenwert, also der Wert eines Rentenpunkts (bis 2022 West). Er zeigt die jährliche Rentenanpassung, nicht die Höhe einzelner Renten.',
+              'The current pension value, that is the value of one pension point (until 2022 for western Germany). It shows the yearly adjustment, not the size of individual pensions.'),
         ),
-        const SizedBox(height: 12),
-        Text(
-          'Seit 2015 stiegen die Löhne um ${since('wages')}, die Gewinne um ${since('profits')}, die Renten um ${since('pensions')} und die Preise um ${since('prices')}.',
-          style: const TextStyle(height: 1.45),
+        (
+          t('Gewinne', 'Profits'),
+          t('Betriebsüberschuss aller Unternehmen und Einkommen der Selbstständigen, vor Abschreibungen und Steuern. Gewinne einzelner Konzerne können stark abweichen.',
+              'Operating surplus of all companies and income of the self-employed, before depreciation and taxes. Profits of single corporations can differ a lot.'),
         ),
+        (t('Preise', 'Prices'), t('Liegt eine Linie über den Preisen, ist die Kaufkraft gestiegen.', 'Where a line is above prices, purchasing power has risen.')),
+        (t('Quellen', 'Sources'), t('Eurostat und Rentenwertbestimmungsverordnungen, eigene Berechnung.', 'Eurostat and the German pension value ordinances, own calculation.')),
       ],
     );
   }
 }
 
-class _GrowthCard extends StatelessWidget {
-  const _GrowthCard(this.growth);
-
-  final Series growth;
-
-  @override
-  Widget build(BuildContext context) => _ChartCard(
-    title: 'Wirtschaftswachstum',
-    subtitle: 'Bruttoinlandsprodukt zum Vorquartal, preis- und saisonbereinigt',
-    children: [
-      TrendChart(
-        columns: true,
-        periods: growth.periods,
-        series: [ChartSeries('zum Vorquartal', Palette.series[0], growth.values['value']!)],
-        format: (v) => '${signed(v)}\u00a0%',
-        axisFormat: (v) => '${number(v)}\u00a0%',
-        periodName: quarterName,
-        label: 'Säulendiagramm: Wirtschaftswachstum je Quartal',
-      ),
-    ],
-  );
-}
-
-class _LabourCard extends StatelessWidget {
-  const _LabourCard(this.labour);
+class _LabourPage extends StatelessWidget {
+  const _LabourPage(this.labour);
 
   final Series labour;
 
   @override
-  Widget build(BuildContext context) => _ChartCard(
-    title: 'Arbeitslose und offene Stellen',
-    subtitle: 'In Millionen',
-    info: const [
-      ('Offene Stellen', 'Gezählt sind Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. Tatsächlich gibt es mehr.'),
-    ],
-    children: [
-      TrendChart(
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return ChartPage(
+      title: t('Arbeitsmarkt', 'Labour market'),
+      subtitle: t('Arbeitslose und gemeldete offene Stellen, in Millionen', 'Unemployed people and registered vacancies, in millions'),
+      chart: TrendChart(
         fromZero: true,
         periods: labour.periods,
         series: [
-          ChartSeries('Arbeitslose', Palette.series[1], labour.values['unemployed']!),
-          ChartSeries('offene Stellen', Palette.series[2], labour.values['vacancies']!),
+          ChartSeries(t('Arbeitslose', 'Unemployed'), Palette.series[1], labour.values['unemployed']!),
+          ChartSeries(t('offene Stellen', 'Vacancies'), Palette.series[2], labour.values['vacancies']!),
         ],
-        format: (v) => number(v / 1e6, 2),
-        axisFormat: (v) => number(v / 1e6, 1),
-        periodName: monthName,
-        label: 'Liniendiagramm: Arbeitslose und offene Stellen in Millionen',
+        format: (v) => t.number(v / 1e6, 2),
+        axisFormat: (v) => t.number(v / 1e6, 1),
+        periodName: t.monthName,
+        label: t('Liniendiagramm: Arbeitslose und offene Stellen in Millionen', 'Line chart: unemployed people and vacancies in millions'),
       ),
-      const SizedBox(height: 4),
-      const LinkButton('Mehr zum Arbeitsmarkt', 'https://kungfubrot.github.io/Jobmarkt/'),
-    ],
-  );
-}
-
-// ---------------------------------------------------------------- government debt
-
-const _debtInfo = [
-  ('Schulden', 'Bruttoschulden des gesamten Staates, also Bund, Länder, Gemeinden und Sozialversicherungen, nach der einheitlichen Abgrenzung des Internationalen Währungsfonds. Vermögen des Staates ist nicht abgezogen. In Japan ist dieses Vermögen besonders groß.'),
-  ('Wirtschaftsleistung', 'Bruttoinlandsprodukt, der Wert aller Waren und Dienste eines Jahres.'),
-  ('China', 'Schulden von Finanzierungsgesellschaften der Provinzen und Städte sind nur teilweise enthalten. Mit ihnen läge der Wert deutlich höher.'),
-  ('Irland und Luxemburg', 'Internationale Konzerne lassen die Wirtschaftsleistung größer erscheinen, als sie für die Menschen dort ist.'),
-  ('Letztes Jahr', 'Für manche Länder sind die Werte geschätzt. „EU zusammen“ ist eine eigene Berechnung.'),
-];
-
-class _DebtCard extends StatefulWidget {
-  const _DebtCard(this.debt);
-
-  final Debt debt;
-
-  @override
-  State<_DebtCard> createState() => _DebtCardState();
-}
-
-class _DebtCardState extends State<_DebtCard> {
-  static const _max = 6;
-
-  /// Country code -> colour slot. A country keeps its colour while it is shown.
-  final _chosen = {'DEU': 0, 'FRA': 1, 'ITA': 2, 'USA': 3, 'JPN': 4, 'CHN': 5};
-
-  @override
-  Widget build(BuildContext context) {
-    final debt = widget.debt;
-    return _ChartCard(
-      title: 'Staatsverschuldung',
-      subtitle: 'Schulden in Prozent der jährlichen Wirtschaftsleistung',
-      info: _debtInfo,
-      children: [
-        TrendChart(
-          fromZero: true,
-          periods: debt.years,
-          series: [for (final MapEntry(key: code, value: slot) in _chosen.entries) ChartSeries(debt.byCode(code).name, Palette.series[slot], debt.byCode(code).ratio)],
-          format: percent,
-          axisFormat: (v) => '${number(v)}\u00a0%',
-          periodName: (p) => p,
-          label: 'Liniendiagramm: Staatsschulden in Prozent der Wirtschaftsleistung',
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(onPressed: _pickCountries, icon: const Icon(Icons.tune, size: 19), label: const Text('Länder wählen')),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => DebtRankingPage(debt))),
-              icon: const Icon(Icons.bar_chart, size: 19),
-              label: Text('Alle ${debt.countries.length} Länder'),
-            ),
-          ],
+      details: [
+        (
+          t('Offene Stellen', 'Vacancies'),
+          t('Gezählt sind Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. Tatsächlich gibt es mehr.',
+              'Only vacancies that employers report to the Federal Employment Agency are counted. In fact there are more.'),
         ),
       ],
+      links: [LinkButton(t('Mehr zum Arbeitsmarkt', 'More on the labour market (German)'), 'https://kungfubrot.github.io/Jobmarkt/')],
     );
   }
-
-  Future<void> _pickCountries() => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (context) => StatefulBuilder(
-      builder: (context, update) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.75,
-        maxChildSize: 0.95,
-        builder: (context, scroll) => ListView(
-          controller: scroll,
-          children: [
-            const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text('Bis zu $_max Länder vergleichen', style: titleText)),
-            for (final c in widget.debt.sorted)
-              CheckboxListTile(
-                value: _chosen.containsKey(c.code),
-                title: Text(c.name),
-                secondary: Container(width: 16, height: 4, color: _chosen.containsKey(c.code) ? Palette.series[_chosen[c.code]!] : Colors.transparent),
-                // At least one country stays; more than six lines are not readable.
-                onChanged: _chosen.containsKey(c.code) ? (_chosen.length > 1 ? (_) => update(() => _toggle(c.code)) : null) : (_chosen.length < _max ? (_) => update(() => _toggle(c.code)) : null),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  void _toggle(String code) => setState(() {
-    if (_chosen.remove(code) != null) return;
-    _chosen[code] = [for (var i = 0; i < _max; i++) i].firstWhere((slot) => !_chosen.containsValue(slot));
-  });
-}
-
-const _currencies = {
-  'EUR': 'Euro', 'USD': 'US-Dollar', 'JPY': 'Yen', 'CNY': 'Yuan', 'PLN': 'Złoty', 'SEK': 'schwedische Kronen', //
-  'DKK': 'dänische Kronen', 'CZK': 'tschechische Kronen', 'RON': 'rumänische Lei', 'HUF': 'Forint',
-};
-
-class _DebtCountryCard extends StatefulWidget {
-  const _DebtCountryCard(this.debt);
-
-  final Debt debt;
-
-  @override
-  State<_DebtCountryCard> createState() => _DebtCountryCardState();
-}
-
-class _DebtCountryCardState extends State<_DebtCountryCard> {
-  String _code = 'DEU';
-
-  @override
-  Widget build(BuildContext context) {
-    final debt = widget.debt;
-    final c = debt.byCode(_code);
-    final large = [...c.gdp, ...c.debt].nonNulls.any((v) => v >= 1000);
-    final scale = large ? 1000.0 : 1.0;
-    final unit = '${large ? 'Billionen' : 'Milliarden'} ${_currencies[c.currency] ?? c.currency}';
-    String amount(double v) => number(v / scale, v / scale >= 100 ? 0 : v / scale >= 10 ? 1 : 2);
-    final share = c.ratio.last!;
-    final subject = switch (c.code) { 'USA' => 'Die USA hatten', 'NLD' => 'Die Niederlande hatten', _ => '${c.name} hatte' };
-    return _ChartCard(
-      title: 'Schulden und Wirtschaftsleistung',
-      subtitle: 'In $unit, in jeweiligen Preisen',
-      info: _debtInfo,
-      children: [
-        DropdownButtonFormField<String>(
-          initialValue: _code,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Land'),
-          items: [for (final x in debt.sorted) DropdownMenuItem(value: x.code, child: Text(x.name))],
-          onChanged: (code) => setState(() => _code = code!),
-        ),
-        const SizedBox(height: 16),
-        TrendChart(
-          fromZero: true,
-          periods: debt.years,
-          series: [ChartSeries('Wirtschaftsleistung', Palette.series[0], c.gdp), ChartSeries('Schulden', Palette.series[1], c.debt)],
-          format: amount,
-          axisFormat: (v) => number(v / scale, (v / scale) % 1 == 0 ? 0 : 1),
-          periodName: (p) => p,
-          label: 'Liniendiagramm: Schulden und Wirtschaftsleistung von ${c.name} in $unit',
-        ),
-        const SizedBox(height: 12),
-        Text(
-          '$subject ${debt.years.last} Schulden von ${amount(c.debt.last!)} $unit. Das entspricht ${number(share)}\u00a0% der Wirtschaftsleistung, '
-          'also dem Wert von etwa ${number(share / 100 * 12, share < 100 ? 1 : 0)} Monaten.',
-          style: const TextStyle(height: 1.45),
-        ),
-      ],
-    );
-  }
-}
-
-enum DebtMetric {
-  ratio('Zur Leistung', 'In Prozent der jährlichen Wirtschaftsleistung. Der helle Strich zeigt die Grenze von 60\u00a0% aus den EU-Verträgen.'),
-  person('Je Einwohner', 'In US-Dollar, umgerechnet zum Wechselkurs des Jahres.'),
-  total('Insgesamt', 'In US-Dollar, umgerechnet zum Wechselkurs des Jahres.');
-
-  const DebtMetric(this.label, this.note);
-
-  final String label, note;
-
-  double of(Country c) => switch (this) { ratio => c.ratio.last!, person => c.debtPerPerson, total => c.debtUsd };
-
-  String text(double v) => switch (this) {
-    ratio => percent(v),
-    person => '${number((v / 100).round() * 100)}\u00a0\$',
-    total => v >= 1000 ? '${number(v / 1000, 1)}\u00a0Bio.\u00a0\$' : '${number(v)}\u00a0Mrd.\u00a0\$',
-  };
-}
-
-class DebtRankingPage extends StatefulWidget {
-  const DebtRankingPage(this.debt, {super.key});
-
-  final Debt debt;
-
-  @override
-  State<DebtRankingPage> createState() => _DebtRankingPageState();
-}
-
-class _DebtRankingPageState extends State<DebtRankingPage> {
-  DebtMetric _metric = DebtMetric.ratio;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = [
-      for (final c in widget.debt.countries) (name: c.name, value: _metric.of(c), color: c.code == 'DEU' ? Palette.series[0] : const Color(0xFF5A6476), bold: c.code == 'DEU'),
-      if (_metric == DebtMetric.ratio) (name: 'EU zusammen', value: widget.debt.euRatio, color: Palette.muted, bold: true),
-    ]..sort((a, b) => b.value.compareTo(a.value));
-    final max = rows.first.value;
-    return Scaffold(
-      appBar: AppBar(title: Text('Staatsschulden ${widget.debt.years.last}')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-        children: [
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final m in DebtMetric.values) ChoiceChip(label: Text(m.label), selected: _metric == m, onSelected: (_) => setState(() => _metric = m)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(_metric.note, style: mutedText),
-          const SizedBox(height: 14),
-          for (final row in rows)
-            MergeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(row.name, style: TextStyle(fontSize: 15, fontWeight: row.bold ? FontWeight.w700 : FontWeight.w400))),
-                        Text(_metric.text(row.value), style: TextStyle(fontSize: 15, fontWeight: row.bold ? FontWeight.w700 : FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    _RankBar(share: row.value / max, color: row.color, limit: _metric == DebtMetric.ratio ? 60 / max : null),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RankBar extends StatelessWidget {
-  const _RankBar({required this.share, required this.color, this.limit});
-
-  final double share;
-  final Color color;
-  final double? limit;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => SizedBox(
-      height: 10,
-      width: box.maxWidth,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: (box.maxWidth * share).clamp(2.0, box.maxWidth),
-            decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.horizontal(right: Radius.circular(4))),
-          ),
-          if (limit != null && limit! <= 1) Positioned(left: box.maxWidth * limit!, top: -2, bottom: -2, child: Container(width: 1.5, color: Palette.text)),
-        ],
-      ),
-    ),
-  );
 }

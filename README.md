@@ -4,11 +4,12 @@
 
 ### ➜ [kungfubrot.github.io/Durchblick](https://kungfubrot.github.io/Durchblick/)
 
-[![Screenshot of the site: votes in the Bundestag with one bar per parliamentary group](docs/screenshot.jpg)](https://kungfubrot.github.io/Durchblick/)
+[![Screenshot of the site: votes in the Bundestag, filtered by what concerns you](docs/screenshot.jpg)](https://kungfubrot.github.io/Durchblick/)
 
 ## What the site shows
 
-- **Politics:** what the Bundestag is debating and how each parliamentary group voted
+- **Politics:** what the Bundestag is debating and how each parliamentary group voted. You can show only votes that probably concern you, each with a short neutral note
+- **Parties:** the main points of seven party programmes, by party or by topic
 - **Economy:** growth, wages, pensions, profits, prices, the labour market, and government debt compared with the EU, USA, Japan and China
 - **Benefits:** a quick check of twelve social benefits you may be entitled to
 
@@ -16,9 +17,9 @@ Votes, news and figures update automatically every day.
 
 ## Android app
 
-The same three areas as a native app. It works offline with the last data and needs no permission except internet access.
+The same areas as a native app, in **German and English**. It works offline with the last data and needs no permission except internet access.
 
-<img src="docs/app-politics.jpg" alt="App: votes with one bar per parliamentary group" width="240"> <img src="docs/app-economy.jpg" alt="App: government debt of six countries" width="240">
+<img src="docs/app-politics.jpg" alt="App: votes that concern you, each with a short note" width="240"> <img src="docs/app-economy.jpg" alt="App: debt and GDP of Germany since 2000" width="240">
 
 1. On the phone, download [Durchblick.apk](https://github.com/KungFuBrot/Durchblick/releases/latest/download/Durchblick.apk) (Android 8 or newer).
 2. Open the file. Android asks once whether your browser may install apps: allow it.
@@ -28,7 +29,7 @@ The same three areas as a native app. It works offline with the last data and ne
 
 ## Your data stays with you
 
-The benefits check runs entirely in your browser or on your phone. It sends nothing and stores nothing. On the website, a Content Security Policy also blocks all connections. No cookies, tracking or sign-up.
+The benefits check runs entirely in your browser or on your phone. It sends nothing and stores nothing. What you choose under "For me" never leaves your device either. On the website, a Content Security Policy also blocks all connections. No cookies, tracking or sign-up.
 
 ## Good to know
 

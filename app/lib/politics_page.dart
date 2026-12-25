@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
-import 'format.dart';
+import 'poll_page.dart';
+import 'profile.dart';
+import 'texts.dart';
 import 'ui.dart';
 
-const _sideNames = {Side.pro: 'dafür', Side.contra: 'dagegen', Side.abstain: 'enthalten', Side.absent: 'nicht abgestimmt'};
-const _sideColors = {Side.pro: Palette.pro, Side.contra: Palette.contra, Side.abstain: Palette.abstain, Side.absent: Palette.absent};
+enum _View { all, mine, news }
 
 class PoliticsPage extends StatefulWidget {
-  const PoliticsPage({super.key, required this.data});
+  const PoliticsPage({super.key, required this.data, required this.profile});
 
   final AppData data;
+  final Profile profile;
 
   @override
   State<PoliticsPage> createState() => _PoliticsPageState();
@@ -18,6 +20,8 @@ class PoliticsPage extends StatefulWidget {
 
 class _PoliticsPageState extends State<PoliticsPage> with AutomaticKeepAliveClientMixin {
   final _search = TextEditingController();
+  _View _view = _View.all;
+  bool _choosing = false; // stay with the choice until it is finished
   String? _topic;
   bool? _passed;
 
@@ -33,170 +37,372 @@ class _PoliticsPageState extends State<PoliticsPage> with AutomaticKeepAliveClie
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final politics = widget.data.politics;
-    final current = widget.data.current;
-    final topic = politics.topics.contains(_topic) ? _topic : null;
-    final polls = politics.search(text: _search.text, topic: topic, passed: _passed);
-    final sessions = current.upcoming(DateTime.now()).take(3).toList();
-    return CustomScrollView(
-      key: const PageStorageKey('politics'),
-      physics: const AlwaysScrollableScrollPhysics(),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          sliver: SliverList.list(
-            children: [
-              const Heading('Gerade im Gespräch'),
-              const SizedBox(height: 10),
-              Panel(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: [
-                    for (final item in current.news.take(3)) _NewsTile(item),
-                    ListTile(
-                      dense: true,
-                      title: const Text('Alle Meldungen', style: TextStyle(color: Palette.accent, fontSize: 15, fontWeight: FontWeight.w600)),
-                      trailing: const Icon(Icons.chevron_right, color: Palette.accent),
-                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => _NewsPage(current))),
-                    ),
-                  ],
-                ),
+    final t = Texts.of(context);
+    return ListenableBuilder(
+      listenable: widget.profile,
+      builder: (context, _) => CustomScrollView(
+        key: PageStorageKey('politics${_view.name}$_choosing'), // the list starts at the top after choosing
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            sliver: SliverToBoxAdapter(
+              child: Choice<_View>(
+                selected: _view,
+                options: {_View.all: t('Abstimmungen', 'Votes'), _View.mine: t('Für mich', 'For me'), _View.news: t('Aktuelles', 'News')},
+                onChanged: (v) => setState(() => _view = v),
               ),
-              if (sessions.isNotEmpty)
-                Panel(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(padding: EdgeInsets.fromLTRB(16, 6, 16, 2), child: Text('Nächste Sitzungen', style: titleText)),
-                      for (final s in sessions) _SessionTile(s),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 14),
-              const Heading(
-                'Abstimmungen',
-                info: [
-                  ('Welche Abstimmungen', 'Namentliche Abstimmungen seit der Bundestagswahl 2025, wie abgeordnetenwatch.de sie erfasst. Die meisten Beschlüsse fallen per Handzeichen und fehlen hier, weil dabei keine Einzelstimmen erfasst werden.'),
-                  ('Ablehnungen', 'Manchmal stimmt der Bundestag darüber ab, einen Antrag abzulehnen. Ein Ja ist dann ein Nein zum Antrag. Die App dreht das um und zeigt, wer für und gegen den Antrag selbst war.'),
-                  ('Reihenfolge', 'Die Fraktionen stehen immer nach Größe geordnet, die größte zuerst.'),
-                ],
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'z. B. Rente, Wohnen, Klima',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _search.text.isEmpty
-                      ? null
-                      : IconButton(tooltip: 'Suche löschen', icon: const Icon(Icons.close), onPressed: () => setState(_search.clear)),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  ActionChip(
-                    avatar: const Icon(Icons.label_outline, size: 18),
-                    label: Text(topic ?? 'Alle Themen'),
-                    onPressed: () => _pickTopic(politics.topics),
-                  ),
-                  for (final (label, value) in const [('Angenommen', true), ('Abgelehnt', false)])
-                    FilterChip(
-                      label: Text(label),
-                      selected: _passed == value,
-                      onSelected: (on) => setState(() => _passed = on ? value : null),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const _Legend(),
-              const SizedBox(height: 10),
-              Text(polls.length == 1 ? '1 Abstimmung' : '${polls.length} Abstimmungen', style: mutedText),
-              const SizedBox(height: 8),
-              if (polls.isEmpty)
-                const Panel(child: Text('Dazu gab es keine namentliche Abstimmung. Versuche ein allgemeineres Wort oder ein anderes Thema.')),
-            ],
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          sliver: SliverList.builder(itemCount: polls.length, itemBuilder: (_, i) => PollCard(polls[i])),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _pickTopic(List<String> topics) async {
-    // '' stands for all topics, null for closing the list without a choice
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        children: [
-          for (final t in ['', ...topics])
-            ListTile(
-              title: Text(t.isEmpty ? 'Alle Themen' : t),
-              trailing: (_topic ?? '') == t ? const Icon(Icons.check, color: Palette.accent) : null,
-              onTap: () => Navigator.pop(context, t),
             ),
+          ),
+          ...switch (_view) {
+            _View.all => _votes(t),
+            _View.mine => _mine(t),
+            _View.news => _news(t),
+          },
         ],
       ),
     );
-    if (choice != null && mounted) setState(() => _topic = choice.isEmpty ? null : choice);
+  }
+
+  Widget _padded(List<Widget> children) =>
+      SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 16), sliver: SliverList.list(children: children));
+
+  // ---------------------------------------------------------------- all votes
+
+  List<Widget> _votes(Texts t) {
+    final topic = widget.data.politics.topics.contains(_topic) ? _topic : null;
+    final polls = widget.data.politics.search(text: _search.text, topic: topic, passed: _passed);
+    final filters = [
+      if (topic != null) (t.name(topic), () => _topic = null),
+      if (_passed != null) (_passed! ? t('Angenommen', 'Passed') : t('Abgelehnt', 'Rejected'), () => _passed = null),
+    ];
+    return [
+      _padded([
+        TextField(
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: t('z. B. Rente, Wohnen, Klima', 'e.g. pension, housing, climate'),
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_search.text.isNotEmpty)
+                  IconButton(tooltip: t('Suche löschen', 'Clear search'), icon: const Icon(Icons.close), onPressed: () => setState(_search.clear)),
+                IconButton(
+                  tooltip: t('Filtern', 'Filter'),
+                  icon: Badge(isLabelVisible: filters.isNotEmpty, smallSize: 8, child: const Icon(Icons.tune)),
+                  onPressed: _pickFilter,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (filters.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Wrap(
+              spacing: 8,
+              children: [for (final (name, remove) in filters) InputChip(label: Text(name), onDeleted: () => setState(remove))],
+            ),
+          ),
+        const SizedBox(height: 12),
+        _Legend(count: polls.length),
+        if (polls.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Panel(
+              child: Text(t(
+                'Dazu gab es keine namentliche Abstimmung. Versuche ein allgemeineres Wort oder ein anderes Thema.',
+                'There was no roll-call vote on this. Try a more general word or another topic.',
+              )),
+            ),
+          ),
+      ]),
+      _PollList(polls),
+    ];
+  }
+
+  Future<void> _pickFilter() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, update) {
+        final t = Texts.of(context);
+        final topics = widget.data.politics.topics.toList()..sort(t.compare);
+        void set(VoidCallback change) {
+          setState(change);
+          update(() {});
+        }
+
+        final count = widget.data.politics.search(text: _search.text, topic: _topic, passed: _passed).length;
+        return SheetBody(
+          done: _showVotes(t, count),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t('Ergebnis', 'Result'), style: titleText),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final (name, value) in [(t('Alle', 'All'), null), (t('Angenommen', 'Passed'), true), (t('Abgelehnt', 'Rejected'), false)])
+                    ChoiceChip(label: Text(name), selected: _passed == value, onSelected: (_) => set(() => _passed = value)),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(t('Thema', 'Topic'), style: titleText),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final topic in topics)
+                    ChoiceChip(label: Text(t.name(topic)), selected: _topic == topic, onSelected: (on) => set(() => _topic = on ? topic : null)),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  // ---------------------------------------------------------------- what concerns me
+
+  List<Widget> _mine(Texts t) {
+    final chosen = widget.profile.chosen;
+    final polls = widget.data.politics.search(groups: chosen);
+    if (chosen.isEmpty || _choosing) {
+      return [
+        _padded([
+          TraitPicker(widget.profile, intro: true, onTouched: () => _choosing = true),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: chosen.isEmpty ? null : () => setState(() => _choosing = false),
+            child: Text(chosen.isEmpty ? t('Bitte etwas auswählen', 'Please choose something') : _showVotes(t, polls.length)),
+          ),
+          const SizedBox(height: 16),
+        ]),
+      ];
+    }
+    return [
+      _padded([
+        Panel(
+          onTap: _editTraits,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t('Deine Auswahl', 'Your choice'), style: mutedText),
+                    const SizedBox(height: 2),
+                    Text([for (final x in traits) if (chosen.contains(x.key)) t(x.de, x.en)].join(', '), style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(t('Ändern', 'Change'), style: const TextStyle(color: Palette.accent, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+        _Legend(count: polls.length),
+      ]),
+      _PollList(polls, groups: chosen),
+    ];
+  }
+
+  Future<void> _editTraits() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => ListenableBuilder(
+      listenable: widget.profile,
+      builder: (context, child) => SheetBody(
+        done: _showVotes(Texts.of(context), widget.data.politics.search(groups: widget.profile.chosen).length),
+        child: child!,
+      ),
+      child: TraitPicker(widget.profile),
+    ),
+  );
+
+  // ---------------------------------------------------------------- news
+
+  List<Widget> _news(Texts t) {
+    final current = widget.data.current;
+    final sessions = current.upcoming(DateTime.now()).take(4).toList();
+    return [
+      _padded([
+        if (!t.german) const Padding(padding: EdgeInsets.only(bottom: 12), child: Text('The Bundestag publishes its news in German only.', style: mutedText)),
+        if (sessions.isNotEmpty) ...[
+          Heading(t('Nächste Sitzungen', 'Next meetings')),
+          const SizedBox(height: 8),
+          Panel(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [for (final s in sessions) _SessionTile(s)]),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Heading(t('Meldungen', 'Reports')),
+      ]),
+      SliverList.separated(
+        itemCount: current.news.length,
+        separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
+        itemBuilder: (_, i) => _NewsTile(current.news[i]),
+      ),
+      const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+    ];
+  }
+}
+
+String _showVotes(Texts t, int count) => count == 1 ? t('1 Abstimmung zeigen', 'Show 1 vote') : t('$count Abstimmungen zeigen', 'Show $count votes');
+
+/// Votes below headings with the day.
+class _PollList extends StatelessWidget {
+  const _PollList(this.polls, {this.groups});
+
+  final List<Poll> polls;
+  final Set<String>? groups;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      sliver: SliverList.builder(
+        itemCount: polls.length,
+        itemBuilder: (context, i) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (i == 0 || polls[i].date != polls[i - 1].date)
+              Padding(
+                padding: const EdgeInsets.only(top: 14, bottom: 8),
+                child: Semantics(header: true, child: Text(t.longDate(polls[i].date), style: mutedText.copyWith(fontWeight: FontWeight.w600))),
+              ),
+            PollCard(polls[i], groups: groups),
+          ],
+        ),
+      ),
+    );
   }
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend();
+  const _Legend({required this.count});
+
+  final int count;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 14,
-    runSpacing: 4,
-    children: [
-      for (final side in Side.values)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 11, height: 11, decoration: BoxDecoration(color: _sideColors[side], borderRadius: BorderRadius.circular(3))),
-            const SizedBox(width: 6),
-            Flexible(child: Text(_sideNames[side]!, style: mutedText)),
-          ],
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return Wrap(
+      spacing: 14,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(count == 1 ? t('1 Abstimmung', '1 vote') : t('$count Abstimmungen', '$count votes'), style: mutedText.copyWith(fontWeight: FontWeight.w600)),
+        for (final side in const [Side.pro, Side.contra, Side.abstain])
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              VoteMark(Position(side, 1), size: 15),
+              const SizedBox(width: 5),
+              Flexible(child: Text(sideName(side, t), style: mutedText.copyWith(fontSize: 13))),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// "What applies to you?" - used in "For me" and as a sheet.
+class TraitPicker extends StatelessWidget {
+  const TraitPicker(this.profile, {super.key, this.intro = false, this.onTouched});
+
+  final Profile profile;
+  final bool intro;
+  final VoidCallback? onTouched;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return ListenableBuilder(
+      listenable: profile,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('Was trifft auf dich zu?', 'What applies to you?'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(
+            intro
+                ? t(
+                    'Du siehst dann nur Abstimmungen, die dich voraussichtlich betreffen, mit einer kurzen neutralen Einordnung.',
+                    'You then see only votes that probably concern you, each with a short neutral note.',
+                  )
+                : t('Du kannst mehreres wählen.', 'You can choose several.'),
+            style: mutedText,
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              for (final x in traits)
+                FilterChip(
+                  avatar: profile.chosen.contains(x.key) ? null : Icon(x.icon, size: 18),
+                  label: Text(t(x.de, x.en)),
+                  selected: profile.chosen.contains(x.key),
+                  onSelected: (_) {
+                    onTouched?.call();
+                    profile.toggle(x.key);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t('Auf diesem Gerät merken', 'Remember on this device')),
+            subtitle: Text(
+              t('Sonst ist die Auswahl beim Schließen weg. Gesendet wird sie nie.', 'Otherwise the choice is gone when you close the app. It is never sent.'),
+              style: mutedText,
+            ),
+            value: profile.remember,
+            onChanged: (on) => profile.remember = on,
+          ),
+          if (profile.chosen.isNotEmpty) TextButton(onPressed: profile.clear, child: Text(t('Auswahl löschen', 'Clear choice'))),
+        ],
+      ),
+    );
+  }
 }
 
 class _NewsTile extends StatelessWidget {
-  const _NewsTile(this.item, {this.full = false});
+  const _NewsTile(this.item);
 
   final NewsItem item;
-  final bool full;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: () => openLink(context, item.url),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text([shortDate(item.date), item.topic, if (full && item.kind.isNotEmpty) item.kind].join(' · '), style: mutedText.copyWith(fontSize: 13)),
-          const SizedBox(height: 2),
-          Text(item.title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, height: 1.35)),
-          if (full && item.text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(item.text, style: mutedText)),
-        ],
+  Widget build(BuildContext context) {
+    final t = Texts.of(context);
+    return InkWell(
+      onTap: () => openLink(context, item.url),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${t.shortDate(item.date)} · ${t.name(item.topic)}', style: mutedText.copyWith(fontSize: 13)),
+            const SizedBox(height: 3),
+            Text(item.title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, height: 1.35)),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SessionTile extends StatelessWidget {
@@ -205,219 +411,18 @@ class _SessionTile extends StatelessWidget {
   final Session session;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    dense: true,
-    leading: Text(shortDate(session.date), style: mutedText),
-    title: Text(session.committee, style: const TextStyle(fontSize: 15)),
-    subtitle: Text([if (session.time.isNotEmpty) '${session.time} Uhr', if (session.public) 'öffentlich'].join(' · '), style: mutedText.copyWith(fontSize: 13)),
-    trailing: const Icon(Icons.open_in_new, size: 17, color: Palette.muted),
-    onTap: () => openLink(context, session.url),
-  );
-}
-
-class _NewsPage extends StatelessWidget {
-  const _NewsPage(this.current);
-
-  final Current current;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Neues aus dem Bundestag')),
-    body: ListView.separated(
-      padding: const EdgeInsets.only(bottom: 24),
-      itemCount: current.news.length,
-      separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
-      itemBuilder: (_, i) => _NewsTile(current.news[i], full: true),
-    ),
-  );
-}
-
-class PollCard extends StatelessWidget {
-  const PollCard(this.poll, {super.key});
-
-  final Poll poll;
-
-  @override
-  Widget build(BuildContext context) => Panel(
-    onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PollPage(poll))),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _PollHead(poll),
-        const SizedBox(height: 6),
-        Text(poll.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.35)),
-        if (poll.inverted)
-          const Padding(padding: EdgeInsets.only(top: 5), child: Text('Die Balken zeigen, wer für und gegen den Antrag war.', style: mutedText)),
-        const SizedBox(height: 12),
-        _PartyBars(poll),
-      ],
-    ),
-  );
-}
-
-class _PollHead extends StatelessWidget {
-  const _PollHead(this.poll);
-
-  final Poll poll;
-
-  @override
   Widget build(BuildContext context) {
-    final sides = poll.total.sides(inverted: poll.inverted);
-    return Wrap(
-      spacing: 12,
-      runSpacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(longDate(poll.date), style: mutedText.copyWith(fontSize: 13)),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(poll.passed ? Icons.check : Icons.close, size: 17),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text.rich(
-                TextSpan(
-                  text: poll.resultText,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-                  children: [TextSpan(text: '  ${sides[Side.pro]} : ${sides[Side.contra]}', style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w500))],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _PartyBars extends StatelessWidget {
-  const _PartyBars(this.poll);
-
-  final Poll poll;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (final party in poll.parties)
-        if (party.key != 'fraktionslos')
-          Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: MergeSemantics(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Text(party.name, style: const TextStyle(fontSize: 14.5)),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(poll.positionOf(party), textAlign: TextAlign.end, style: mutedText.copyWith(fontSize: 13))),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  _VoteBar(party.votes.sides(inverted: poll.inverted)),
-                ],
-              ),
-            ),
-          ),
-    ],
-  );
-}
-
-class _VoteBar extends StatelessWidget {
-  const _VoteBar(this.sides);
-
-  final Map<Side, int> sides;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = [for (final s in Side.values) if (sides[s]! > 0) s];
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: 12,
-        child: Row(
-          children: [
-            for (final s in shown)
-              Expanded(
-                flex: sides[s]!,
-                child: Container(
-                  margin: EdgeInsets.only(right: s == shown.last ? 0 : 2),
-                  decoration: BoxDecoration(color: _sideColors[s], borderRadius: BorderRadius.circular(3)),
-                ),
-              ),
-          ],
-        ),
+    final t = Texts.of(context);
+    return ListTile(
+      dense: true,
+      leading: SizedBox(width: 48, child: Text(t.shortDate(session.date), style: mutedText)),
+      title: Text(t.name(session.committee), style: const TextStyle(fontSize: 15)),
+      subtitle: Text(
+        [if (session.time.isNotEmpty) t('${session.time} Uhr', session.time), if (session.public) t('öffentlich', 'open to the public')].join(' · '),
+        style: mutedText.copyWith(fontSize: 13),
       ),
-    );
-  }
-}
-
-class PollPage extends StatelessWidget {
-  const PollPage(this.poll, {super.key});
-
-  final Poll poll;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Abstimmung')),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      children: [
-        _PollHead(poll),
-        const SizedBox(height: 8),
-        Text(poll.title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.3)),
-        const SizedBox(height: 6),
-        Text(poll.topics.join(' · '), style: mutedText),
-        const SizedBox(height: 14),
-        Text(poll.summary, style: const TextStyle(fontSize: 15.5, height: 1.5)),
-        const SizedBox(height: 16),
-        if (poll.explanation.isNotEmpty) Panel(border: const Color(0x668B9DFF), child: Text(poll.explanation, style: const TextStyle(height: 1.45))),
-        const _Legend(),
-        const SizedBox(height: 14),
-        _PartyBars(poll),
-        const SizedBox(height: 10),
-        _Numbers(poll),
-        const SizedBox(height: 12),
-        LinkButton('Einzelne Abgeordnete auf abgeordnetenwatch.de', poll.url),
-      ],
-    ),
-  );
-}
-
-class _Numbers extends StatelessWidget {
-  const _Numbers(this.poll);
-
-  final Poll poll;
-
-  @override
-  Widget build(BuildContext context) {
-    TableRow row(String name, Votes votes, {bool bold = false}) {
-      final sides = votes.sides(inverted: poll.inverted);
-      final style = TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w400);
-      return TableRow(
-        children: [
-          Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Text(name, style: style)),
-          for (final s in Side.values)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Text('${sides[s]}', textAlign: TextAlign.end, style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-            ),
-        ],
-      );
-    }
-
-    return Table(
-      columnWidths: const {0: FlexColumnWidth(1.5)},
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      border: const TableBorder(horizontalInside: BorderSide(color: Palette.border)),
-      children: [
-        TableRow(
-          children: [
-            const Text('Fraktion', style: mutedText),
-            for (final name in const ['dafür', 'dagegen', 'enthalten', 'fehlend']) Text(name, textAlign: TextAlign.end, style: mutedText.copyWith(fontSize: 12.5)),
-          ],
-        ),
-        for (final p in poll.parties) row(p.name, p.votes),
-        row('Zusammen', poll.total, bold: true),
-      ],
+      trailing: const Icon(Icons.open_in_new, size: 17, color: Palette.muted),
+      onTap: () => openLink(context, session.url),
     );
   }
 }

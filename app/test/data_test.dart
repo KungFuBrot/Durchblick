@@ -2,6 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:durchblick/data.dart';
+import 'package:durchblick/parliament.dart';
+import 'package:durchblick/profile.dart';
+import 'package:durchblick/rules.dart';
+import 'package:durchblick/texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -64,7 +68,7 @@ void main() {
     expect(d.politics.polls, isNotEmpty);
   });
 
-  test('only the five fixed addresses are requested, without parameters', () async {
+  test('only the six fixed addresses are requested, without parameters', () async {
     final asked = <Uri>[];
     final d = data((r) async {
       asked.add(r.url);
@@ -74,19 +78,23 @@ void main() {
     });
     await d.loadLocal();
     await d.refresh();
-    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'schulden', 'leistungen']) '$siteUrl/data/$n.json'});
+    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
   });
 
   test('votes on a rejection are turned around', () async {
     final d = data((_) async => http.Response('', 404));
     await d.loadLocal();
-    final poll = d.politics.polls.firstWhere((p) => p.title.contains('abschlagsfreien Rente'));
+    const t = Texts(Lang.de);
+    final poll = d.politics.polls.firstWhere((p) => p.title.startsWith('Abschlagsfreie Rente nach 45'));
     final linke = poll.parties.firstWhere((p) => p.key == 'linke');
     expect(poll.inverted, true);
     expect(linke.votes.no, greaterThan(50)); // "no" to the rejection ...
-    expect(poll.positionOf(linke), 'geschlossen dafür'); // ... is "for" the motion
+    expect(poll.positionOf(linke).text(t), 'geschlossen dafür'); // ... is "for" the motion
+    expect(poll.positionOf(linke).text(const Texts(Lang.en)), 'all for');
+    expect(poll.titleIn(t), endsWith('(Antrag der Linken)'));
+    expect(poll.sourceTitle, contains('Ablehnung'));
     expect(poll.passed, false);
-    expect(poll.resultText, 'Antrag abgelehnt');
+    expect(poll.resultText(t), 'Antrag abgelehnt');
     expect(poll.parties.map((p) => p.key).first, 'union');
   });
 
@@ -99,7 +107,76 @@ void main() {
     expect(p.search(text: 'xyzabc'), isEmpty);
     expect(p.search(passed: true).length + p.search(passed: false).length, p.polls.length);
     expect(p.search(topic: 'Verkehr'), isNotEmpty);
+    expect(p.search(text: 'pension'), isNotEmpty); // English works too
+    final renters = p.search(groups: {'rent'});
+    expect(renters.length, lessThan(p.polls.length ~/ 2));
+    expect(renters.every((x) => x.affects.contains('rent') || x.affects.contains('all')), true);
     expect(d.current.upcoming(DateTime(2100)), isEmpty);
+  });
+
+  test('every name in the data has an English translation', () async {
+    final d = data((_) async => http.Response('', 404));
+    await d.loadLocal();
+    final names = {
+      ...d.politics.topics,
+      for (final p in d.politics.polls) ...[for (final x in p.parties) if (!{'CDU/CSU', 'AfD', 'SPD'}.contains(x.name)) x.name],
+      for (final c in d.debt.countries) c.name,
+    };
+    expect([for (final n in names) if (!Texts.knows(n)) n], isEmpty);
+    expect([for (final p in d.politics.polls) if (p.titleEn == null) p.title], isEmpty);
+    expect([for (final p in d.politics.polls) if ((p.effect == null) != (p.effectEn == null)) p.title], isEmpty);
+    final known = {'all', for (final x in traits) x.key};
+    expect({for (final p in d.politics.polls) ...p.affects}.difference(known), isEmpty);
+    for (final x in traits) {
+      expect(d.politics.polls.any((p) => p.affects.contains(x.key)), true, reason: x.key); // no empty choice
+    }
+  });
+
+  test('parties: all topics in both languages, similar space for each', () async {
+    final d = data((_) async => http.Response('', 404));
+    await d.loadLocal();
+    expect(d.parties.list.map((p) => p.key), ['union', 'afd', 'spd', 'gruene', 'linke', 'bsw', 'fdp']);
+    final groups = {for (final x in d.politics.polls.first.parties) x.key}..remove('fraktionslos');
+    expect({for (final p in d.parties.list) if (p.inBundestag) p.key}, groups);
+    for (final p in d.parties.list) {
+      expect(p.points.keys, d.parties.topics.map((x) => x.key));
+      expect(p.points.values.join().length, inInclusiveRange(600, 950), reason: p.name);
+      expect(p.url, startsWith('https://'));
+    }
+  });
+
+  test('profile: saved only on request, language always', () async {
+    final file = File('${folder.path}/settings.json');
+    final p = Profile(folder: folder)..toggle('rent')..toggle('kids')..toggle('kids');
+    expect(p.chosen, {'rent'});
+    expect(file.readAsStringSync(), '{}');
+    p.lang = Lang.en;
+    p.remember = true;
+    final next = Profile(folder: folder);
+    await next.load();
+    expect((next.lang, next.remember), (Lang.en, true));
+    expect(next.chosen, {'rent'});
+    next.remember = false;
+    expect(file.readAsStringSync(), isNot(contains('rent')));
+    file.writeAsStringSync('{"lang": 3, "traits": ["rent", "unknown"]');
+    final broken = Profile(folder: folder);
+    await broken.load();
+    expect(broken.chosen, isEmpty);
+  });
+
+  test('groups from the benefits check', () {
+    expect(traitsOf(const BenefitInput(age: 34, children: [3], situation: {'unemployed'}, coldRent: 600)), {'jobless', 'kids', 'rent'});
+    expect(traitsOf(const BenefitInput(age: 72, housing: Housing.own, pension: 1200)), {'retired', 'own'});
+    expect(traitsOf(const BenefitInput(age: 20, housing: Housing.none, situation: {'student'})), {'study', 'young'});
+  });
+
+  test('parliament: one seat per member, left to right', () {
+    final seats = seatPositions(630);
+    expect(seats.length, 630);
+    expect(seats.first.$1, 0);
+    expect(seats.last.$1, closeTo(3.14159, 0.001));
+    expect(seats.every((s) => s.$2 >= 0.42 && s.$2 <= 1), true);
+    expect(seatPositions(1).length, 1);
   });
 
   test('debt figures', () async {
@@ -107,7 +184,7 @@ void main() {
     await d.loadLocal();
     final usa = d.debt.byCode('USA');
     expect(usa.debtUsd, closeTo(usa.debt.last!, usa.debt.last! * 0.01)); // both in US dollars
-    expect(d.debt.sorted.last.eu, false);
+    expect(d.debt.sorted(const Texts(Lang.en)).last.eu, false);
     expect(d.debt.countries.where((c) => c.eu).length, 27);
   });
 }

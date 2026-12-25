@@ -3,7 +3,11 @@ import 'dart:io';
 import 'package:durchblick/data.dart';
 import 'package:durchblick/economy_page.dart';
 import 'package:durchblick/main.dart';
-import 'package:durchblick/politics_page.dart';
+import 'package:durchblick/parties_page.dart';
+import 'package:durchblick/poll_page.dart';
+import 'package:durchblick/profile.dart';
+import 'package:durchblick/settings_page.dart';
+import 'package:durchblick/texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,9 +15,10 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   late AppData data;
+  late Profile profile;
   late Directory folder;
 
-  Future<void> start(WidgetTester tester, {Size size = const Size(360, 740), double text = 1}) async {
+  Future<void> start(WidgetTester tester, {Size size = const Size(360, 740), double text = 1, Lang lang = Lang.de}) async {
     tester.view
       ..physicalSize = size * 2
       ..devicePixelRatio = 2;
@@ -23,34 +28,20 @@ void main() {
     await tester.runAsync(() async {
       folder = Directory.systemTemp.createTempSync('durchblick');
       data = AppData(client: MockClient((_) async => http.Response('', 404)), folder: folder);
+      profile = Profile(folder: folder)..lang = lang;
       await data.loadLocal();
     });
     addTearDown(() => folder.deleteSync(recursive: true));
-    await tester.pumpWidget(DurchblickApp(data: data));
+    await tester.pumpWidget(DurchblickApp(data: data, profile: profile));
     await tester.pumpAndSettle();
   }
 
-  Future<void> tab(WidgetTester tester, String name) async {
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(name)));
+  Future<void> tab(WidgetTester tester, int index) async {
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.byType(NavigationDestination)).at(index));
     await tester.pumpAndSettle();
   }
 
-  Future<void> scrollThrough(WidgetTester tester, Finder list, int steps) async {
-    for (var i = 0; i < steps; i++) {
-      await tester.drag(list, const Offset(0, -500));
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-  }
-
-  Finder field(String label) => find.widgetWithText(TextFormField, label);
-
-  Future<void> enter(WidgetTester tester, String label, String value) async {
-    await tester.ensureVisible(field(label));
-    await tester.enterText(field(label), value);
-  }
-
-  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  Future<void> tapOn(WidgetTester tester, Finder finder) async {
     await tester.pumpAndSettle(); // a focused field may still be scrolling into view
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -58,121 +49,281 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // Overflowing or clipped layouts fail these tests by themselves.
-  for (final (size, text) in [(const Size(360, 740), 1.0), (const Size(320, 600), 1.5), (const Size(800, 1200), 1.0), (const Size(740, 360), 1.0)]) {
-    testWidgets('all pages fit on ${size.width.round()} x ${size.height.round()}, text x$text', (tester) async {
-      await start(tester, size: size, text: text);
-      await scrollThrough(tester, find.byType(CustomScrollView), 12);
-      await tab(tester, 'Wirtschaft');
-      await scrollThrough(tester, find.descendant(of: find.byType(EconomyPage), matching: find.byType(Scrollable)).first, 12);
-      await tab(tester, 'Leistungen');
-      await scrollThrough(tester, find.byType(SingleChildScrollView), 6);
-      await tester.tap(find.byTooltip('Über Durchblick'));
+  Future<void> scroll(WidgetTester tester, [int steps = 5]) async {
+    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
+    for (var i = 0; i < steps; i++) {
+      await tester.drag(list, const Offset(0, -500), warnIfMissed: false);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+  }
+
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
+  Future<void> enter(WidgetTester tester, String label, String value) async {
+    await tester.ensureVisible(field(label));
+    await tester.enterText(field(label), value);
+  }
+
+  // Overflowing or clipped layouts fail these tests by themselves. The test font is much
+  // wider than the real one, so this is a strict check.
+  for (final (size, text, lang) in [
+    (const Size(360, 740), 1.0, Lang.de),
+    (const Size(360, 740), 1.0, Lang.en),
+    (const Size(320, 600), 1.5, Lang.de),
+    (const Size(320, 600), 1.5, Lang.en),
+    (const Size(740, 360), 1.0, Lang.de),
+    (const Size(800, 1200), 1.0, Lang.de),
+  ]) {
+    testWidgets('all pages fit: ${size.width.round()} x ${size.height.round()}, text x$text, ${lang.name}', (tester) async {
+      await start(tester, size: size, text: text, lang: lang);
+      final t = Texts(lang);
+      await scroll(tester);
+      await tester.tap(find.byType(PollCard).hitTestable().first);
       await tester.pumpAndSettle();
-      expect(find.text('Über Durchblick'), findsOneWidget);
-      await scrollThrough(tester, find.byType(ListView).last, 4);
+      await scroll(tester);
+      await back(tester);
+      await tab(tester, 1);
+      await tester.tap(find.descendant(of: find.byType(PartiesPage), matching: find.byType(InkWell)).hitTestable().first);
+      await tester.pumpAndSettle();
+      await scroll(tester);
+      await back(tester);
+      await tab(tester, 2);
+      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'), t('Staatsschulden', 'Government debt')]) {
+        final list = find.descendant(of: find.byType(EconomyPage), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(find.text(name), 100, scrollable: list);
+        await tapOn(tester, find.text(name));
+        await scroll(tester);
+        await back(tester);
+      }
+      await tab(tester, 3);
+      await scroll(tester, 2);
+      await tester.tap(find.byTooltip(t('Einstellungen', 'Settings')));
+      await tester.pumpAndSettle();
+      await scroll(tester, 3);
     });
   }
 
-  testWidgets('search, open a vote, go back', (tester) async {
+  testWidgets('search, filter, open a vote, go back', (tester) async {
     await start(tester, size: const Size(360, 1800));
-    await tapVisible(tester, find.byType(TextField));
-    await tester.enterText(find.byType(TextField), 'abschlagsfreien');
+    await tapOn(tester, find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'abschlagsfreie');
     await tester.pumpAndSettle();
     expect(find.text('1 Abstimmung'), findsOneWidget);
-    await tapVisible(tester, find.byType(PollCard));
+    await tapOn(tester, find.byType(PollCard));
+    expect(find.text('Was bedeutet das im Alltag?'), findsOneWidget);
+    await scroll(tester);
     expect(find.textContaining('Ein Ja im Bundestag war also ein Nein zum Antrag'), findsOneWidget);
-    expect(find.text('Zusammen'), findsOneWidget);
-    await tester.pageBack();
+    await back(tester);
+    await tester.tap(find.byTooltip('Suche löschen'));
+    await tester.tap(find.byTooltip('Filtern'));
     await tester.pumpAndSettle();
-    expect(find.text('1 Abstimmung'), findsOneWidget);
+    await tapOn(tester, find.widgetWithText(ChoiceChip, 'Verkehr'));
+    await tester.tap(find.text('${data.politics.search(topic: 'Verkehr').length} Abstimmungen zeigen'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(InputChip, 'Verkehr'), findsOneWidget);
+    expect(find.text('${data.politics.search(topic: 'Verkehr').length} Abstimmungen'), findsOneWidget);
   });
 
-  testWidgets('debt: choose countries, ranking, single country', (tester) async {
-    await start(tester, size: const Size(360, 2400)); // tall, so that the lists are built completely
-    await tab(tester, 'Wirtschaft');
-    final list = find.descendant(of: find.byType(EconomyPage), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text('Länder wählen'), 200, scrollable: list);
-    await tapVisible(tester, find.text('Länder wählen'));
-    CheckboxListTile tile(String name) => tester.widget(find.widgetWithText(CheckboxListTile, name, skipOffstage: false));
+  for (final size in const [Size(360, 740), Size(320, 600)]) {
+    testWidgets('sheets can be closed next to them and show their button: ${size.width.round()} x ${size.height.round()}', (tester) async {
+      await start(tester, size: size);
+      await tester.tap(find.byTooltip('Filtern'));
+      await tester.pumpAndSettle();
+      expect(find.text('108 Abstimmungen zeigen').hitTestable(), findsOneWidget);
+      await tester.tapAt(const Offset(100, 20)); // above the sheet
+      await tester.pumpAndSettle();
+      expect(find.text('108 Abstimmungen zeigen'), findsNothing);
+      profile.addAll({'rent'});
+      await tester.tap(find.text('Für mich'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ändern'));
+      await tester.pumpAndSettle();
+      expect(find.text('${data.politics.search(groups: {'rent'}).length} Abstimmungen zeigen').hitTestable(), findsOneWidget);
+      await tester.tapAt(const Offset(100, 20));
+      await tester.pumpAndSettle();
+      expect(find.byType(FilterChip), findsNothing);
+    });
+  }
+
+  testWidgets('for me: choose, see reasons and notes, forget', (tester) async {
+    await start(tester, size: const Size(360, 1800));
+    await tester.tap(find.text('Für mich'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PollCard), findsNothing);
+    for (final name in ['Zur Miete', 'Auto', 'Auto']) {
+      await tester.tap(find.widgetWithText(FilterChip, name)); // several, one of them taken back
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(PollCard), findsNothing);
+    await tester.tap(find.text('${data.politics.search(groups: {'rent'}).length} Abstimmungen zeigen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Deine Auswahl'), findsOneWidget);
+    expect(find.text('Zur Miete'), findsWidgets);
+    expect(find.textContaining('Der CO₂-Preis auf Benzin'), findsOneWidget); // the note
+    expect(File('${folder.path}/settings.json').readAsStringSync(), isNot(contains('rent')));
+    await tester.tap(find.text('Ändern'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(File('${folder.path}/settings.json').readAsStringSync(), contains('rent'));
+    await tester.tap(find.text('Auswahl löschen'));
+    await tester.pumpAndSettle();
+    expect(profile.chosen, isEmpty);
+    expect(File('${folder.path}/settings.json').readAsStringSync(), isNot(contains('rent')));
+  });
+
+  testWidgets('parties by topic', (tester) async {
+    await start(tester, size: const Size(360, 2400));
+    await tab(tester, 1);
+    expect(find.text('Nicht im Bundestag'), findsOneWidget);
+    await tester.tap(find.text('Nach Thema'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Wohnen'));
+    await tester.pumpAndSettle();
+    for (final p in data.parties.list) {
+      expect(find.text(p.points['housing']!), findsOneWidget);
+    }
+  });
+
+  testWidgets('debt: choose countries, one country, ranking', (tester) async {
+    await start(tester, size: const Size(360, 2400));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Staatsschulden'));
+    await tapOn(tester, find.text('Länder wählen'));
+    CheckboxListTile tile(String name) => tester.widget(find.widgetWithText(CheckboxListTile, name));
     expect(tile('Belgien').onChanged, null); // six are chosen already
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'Deutschland'));
-    await tester.pumpAndSettle();
-    expect(tile('Deutschland').value, false);
-    expect(tile('Belgien').onChanged, isNotNull);
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'Belgien'));
-    await tester.pumpAndSettle();
-    expect(tile('Belgien').value, true);
+    for (final name in ['Deutschland', 'Belgien']) {
+      await tester.tap(find.widgetWithText(CheckboxListTile, name));
+      await tester.pumpAndSettle();
+    }
+    expect((tile('Deutschland').value, tile('Belgien').value), (false, true));
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.text('Alle 30 Länder'));
-    expect(find.text('Japan'), findsOneWidget);
-    await tester.tap(find.text('Insgesamt'));
+    await tester.tap(find.text('Ein Land'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Bio.'), findsWidgets);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byType(DropdownButtonFormField<String>), 200, scrollable: list);
-    await tapVisible(tester, find.byType(DropdownButtonFormField<String>));
+    await tapOn(tester, find.byType(DropdownButtonFormField<String>));
     await tester.tap(find.text('USA').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Die USA hatten'), findsOneWidget);
+    await tester.tap(find.text('Rangliste'));
+    await tester.pumpAndSettle();
+    expect(find.text('30'), findsOneWidget);
+    expect(find.text('31'), findsNothing); // the EU has no rank
+    await tester.tap(find.text('Insgesamt'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bio.'), findsWidgets);
   });
 
   testWidgets('chart shows the value under the finger', (tester) async {
     await start(tester);
-    await tab(tester, 'Wirtschaft');
-    final chart = find.descendant(of: find.byType(EconomyPage), matching: find.byWidgetPredicate((w) => w is CustomPaint && w.size.height == 230)).first;
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Löhne, Renten, Gewinne'));
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.size.height == 250);
     await tester.ensureVisible(chart);
     await tester.pumpAndSettle();
-    final gesture = await tester.startGesture(tester.getTopLeft(chart) + const Offset(60, 100));
-    await gesture.moveBy(const Offset(-30, 0));
-    await gesture.moveBy(const Offset(-10, 0));
-    await tester.pump();
+    final gesture = await tester.startGesture(tester.getTopLeft(chart) + const Offset(70, 100));
+    await gesture.moveBy(const Offset(-25, 0));
+    await gesture.moveBy(const Offset(-15, 0));
+    await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Vier Quartale bis 4. Quartal 2015'), findsOneWidget);
-    expect(find.text('100,0'), findsNWidgets(4));
+    expect(find.textContaining('100,0', findRichText: true), findsNWidgets(4));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(find.text('Vier Quartale bis 4. Quartal 2015'), findsNothing);
   });
 
-  testWidgets('benefits check: errors, result, clearing', (tester) async {
+  testWidgets('benefits check: steps, errors, result, groups for "for me", clearing', (tester) async {
     await start(tester);
-    await tab(tester, 'Leistungen');
-    await tapVisible(tester, find.text('Leistungen prüfen'));
+    await tab(tester, 3);
+    await tapOn(tester, find.text('Weiter'));
     expect(find.text('15 bis 110'), findsOneWidget);
     await enter(tester, 'Dein Alter', '38');
-    await tapVisible(tester, find.byType(SwitchListTile));
+    await tapOn(tester, find.text('Mit Partner/in'));
     await enter(tester, 'Alter Partner/in', '36');
-    await tapVisible(tester, find.text('Kinder unter 25 im Haushalt'));
-    await tester.tap(find.text('2').last);
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tapOn(tester, find.byTooltip('Ein Kind mehr'));
+    }
+    await tapOn(tester, find.byTooltip('Ein Kind weniger'));
     await enter(tester, 'Kind 1', '4');
     await enter(tester, 'Kind 2', '8');
+    await tapOn(tester, find.text('Weiter'));
+    expect(find.text('Schritt 2 von 4'), findsOneWidget);
+    await tapOn(tester, find.text('Weiter'));
+    await tapOn(tester, find.text('Weiter'));
+    expect(find.textContaining('Bitte einen Betrag angeben'), findsOneWidget);
     await enter(tester, 'Miete mit Nebenkosten', '850');
     await enter(tester, 'Heizung', '120');
+    await tapOn(tester, find.text('Weiter'));
     await enter(tester, 'Dein Lohn brutto', '2.700');
-    await tapVisible(tester, find.text('Leistungen prüfen'));
+    await tapOn(tester, find.text('Ergebnis zeigen'));
     expect(find.text('Bitte auch den Nettolohn angeben'), findsOneWidget);
     await enter(tester, 'Dein Lohn netto', '2.080,00');
-    await tapVisible(tester, find.text('Leistungen prüfen'));
-    expect(find.text('Deine Einschätzung'), findsOneWidget);
+    await tapOn(tester, find.text('Ergebnis zeigen'));
     expect(find.text('grob 420\u00a0€ bis 550\u00a0€ im Monat'), findsOneWidget); // as on the website
-    await tester.pageBack();
+    await tapOn(tester, find.text('Wohngeld'));
+    expect(find.text('Dein Einkommen passt zu Haushaltsgröße und Wohnkosten.'), findsOneWidget);
+    expect(profile.chosen, isEmpty); // nothing is passed on without a tap
+    await tester.scrollUntilVisible(find.text('Für „Für mich“ übernehmen'), 300, scrollable: find.byType(Scrollable).last);
+    await tapOn(tester, find.text('Für „Für mich“ übernehmen'));
+    expect(profile.chosen, {'work', 'kids', 'rent'});
+    await back(tester);
+    await tester.binding.handlePopRoute(); // the phone's back button: one step back
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.text('Alles löschen'));
+    expect(find.text('Schritt 3 von 4'), findsOneWidget);
+    await tapOn(tester, find.text('Alles löschen'));
+    expect(find.text('Schritt 1 von 4'), findsOneWidget);
     expect(tester.widget<TextFormField>(field('Dein Alter')).controller!.text, isEmpty);
     expect(find.text('Kind 1'), findsNothing);
-    expect(find.text('15 bis 110'), findsNothing);
-    expect(folder.listSync(), isEmpty); // nothing was saved
+    expect(folder.listSync().map((f) => f.path.split(RegExp(r'[/\\]')).last), ['settings.json']); // nothing else was saved
+    expect(File('${folder.path}/settings.json').readAsStringSync(), '{"lang":"de"}');
+  });
+
+  for (final size in const [Size(360, 640), Size(640, 360)]) {
+    testWidgets('typing with the keyboard open keeps the field: ${size.width.round()} x ${size.height.round()}', (tester) async {
+      await start(tester, size: size);
+      await tab(tester, 3);
+      await tapOn(tester, field('Dein Alter'));
+      tester.view.viewInsets = FakeViewPadding(bottom: size.height * 0.45 * 2);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.hasAnyClients, true); // still connected to the keyboard
+      tester.testTextInput.enterText('44');
+      await tester.pumpAndSettle();
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(field('Dein Alter')).controller!.text, '44');
+    });
+  }
+
+  testWidgets('switching the language changes everything at once and keeps entries', (tester) async {
+    await start(tester);
+    await tab(tester, 3);
+    await enter(tester, 'Dein Alter', '41');
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy'), findsOneWidget);
+    await back(tester);
+    expect(find.text('Step 1 of 4'), findsOneWidget);
+    expect(tester.widget<TextFormField>(field('Your age')).controller!.text, '41');
+    await tab(tester, 0);
+    expect(find.text('108 votes'), findsOneWidget);
+    expect(find.textContaining('Statutory pension insurance for members'), findsOneWidget);
+    await tab(tester, 2);
+    expect(find.descendant(of: find.byType(EconomyPage), matching: find.text('Government debt')), findsOneWidget);
   });
 
   testWidgets('back leads to the first tab', (tester) async {
     await start(tester);
-    await tab(tester, 'Leistungen');
+    await tab(tester, 2);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Gerade im Gespräch'), findsOneWidget);
+    expect(find.text('Abstimmungen'), findsOneWidget);
   });
 
   test('version matches pubspec.yaml', () {
