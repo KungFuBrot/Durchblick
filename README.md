@@ -22,7 +22,7 @@ The same areas as a native app, in **German and English**. It works offline with
 
 <img src="docs/app-politics.jpg" alt="App: votes that concern you, each with a short note" width="240"> <img src="docs/app-economy.jpg" alt="App: debt and GDP of Germany since 2000" width="240">
 
-1. On the phone, download [Durchblick-1.2.0.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v1.2.0/Durchblick-1.2.0.apk) (Android 8 or newer).
+1. On the phone, download [Durchblick-1.2.1.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v1.2.1/Durchblick-1.2.1.apk) (Android 8 or newer).
 2. Open the file. Android asks once whether your browser may install apps: allow it.
 3. If Play Protect warns about an unknown developer, choose **More details → Install anyway**. The app is not in the Play Store, so Google does not know it.
 
