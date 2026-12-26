@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-25T09:10:24Z",
+ "generated_at": "2026-12-26T10:44:05Z",
  "params": {
   "asOf": "2026-12-25",
   "validFor": "Januar 2027",
@@ -55,6 +55,10 @@
    "age6to11": 312,
    "age12to17": 410,
    "minIncome": 600
+  },
+  "copayment": {
+   "usual": 0.02,
+   "chronic": 0.01
   },
   "careAllowance": {
    "2": 347,

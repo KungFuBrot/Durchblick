@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c11">
   <title>Durchblick: Wirtschaftslage in Deutschland</title>
-  <meta name="description" content="Wachstum, Löhne, Renten, Gewinne, Preise und Arbeitsmarkt in Deutschland, dazu die Staatsverschuldung im Vergleich mit EU, USA, Japan und China.">
+  <meta name="description" content="Wachstum, Löhne, Renten, Gewinne, Preise und Arbeitsmarkt in Deutschland, nach Abzug der Inflation.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -22,57 +22,45 @@
     <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
   </div></header>
   <main id="inhalt">
+    <div class="switch tabs"><a href="wirtschaft.html" aria-current="page">Einkommen und Arbeit</a><a href="staat.html">Staat und Steuern</a></div>
     <h1>Wie steht es um die Wirtschaft?</h1>
     <p class="lead">Wachstum, Einkommen und Arbeitsmarkt in Deutschland, aus amtlichen Zahlen.</p>
     <p class="card error" id="error" hidden></p>
     <div class="tiles" id="tiles"></div>
 
     <section class="card" aria-labelledby="h-income">
-      <div class="section-head"><h2 id="h-income">Löhne, Renten, Gewinne und Preise</h2><p>Jahr 2015 = 100. Jeder Punkt fasst die letzten vier Quartale zusammen.</p></div>
+      <div class="section-head"><h2 id="h-income">Löhne, Renten und Gewinne</h2><p id="income-note"></p></div>
+      <div class="switch" id="income-mode" role="group" aria-label="Darstellung"><button type="button" value="real" aria-pressed="true">Kaufkraft</button><button type="button" value="nominal" aria-pressed="false">Mit Inflation</button></div>
       <div id="income"></div>
       <p class="reading" id="income-text"></p>
       <details><summary>Was genau verglichen wird</summary>
+        <p><b>Kaufkraft:</b> Die Werte sind durch die Verbraucherpreise geteilt. Über 100 kann man sich mehr leisten als 2015, unter 100 weniger.</p>
         <p><b>Löhne:</b> Bruttolöhne und -gehälter je Arbeitnehmer, einschließlich Teilzeit und Sonderzahlungen.</p>
         <p><b>Renten:</b> aktueller Rentenwert, also der Wert eines Rentenpunkts (bis 2022 West). Er zeigt die jährliche Rentenanpassung, nicht die Höhe einzelner Renten.</p>
-        <p><b>Gewinne:</b> Betriebsüberschuss aller Unternehmen und Einkommen der Selbstständigen, vor Abschreibungen und Steuern. Gewinne einzelner Konzerne können stark abweichen.</p>
-        <p><b>Preise:</b> harmonisierter Verbraucherpreisindex. Liegt eine Linie über den Preisen, ist die Kaufkraft gestiegen.</p>
+        <p><b>Gewinne:</b> Überschuss der Kapitalgesellschaften nach Abschreibungen, vor Zinsen und Steuern, umgerechnet je Arbeitnehmer. Nur so sind Löhne und Gewinne vergleichbar, denn 2025 gibt es mehr Beschäftigte als 2015. Abschreibungen sind der Verschleiß von Maschinen und Gebäuden, und der ist stark im Preis gestiegen.</p>
       </details>
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="income-table"></div></details>
+    </section>
+
+    <section class="card" id="sizes-section" aria-labelledby="h-sizes">
+      <div class="section-head"><h2 id="h-sizes">Gewinne kleiner und großer Unternehmen</h2><p id="sizes-note"></p></div>
+      <div class="switch" id="sizes-mode" role="group" aria-label="Darstellung"><button type="button" value="margin" aria-pressed="true">Je 100 € Umsatz</button><button type="button" value="total" aria-pressed="false">Insgesamt</button></div>
+      <div id="sizes"></div>
+      <p class="reading" id="sizes-text"></p>
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Klein und mittel:</b> Unternehmen mit weniger als 50 Millionen Euro Umsatz im Jahr. <b>Groß:</b> alle darüber.</p>
+        <p><b>Gewinn:</b> Jahresergebnis vor Gewinnsteuern aus den Bilanzen, hochgerechnet von der Bundesbank. Banken, Versicherungen, Landwirtschaft und viele freie Berufe fehlen.</p>
+        <p><b>Vorsicht beim Vergleich:</b> In vielen kleinen Betrieben arbeiten die Inhaber selbst mit und zahlen sich keinen Lohn. Ihr Einkommen steckt dann im Gewinn. Deshalb wirkt der Gewinn kleiner Unternehmen höher.</p>
+        <p>Die Zahlen folgen anderen Regeln als die Gewinne im Bild darüber und sind damit nicht direkt vergleichbar.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="sizes-table"></div></details>
     </section>
 
     <section class="card" aria-labelledby="h-growth">
       <div class="section-head"><h2 id="h-growth">Wirtschaftswachstum</h2><p>Bruttoinlandsprodukt, Veränderung zum Vorquartal in Prozent, preis-, saison- und kalenderbereinigt.</p></div>
       <div id="growth"></div>
+      <p class="reading" id="growth-text"></p>
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="growth-table"></div></details>
-    </section>
-
-    <section class="card" id="debt" aria-labelledby="h-debt">
-      <div class="section-head"><h2 id="h-debt">Staatsverschuldung</h2><p>Wie hoch sind die Schulden, gemessen an dem, was ein Land in einem Jahr erwirtschaftet?</p></div>
-      <div class="chips"><span id="debt-chips"></span><select id="debt-add" aria-label="Land zum Vergleich hinzufügen"></select></div>
-      <div id="debt-trend"></div>
-
-      <div class="sub">
-        <div class="sub-head"><h3>Alle Länder im Jahr <span data-debt-year></span></h3>
-          <select id="debt-metric" aria-label="Vergleichsgröße"><option value="ratio">gemessen an der Wirtschaftsleistung</option><option value="person">je Einwohner</option><option value="total">insgesamt</option></select></div>
-        <ul class="ranking" id="debt-ranking"></ul>
-        <p class="small" id="debt-ranking-note"></p>
-      </div>
-
-      <div class="sub">
-        <div class="sub-head"><h3>Schulden und Wirtschaftsleistung</h3><label>Land <select id="debt-country"></select></label></div>
-        <p class="small" id="debt-country-unit"></p>
-        <div id="debt-country-chart"></div>
-        <p class="reading" id="debt-country-text"></p>
-      </div>
-
-      <details><summary>Was genau verglichen wird</summary>
-        <p><b>Schulden:</b> Bruttoschulden des gesamten Staates, also Bund, Länder, Gemeinden und Sozialversicherungen, nach der einheitlichen Abgrenzung des Internationalen Währungsfonds. Vermögen des Staates ist nicht abgezogen. In Japan ist dieses Vermögen besonders groß.</p>
-        <p><b>Wirtschaftsleistung:</b> Bruttoinlandsprodukt, der Wert aller Waren und Dienste eines Jahres.</p>
-        <p><b>China:</b> Schulden von Finanzierungsgesellschaften der Provinzen und Städte sind nur teilweise enthalten. Mit ihnen läge der Wert deutlich höher.</p>
-        <p><b>Irland und Luxemburg:</b> Internationale Konzerne lassen die Wirtschaftsleistung größer erscheinen, als sie für die Menschen dort ist.</p>
-        <p>Werte des letzten Jahres sind für manche Länder geschätzt. „EU zusammen“ ist eine eigene Berechnung.</p>
-      </details>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="debt-table"></div></details>
     </section>
 
     <section class="card" aria-labelledby="h-labour">
@@ -84,7 +72,7 @@
     </section>
   </main>
   <footer>
-    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>, <a href="https://data.imf.org">Internationaler Währungsfonds</a> (World Economic Outlook). Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>, <a href="https://www.bundesbank.de/de/statistiken/unternehmen-und-private-haushalte/unternehmensabschluesse">Deutsche Bundesbank</a> (Jahresabschlussstatistik). Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
     <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
     <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
   </footer>

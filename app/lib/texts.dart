@@ -45,6 +45,12 @@ class Texts {
   String dollar(num value) => _money(value.round(), '\$');
   String _money(int value, String sign) => german ? '${number(value)}\u00a0$sign' : '$sign${number(value)}';
 
+  /// Billions of euros -> "2.270 Mrd. €" or "€2,270 bn"; one digit more below 100
+  String euroBillions(double value) {
+    final amount = number(value, value.abs() < 100 ? 1 : 0);
+    return german ? '$amount\u00a0Mrd.\u00a0€' : '€$amount\u00a0bn';
+  }
+
   /// Billions of dollars -> "38,4 Bio. $" or "$38.4 tn"
   String dollarBillions(double value) {
     final large = value >= 1000;

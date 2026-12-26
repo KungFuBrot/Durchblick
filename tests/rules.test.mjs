@@ -176,3 +176,30 @@ test("exported amounts and app test cases are up to date (node scripts/export_ru
   const stored = cases.map((c) => ({ input: c.input, results: c.results.map(([id, status, amount, text]) => [id, status, amount, texts[text]]) }));
   assert.deepEqual(stored, JSON.parse(JSON.stringify(vectors())));
 });
+
+test("people who already get basic income support: extras instead of an estimate", () => {
+  const r = run({ age: 35, children: [4], situation: ["recipient", "pregnant"], coldRent: 500, heating: 80 });
+  assert.equal(r.grundsicherungsgeld.status, "have");
+  assert.equal(r.wohngeld.status, "unlikely"); // § 7 WoGG
+  assert.equal(r.mehrbedarf.status, "likely");
+  assert.match(r.mehrbedarf.amount, /^grob 300\s€ im Monat$/); // 563 x (17 % + 36 %)
+  for (const id of ["rundfunkbeitrag", "bildung-teilhabe", "zuzahlungen", "einmalige-hilfen"]) assert.equal(r[id].status, "likely", id);
+  assert.match(r.zuzahlungen.reasons[0], /135\s€ im Jahr.* 68\s€/); // 2 % and 1 % of 12 x 563
+});
+
+test("recipients above pension age or unable to work belong to SGB XII", () => {
+  for (const input of [{ age: 70, pension: 500 }, { age: 50, situation: ["disabled"] }]) {
+    const r = run({ coldRent: 400, ...input, situation: ["recipient", ...(input.situation ?? [])] });
+    assert.deepEqual([r["grundsicherung-alter"].status, r.grundsicherungsgeld.status, r.mehrbedarf.law], ["have", "unlikely", "SGB XII, § 30"]);
+  }
+});
+
+test("recipients whose income would do with housing benefit are told so", () => {
+  const r = run({ age: 38, partner: true, partnerAge: 38, children: [5, 8], situation: ["recipient"], coldRent: 800, heating: 120, gross: 2600, net: 2000 });
+  assert.deepEqual([r.wohngeld.status, r.kinderzuschlag.status], ["maybe", "likely"]);
+  assert.match(r.wohngeld.reasons[0], /ersetzen/);
+});
+
+test("the extras are only shown to recipients", () => {
+  assert.equal(Object.keys(run({ age: 40, coldRent: 400 })).length, 12);
+});

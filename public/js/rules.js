@@ -1,7 +1,7 @@
 /* Rules for the benefits check. Pure functions: no DOM, no network, no storage.
  *
  * check(input) returns one entry per benefit:
- *   status  "likely" | "maybe" | "unlikely"
+ *   status  "likely" | "maybe" | "have" | "unlikely"  ("have": already received)
  *   amount  short text or "" (only fixed rates and rough monthly estimates)
  *   reasons list of short German sentences
  *
@@ -23,6 +23,7 @@ export const PARAMS = {
   childBenefit: 259, // § 6 BKGG / § 66 EStG
   childSupplement: { max: 304, minIncomeCouple: 900, minIncomeSingle: 600, taper: 0.45, assetsFirst: 40000, assetsNext: 15000 }, // § 6a BKGG
   advanceMaintenance: { age0to5: 238, age6to11: 312, age12to17: 410, minIncome: 600 }, // § 2 UhVorschG: 497/571/669 minus 259
+  copayment: { usual: 0.02, chronic: 0.01 }, // § 62 (1) SGB V; (2): with basic income support only the single rate counts
   careAllowance: { 2: 347, 3: 599, 4: 800, 5: 990 }, // § 37 SGB XI
   parentalAllowance: { min: 300, max: 1800, incomeLimit: 175000 }, // §§ 1, 2 BEEG
   housing: {
@@ -102,6 +103,9 @@ export function childRate(age) {
   return age >= 14 ? r.age14to17 : age >= 6 ? r.age6to13 : r.age0to5;
 }
 
+/** § 21 (2) SGB II */
+const pregnancyExtra = (x) => (x.situation.has("pregnant") ? PARAMS.pregnancyExtra * (x.adults === 2 ? PARAMS.standardRate.partner : PARAMS.standardRate.single) : 0);
+
 function singleParentExtra(x) {
   const minors = x.children.filter((a) => a < 18);
   if (x.adults !== 1 || !minors.length) return 0;
@@ -118,7 +122,7 @@ export function basicNeeds(x) {
   const rent = x.coldRent + x.heating;
   let adultNeeds = x.adults === 2 ? 2 * r.partner : r.single;
   adultNeeds += singleParentExtra(x);
-  if (x.situation.has("pregnant")) adultNeeds += PARAMS.pregnancyExtra * (x.adults === 2 ? r.partner : r.single);
+  adultNeeds += pregnancyExtra(x);
   const childNeeds = sum(x.children.map((a) => childRate(a) + PARAMS.childBonus));
   const earned = sum(x.earners.map((e) => Math.max(0, e.net - earnedIncomeAllowance(e.gross, minor))));
   const other = Math.max(0, x.pension + x.otherIncome - (earned ? 0 : 30)); // flat 30 € insurance allowance
@@ -168,6 +172,9 @@ export function check(raw) {
   const nearRetirement = !anyRetired && ages.some((age) => age >= 65);
   const needs = basicNeeds(x);
   const gap = needs.total - needs.income;
+  const recipient = has("recipient"); // already gets basic income support ...
+  const sgb12 = allRetired || (has("disabled") && x.adults === 1); // ... under SGB XII instead of SGB II
+  const deducted = "Es wird auf die Grundsicherung angerechnet.";
   const results = [];
 
   /* ---- Wohngeld is needed first: it is one way out of Grundsicherung ---- */
@@ -209,10 +216,15 @@ export function check(raw) {
     let status = "unlikely";
     let amount = "";
     const limit = assetLimitSgb2(x);
-    if (allRetired) {
+    if (recipient && !sgb12) {
+      status = "have";
+      reasons.push(gap > 0 ? `Nach deinen Angaben liegt der Bedarf bei etwa ${euro(needs.total)}, das anrechenbare Einkommen bei ${euro(needs.income)}. Weicht dein Bescheid stark ab, lass ihn kostenlos prüfen.`
+        : "Nach deinen Angaben deckt dein Einkommen den Bedarf. Dann passen Wohngeld oder Kinderzuschlag vielleicht besser.");
+      reasons.push("Melde dem Jobcenter, wenn sich Einkommen, Miete oder Haushalt ändern.");
+    } else if (allRetired) {
       reasons.push("Diese Leistung gibt es nur bis zur Regelaltersgrenze. Danach ist die Grundsicherung im Alter zuständig.");
     } else if (has("disabled")) {
-      status = gap > 0 ? "maybe" : "unlikely";
+      status = gap > 0 && !recipient ? "maybe" : "unlikely";
       reasons.push("Bei dauerhaft voller Erwerbsminderung ist meist die Grundsicherung bei Erwerbsminderung zuständig.");
     } else if (gap <= 0) {
       reasons.push(`Dein anrechenbares Einkommen (${euro(needs.income)}) deckt den Bedarf (${euro(needs.total)}).`);
@@ -249,7 +261,10 @@ export function check(raw) {
     let status = "unlikely";
     let amount = "";
     const limit = x.adults * PARAMS.assetsSgb12.adult + x.children.length * PARAMS.assetsSgb12.child;
-    if (!(anyRetired || nearRetirement || has("disabled"))) {
+    if (recipient && sgb12) {
+      status = "have";
+      reasons.push("Ab der Regelaltersgrenze und bei dauerhaft voller Erwerbsminderung ist das Sozialamt zuständig, nicht das Jobcenter.");
+    } else if (!(anyRetired || nearRetirement || has("disabled"))) {
       reasons.push("Voraussetzung ist die Regelaltersgrenze oder eine dauerhafte volle Erwerbsminderung.");
     } else if (x.assets > limit) {
       reasons.push(`Dein Vermögen liegt über der Grenze von ${euro(limit)}.`);
@@ -280,6 +295,12 @@ export function check(raw) {
       reasons.push(`Dein Vermögen liegt über der Grenze von ${euro(housingAssets)}.`);
     } else if (highest < h.minimum) {
       reasons.push("Dein Einkommen ist für deine Haushaltsgröße und Wohnkosten zu hoch.");
+    } else if (recipient && gap > 0 && !alternativesCover) {
+      reasons.push("Wer Grundsicherung mit Wohnkosten bekommt, ist vom Wohngeld ausgeschlossen.");
+    } else if (recipient) {
+      status = "maybe";
+      reasons.push("Beides gleichzeitig ist nicht möglich. Nach deinen Angaben könnte Wohngeld die Grundsicherung aber ersetzen.");
+      reasons.push("Lass dir beides ausrechnen, bevor du wechselst.");
     } else if (gap > 0 && !alternativesCover) {
       status = "maybe";
       reasons.push("Dein Einkommen reicht wahrscheinlich auch mit Wohngeld nicht zum Leben. Dann geht Grundsicherung vor.");
@@ -311,6 +332,7 @@ export function check(raw) {
       status = minors.length ? "likely" : "maybe";
       reasons.push("Kindergeld gibt es unabhängig vom Einkommen.");
       if (adultsAmong) reasons.push("Ab 18 Jahren nur in Ausbildung, Studium oder unter weiteren Bedingungen, höchstens bis 25.");
+      if (recipient) reasons.push(deducted);
     }
     results.push(entry("kindergeld", "Kindergeld", "EStG, §§ 62–78; BKGG", "https://www.arbeitsagentur.de/familie-und-kinder/kindergeld",
       status, reasons, minors.length ? `${euro(minors.length * PARAMS.childBenefit)} im Monat` : ""));
@@ -330,6 +352,8 @@ export function check(raw) {
     } else if (supplement <= 0) {
       reasons.push("Dein Einkommen ist für den Kinderzuschlag zu hoch.");
       if (supplement === 0 && over * ks.taper < x.children.length * ks.max * 1.15) { status = "maybe"; reasons.push("Es ist aber knapp."); }
+    } else if (recipient && gap > alternatives + 100) {
+      reasons.push("Kinderzuschlag gibt es nur, wenn damit keine Grundsicherung mehr nötig ist.");
     } else if (gap > alternatives + 100) {
       status = "maybe";
       reasons.push("Auch mit Kinderzuschlag und Wohngeld bliebe wahrscheinlich eine Lücke. Dann geht Grundsicherung vor.");
@@ -337,6 +361,7 @@ export function check(raw) {
       status = supplement > 30 ? "likely" : "maybe";
       amount = roughly(supplement);
       reasons.push(`Dein Einkommen liegt über dem Minimum und ist nicht zu hoch. Möglich sind bis zu ${euro(ks.max)} je Kind.`);
+      if (recipient) reasons.push("Beides gleichzeitig ist nicht möglich. Kinderzuschlag und Wohngeld können die Grundsicherung aber ersetzen.");
     }
     results.push(entry("kinderzuschlag", "Kinderzuschlag", "BKGG, § 6a",
       "https://www.arbeitsagentur.de/familie-und-kinder/kinderzuschlag-verstehen", status, reasons, amount));
@@ -345,7 +370,7 @@ export function check(raw) {
   /* ---- Bildung und Teilhabe ---- */
   {
     const base = results.filter((r) => ["grundsicherungsgeld", "wohngeld", "kinderzuschlag"].includes(r.id)).map((r) => r.status);
-    const status = !x.children.length ? "unlikely" : base.includes("likely") ? "likely" : base.includes("maybe") ? "maybe" : "unlikely";
+    const status = !x.children.length ? "unlikely" : recipient || base.includes("likely") ? "likely" : base.includes("maybe") ? "maybe" : "unlikely";
     results.push(entry("bildung-teilhabe", "Bildung und Teilhabe", "SGB II, § 28; BKGG, § 6b",
       "https://www.bmas.de/DE/Arbeit/Grundsicherung-fuer-Arbeitsuchende/Bildungspaket/bildungspaket.html", status,
       [!x.children.length ? "Das Bildungspaket ist für Kinder, Jugendliche und junge Erwachsene in Schule oder Kita."
@@ -367,6 +392,7 @@ export function check(raw) {
       amount = advance ? `bis zu ${euro(advance)} im Monat` : "";
       reasons.push("Der Staat springt ein, wenn der andere Elternteil nicht zahlt. Unterhalt, der doch kommt, wird abgezogen.");
       if (teens.length && grossIncome < am.minIncome) reasons.push(`Ab 12 Jahren sind bei Bezug von Grundsicherung mindestens ${euro(am.minIncome)} brutto Einkommen nötig.`);
+      if (recipient) reasons.push(deducted);
     }
     results.push(entry("unterhaltsvorschuss", "Unterhaltsvorschuss", "UhVorschG, §§ 1–2",
       "https://familienportal.de/familienportal/familienleistungen/unterhaltsvorschuss", status, reasons, amount));
@@ -384,6 +410,7 @@ export function check(raw) {
       : baby || expecting ? [`${expecting && !baby ? "Nach der Geburt" : "Für dein Baby"}: 65 bis 100 % des wegfallenden Nettoeinkommens, auch ohne vorherige Arbeit mindestens ${euro(p.min)}.`, "Es wird nur drei Monate rückwirkend gezahlt. Stelle den Antrag also bald nach der Geburt."]
       : toddler ? ["Basiselterngeld gibt es bis zum 14. Lebensmonat, ElterngeldPlus unter Bedingungen bis zum 32."]
       : ["Elterngeld gibt es für Eltern von Babys und Kleinkindern."];
+    if (recipient && status !== "unlikely") reasons.push(`Auf die Grundsicherung wird es angerechnet. Wer vor der Geburt gearbeitet hat, behält bis zu ${euro(p.min)}.`);
     results.push(entry("elterngeld", "Elterngeld", "BEEG, §§ 1–4", "https://familienportal.de/familienportal/familienleistungen/elterngeld",
       status, reasons, status === "likely" ? `${euro(p.min)} bis ${euro(p.max)} im Monat` : ""));
   }
@@ -434,12 +461,43 @@ export function check(raw) {
     // Where housing benefit and child supplement come first, there will be no notice that exempts.
     const base = results.filter((r) => ["grundsicherungsgeld", "grundsicherung-alter", "bafoeg"].includes(r.id)
       && !(r.id === "grundsicherungsgeld" && r.status === "maybe" && alternativesCover)).map((r) => r.status);
-    const status = base.includes("likely") ? "likely" : base.includes("maybe") ? "maybe" : "unlikely";
+    const status = recipient || base.includes("likely") ? "likely" : base.includes("maybe") ? "maybe" : "unlikely";
     results.push(entry("rundfunkbeitrag", "Befreiung vom Rundfunkbeitrag", "RBStV, § 4",
       "https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen", status,
       [status === "unlikely" ? "Befreit wird vor allem, wer Grundsicherung oder BAföG bekommt." : "Mit einem Bescheid über Grundsicherung oder BAföG kannst du dich befreien lassen. Wohngeld allein reicht nicht."]));
   }
 
-  const order = { likely: 0, maybe: 1, unlikely: 2 };
+  if (recipient) results.push(...extrasForRecipients(x, sgb12));
+
+  const order = { likely: 0, maybe: 1, have: 2, unlikely: 3 };
   return { results: results.sort((p, q) => order[p.status] - order[q.status]), needs };
+}
+
+/** What people with basic income support often do not know. Only shown to them. */
+function extrasForRecipients(x, sgb12) {
+  const pregnant = x.situation.has("pregnant");
+  const [pregnancy, single] = [pregnancyExtra(x), singleParentExtra(x)];
+  const year = 12 * PARAMS.standardRate.single;
+  const office = "https://www.arbeitsagentur.de/grundsicherung";
+  return [
+    entry("mehrbedarf", "Mehrbedarf", sgb12 ? "SGB XII, § 30" : "SGB II, § 21", office, pregnancy + single > 0 ? "likely" : "maybe", [
+      ...(pregnancy ? ["Ab der 13. Schwangerschaftswoche gibt es 17 % des Regelbedarfs zusätzlich."] : []),
+      ...(single ? ["Wer Kinder allein erzieht, bekommt einen Zuschlag. Er hängt von Zahl und Alter der Kinder ab."] : []),
+      `Einen Zuschlag gibt es${pregnancy + single > 0 ? " auch" : ""}, wenn Boiler oder Durchlauferhitzer das Wasser erwärmen, und bei teurer Ernährung aus medizinischen Gründen.`,
+      "Sieh im Bescheid nach, ob dein Mehrbedarf schon enthalten ist.",
+    ], pregnancy + single > 0 ? roughly(pregnancy + single) : ""),
+    entry("einmalige-hilfen", "Erstausstattung und einmalige Hilfen", sgb12 ? "SGB XII, § 31" : "SGB II, § 24", office, pregnant ? "likely" : "maybe", [
+      ...(pregnant ? ["Für Schwangerschaft und Geburt gibt es Geld für Kleidung und Babyausstattung."] : []),
+      "Extra bezahlt wird die erste Einrichtung einer Wohnung mit Haushaltsgeräten, zum Beispiel nach einer Trennung.",
+      "Stelle den Antrag, bevor du etwas kaufst.",
+      "Geht etwas Nötiges kaputt, ist ein Darlehen möglich.",
+    ]),
+    entry("zuzahlungen", "Weniger Zuzahlungen bei der Krankenkasse", "SGB V, § 62", "https://www.gesetze-im-internet.de/sgb_5/__62.html", "likely", [
+      `Gesetzlich Versicherte zahlen für Medikamente und Behandlungen zusammen höchstens ${euro(year * PARAMS.copayment.usual)} im Jahr, bei schwerer chronischer Krankheit ${euro(year * PARAMS.copayment.chronic)}. Das gilt für den ganzen Haushalt.`,
+      "Sammle die Belege und beantrage bei deiner Krankenkasse die Befreiung.",
+    ]),
+    entry("sozialpass", "Sozialpass und Sozialticket", "", "", "maybe", [
+      "Viele Städte und Kreise bieten freiwillig günstigere Fahrkarten, Schwimmbäder, Büchereien und Kurse an. Frag dort nach.",
+    ]),
+  ];
 }

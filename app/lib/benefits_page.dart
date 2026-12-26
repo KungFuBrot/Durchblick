@@ -283,6 +283,7 @@ class BenefitsPageState extends State<BenefitsPage> with AutomaticKeepAliveClien
     final options = {
       'unemployed': t('Arbeitslos oder bald arbeitslos', 'Unemployed or about to be'),
       'insured12': t('In den letzten 30 Monaten mindestens 12 Monate angestellt', 'Employed for at least 12 of the last 30 months'),
+      'recipient': t('Ich bekomme schon Grundsicherung (früher Bürgergeld)', 'I already get basic income support (Grundsicherung, formerly Bürgergeld)'),
       'student': t('In Schule, Studium oder Ausbildung', 'At school, studying or in training'),
       'pregnant': t('Schwanger (ab der 13. Woche)', 'Pregnant (from week 13)'),
       'disabled': t('Dauerhaft voll erwerbsgemindert', 'Permanent full reduction in earning capacity'),
@@ -536,6 +537,7 @@ class ResultPage extends StatelessWidget {
           for (final (status, title, icon, color) in [
             (Status.likely, t('Wahrscheinlich ja', 'Probably yes'), Icons.check_circle, Palette.good),
             (Status.maybe, t('Lohnt sich zu prüfen', 'Worth checking'), Icons.help, Palette.warn),
+            (Status.have, t('Bekommst du schon', 'You already get this'), Icons.task_alt, Palette.accent),
           ])
             if (results.any((r) => r.status == status)) ...[
               Padding(padding: const EdgeInsets.only(top: 18, bottom: 10), child: Heading(title)),
@@ -620,8 +622,9 @@ class _BenefitCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(reason, style: const TextStyle(height: 1.45)),
             ),
-          Text(benefit.law, style: mutedText.copyWith(fontSize: 13)),
-          LinkButton(Texts.of(context)('Informationen und Antrag', 'Information and application (German)'), benefit.link),
+          if (benefit.law.isNotEmpty) Text(benefit.law, style: mutedText.copyWith(fontSize: 13)),
+          if (benefit.link.isNotEmpty)
+            LinkButton(Texts.of(context)('Informationen und Antrag', 'Information and application (German)'), benefit.link),
         ],
       ),
     ),

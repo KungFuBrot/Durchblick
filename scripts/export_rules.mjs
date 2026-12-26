@@ -33,7 +33,7 @@ export function vectors(count = 600) {
     const input = {
       age, partner, partnerAge: partner ? Math.max(16, age + int(-15, 15)) : 0,
       children: Array.from({ length: chance(0.5) ? 0 : int(1, 5) }, () => int(0, 24)),
-      situation: ["unemployed", "insured12", "student", "pregnant", "disabled", "care"].filter(() => chance(0.15)),
+      situation: ["unemployed", "insured12", "student", "pregnant", "disabled", "care", "recipient"].filter(() => chance(0.15)),
       maintenanceMissing: !partner && chance(0.5),
       careLevel: chance(0.2) ? int(1, 5) : 0,
       housing: chance(0.1) ? "none" : chance(0.2) ? "own" : "rent",

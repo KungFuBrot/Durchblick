@@ -147,6 +147,47 @@ class Series(unittest.TestCase):
         self.assertEqual(u.pension_by_quarter(values, ["2020-Q2", "2020-Q3"]), {"2020-Q2": 33.05, "2020-Q3": 34.19})
 
 
+class Budget(unittest.TestCase):
+    YEARS = range(u.BUDGET_START, 2026)
+
+    def tables(self):
+        """Every code 1000 million a year, purposes one year behind."""
+        codes = lambda groups: {c.lstrip("-") for g in groups for c in g}  # noqa: E731
+        purpose = {c: {y: 1000.0 for y in self.YEARS if y < 2025} for c in codes(u.SPENDING.values()) | codes(u.PARTS.values())}
+        purpose["GF04"] = purpose["GF01"] = {y: 5000.0 for y in self.YEARS if y < 2025}
+        total = sum(u.group_sum(codes, purpose, 2024) for codes in u.SPENDING.values())
+        purpose["TOTAL"] = {y: total for y in self.YEARS if y < 2025}
+        flat = lambda v: {y: v for y in self.YEARS}  # noqa: E731
+        main = {"TE": flat(50000.0), "TR": flat(40000.0), "P11_P12_P131": flat(1000.0), "D4REC": flat(1000.0), "P51G": flat(1.0), "P51C": flat(2.0)}
+        taxes = {c: flat(1000.0) for c in codes(u.REVENUE.values()) if c not in main}
+        gdp = {"CP_MEUR": flat(100000.0), "PD20_EUR": {y: 100.0 + y - 2020 for y in self.YEARS}}
+        return {"purpose": purpose, "main": main, "taxes": taxes, "gdp": gdp, "people": flat(83000.0)}
+
+    def test_groups(self):
+        data = u.build_budget(**self.tables())
+        spending = {g["key"]: g["values"] for g in data["spending"]}
+        self.assertEqual((spending["economy"][-2], spending["administration"][-2], spending["defence"][-1]), (4.0, 3.0, None))
+        self.assertEqual((data["years"][-1], data["detailed_year"], data["deflator"][-1]), (2025, 2024, 100))
+        revenue = {g["key"]: g["values"][-1] for g in data["revenue"]}
+        self.assertAlmostEqual(sum(revenue.values()), 40.0)
+
+    def test_missing_purpose_stops(self):
+        tables = self.tables()
+        tables["purpose"]["TOTAL"] = {y: v + 9000 for y, v in tables["purpose"]["TOTAL"].items()}
+        with self.assertRaises(u.FormatError):
+            u.build_budget(**tables)
+
+
+class IncomeYears(unittest.TestCase):
+    def test_more_jobs_do_not_look_like_higher_profits(self):
+        years = range(2015, 2026)
+        flat = {y: 100.0 for y in years}
+        double = {y: 100.0 if y == 2015 else 200.0 for y in years}
+        raw = {"wages": double, "employees": double, "profits": {"S11": double, "S12": double}, "prices": flat}
+        last = u.income_years(raw, [{"from": "2014-07-01", "euro": 30.0}])[-1]
+        self.assertEqual(last, {"period": "2025", "wages": 100.0, "pensions": 100.0, "profits": 100.0, "prices": 100.0})
+
+
 class Debt(unittest.TestCase):
     XML = b"""<m:Data xmlns:m="x"><m:DataSet PUBLICATION_DATE="2026-10-13T02:00:00Z">
       <Series COUNTRY="DEU" INDICATOR="GGXWDG"><Obs TIME_PERIOD="2025" OBS_VALUE="2838239000000"/><Obs TIME_PERIOD="2026"/></Series>
@@ -214,6 +255,23 @@ class PublishedData(unittest.TestCase):
                 self.assertTrue(poll["summary"] and "<" not in poll["title"])
                 self.assertGreaterEqual(len(poll["parties"]), 5)
 
+    def test_budget(self):
+        data = self.load("haushalt")
+        last, detailed = len(data["years"]) - 1, data["years"].index(data["detailed_year"])
+        self.assertEqual({g["key"] for g in data["spending"]}, set(u.SPENDING))
+        self.assertEqual({g["key"] for g in data["revenue"]}, {*u.REVENUE, "other"})
+        self.assertAlmostEqual(sum(g["values"][last] for g in data["revenue"]), data["revenue_total"][last], delta=1)
+        self.assertAlmostEqual(sum(g["values"][detailed] for g in data["spending"]), data["spending_total"][detailed], delta=25)
+        for group in data["spending"]:
+            self.assertLessEqual(sum(p["value"] for p in group.get("parts", [])), group["values"][detailed] + 1, group["key"])
+
+    def test_profits_by_size(self):
+        data = json.loads((ROOT / "public" / "data" / "gewinne.json").read_text("utf-8"))
+        for size in ("small", "large"):
+            for profit, turnover in zip(data[size]["profit"], data[size]["turnover"], strict=True):
+                self.assertTrue(0 < profit / turnover < 0.15)
+        self.assertGreaterEqual(data["years"][-1], u.date.today().year - 3, "new Bundesbank edition: see scripts/import_profits.py")
+
     def test_debt(self):
         data = self.load("schulden")
         self.assertEqual(sum(c["eu"] for c in data["countries"]), 27)
@@ -234,6 +292,10 @@ class PublishedData(unittest.TestCase):
         for row in data["income"]:
             for key in ("wages", "profits", "pensions", "prices"):
                 self.assertTrue(80 < row[key] < 250, row)
+        years = data["income_years"]
+        self.assertEqual((years[0]["period"], years[0]["wages"], years[0]["profits"]), ("2015", 100, 100))
+        self.assertTrue(all(60 < row[key] < 250 for row in years for key in ("wages", "profits", "pensions", "prices")))
+        self.assertLess(data["gdp_years"][-1]["person"], data["gdp_years"][-1]["total"])
         for row in data["labour"]:
             self.assertTrue(row["unemployed"] > 1_000_000 and row["vacancies"] > 100_000, row)
 

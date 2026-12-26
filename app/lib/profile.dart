@@ -40,7 +40,7 @@ const traits = [
 Set<String> traitsOf(BenefitInput x) => {
   if (x.gross > 0 || x.partnerGross > 0) 'work',
   if (x.pension > 0 || x.ages.any((a) => a >= 67)) 'retired',
-  if (x.situation.contains('unemployed')) 'jobless',
+  if (x.situation.contains('unemployed') || x.recipient) 'jobless',
   if (x.situation.contains('student')) 'study',
   if (x.children.isNotEmpty || x.situation.contains('pregnant')) 'kids',
   if (x.housing == Housing.rent) 'rent',

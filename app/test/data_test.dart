@@ -68,7 +68,7 @@ void main() {
     expect(d.politics.polls, isNotEmpty);
   });
 
-  test('only the six fixed addresses are requested, without parameters', () async {
+  test('only the nine fixed addresses are requested, without parameters', () async {
     final asked = <Uri>[];
     final d = data((r) async {
       asked.add(r.url);
@@ -78,7 +78,7 @@ void main() {
     });
     await d.loadLocal();
     await d.refresh();
-    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
+    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
   });
 
   test('votes on a rejection are turned around', () async {
@@ -177,6 +177,31 @@ void main() {
     expect(seats.last.$1, closeTo(3.14159, 0.001));
     expect(seats.every((s) => s.$2 >= 0.42 && s.$2 <= 1), true);
     expect(seatPositions(1).length, 1);
+  });
+
+  test('budget: groups add up to the totals, unknown groups are refused', () async {
+    final d = data((_) async => http.Response('', 404));
+    await d.loadLocal();
+    final b = d.budget;
+    double sum(List<BudgetGroup> groups, int i) => groups.fold(0, (s, g) => s + g.values[i]!);
+    expect(sum(b.spending, b.detailed), closeTo(b.spendingTotal[b.detailed], b.spendingTotal[b.detailed] * 0.01)); // published at different times
+    expect(sum(b.revenue, b.years.length - 1), closeTo(b.revenueTotal.last, 1));
+    expect(b.deflator.last, 100);
+    final changed = json('haushalt');
+    ((changed['spending'] as List).first as Map)['key'] = 'moon';
+    expect(() => Budget.fromJson(changed), throwsFormatException);
+  });
+
+  test('income: after inflation, first year 100', () async {
+    final d = data((_) async => http.Response('', 404));
+    await d.loadLocal();
+    final e = d.economy;
+    for (final key in ['wages', 'profits', 'pensions']) {
+      expect(e.realIncome(key).first, 100);
+      expect(e.realIncome(key).last, lessThan(e.incomeYears.last(key)));
+    }
+    expect(d.profits.small.last, inInclusiveRange(1, 15));
+    expect(d.burden.taxes['vat']!.first, greaterThan(d.burden.taxes['vat']!.last));
   });
 
   test('debt figures', () async {

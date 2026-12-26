@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-25T08:19:40Z",
- "checked": "2026-12-25",
+ "generated_at": "2026-12-26T10:43:00Z",
+ "checked": "2026-12-26",
  "growth": [
   {
    "period": "2015-Q1",
@@ -1266,6 +1266,142 @@
    "prices": 134.5
   }
  ],
+ "income_years": [
+  {
+   "period": "2015",
+   "wages": 100.0,
+   "pensions": 100.0,
+   "profits": 100.0,
+   "prices": 100.0
+  },
+  {
+   "period": "2016",
+   "wages": 102.6,
+   "pensions": 103.2,
+   "profits": 103.1,
+   "prices": 100.4
+  },
+  {
+   "period": "2017",
+   "wages": 105.4,
+   "pensions": 106.3,
+   "profits": 106.0,
+   "prices": 102.1
+  },
+  {
+   "period": "2018",
+   "wages": 108.9,
+   "pensions": 109.1,
+   "profits": 100.0,
+   "prices": 104.0
+  },
+  {
+   "period": "2019",
+   "wages": 112.3,
+   "pensions": 112.6,
+   "profits": 93.9,
+   "prices": 105.5
+  },
+  {
+   "period": "2020",
+   "wages": 112.1,
+   "pensions": 116.3,
+   "profits": 88.0,
+   "prices": 105.8
+  },
+  {
+   "period": "2021",
+   "wages": 115.8,
+   "pensions": 118.3,
+   "profits": 112.2,
+   "prices": 109.2
+  },
+  {
+   "period": "2022",
+   "wages": 120.9,
+   "pensions": 121.4,
+   "profits": 110.6,
+   "prices": 118.7
+  },
+  {
+   "period": "2023",
+   "wages": 128.8,
+   "pensions": 127.3,
+   "profits": 124.7,
+   "prices": 125.9
+  },
+  {
+   "period": "2024",
+   "wages": 135.5,
+   "pensions": 133.0,
+   "profits": 108.8,
+   "prices": 129.0
+  },
+  {
+   "period": "2025",
+   "wages": 141.4,
+   "pensions": 138.6,
+   "profits": 105.0,
+   "prices": 131.9
+  }
+ ],
+ "gdp_years": [
+  {
+   "period": "2015",
+   "total": 100.0,
+   "person": 100.0
+  },
+  {
+   "period": "2016",
+   "total": 102.3,
+   "person": 101.6
+  },
+  {
+   "period": "2017",
+   "total": 105.3,
+   "person": 104.4
+  },
+  {
+   "period": "2018",
+   "total": 106.6,
+   "person": 105.5
+  },
+  {
+   "period": "2019",
+   "total": 107.7,
+   "person": 106.6
+  },
+  {
+   "period": "2020",
+   "total": 103.4,
+   "person": 102.4
+  },
+  {
+   "period": "2021",
+   "total": 107.5,
+   "person": 106.6
+  },
+  {
+   "period": "2022",
+   "total": 109.5,
+   "person": 107.9
+  },
+  {
+   "period": "2023",
+   "total": 108.4,
+   "person": 105.8
+  },
+  {
+   "period": "2024",
+   "total": 108.4,
+   "person": 105.5
+  },
+  {
+   "period": "2025",
+   "total": 108.6,
+   "person": 105.8
+  }
+ ],
  "pension_value": [
   {
    "from": "2014-07-01",
@@ -1505,6 +1641,184 @@
    "period": "2026-11",
    "unemployed": 2936030,
    "vacancies": 646490
+  }
+ ],
+ "all_vacancies": [
+  {
+   "period": "2015-Q1",
+   "value": 934259
+  },
+  {
+   "period": "2015-Q2",
+   "value": 877665
+  },
+  {
+   "period": "2015-Q3",
+   "value": 872875
+  },
+  {
+   "period": "2015-Q4",
+   "value": 1047079
+  },
+  {
+   "period": "2016-Q1",
+   "value": 971353
+  },
+  {
+   "period": "2016-Q2",
+   "value": 981946
+  },
+  {
+   "period": "2016-Q3",
+   "value": 931516
+  },
+  {
+   "period": "2016-Q4",
+   "value": 1052000
+  },
+  {
+   "period": "2017-Q1",
+   "value": 1059070
+  },
+  {
+   "period": "2017-Q2",
+   "value": 1101065
+  },
+  {
+   "period": "2017-Q3",
+   "value": 1103098
+  },
+  {
+   "period": "2017-Q4",
+   "value": 1181383
+  },
+  {
+   "period": "2018-Q1",
+   "value": 1181126
+  },
+  {
+   "period": "2018-Q2",
+   "value": 1211237
+  },
+  {
+   "period": "2018-Q3",
+   "value": 1240795
+  },
+  {
+   "period": "2018-Q4",
+   "value": 1442440
+  },
+  {
+   "period": "2019-Q1",
+   "value": 1354779
+  },
+  {
+   "period": "2019-Q2",
+   "value": 1376355
+  },
+  {
+   "period": "2019-Q3",
+   "value": 1349375
+  },
+  {
+   "period": "2019-Q4",
+   "value": 1419112
+  },
+  {
+   "period": "2020-Q1",
+   "value": 1220601
+  },
+  {
+   "period": "2020-Q2",
+   "value": 844240
+  },
+  {
+   "period": "2020-Q3",
+   "value": 968747
+  },
+  {
+   "period": "2020-Q4",
+   "value": 1178755
+  },
+  {
+   "period": "2021-Q1",
+   "value": 1176119
+  },
+  {
+   "period": "2021-Q2",
+   "value": 1151882
+  },
+  {
+   "period": "2021-Q3",
+   "value": 1373944
+  },
+  {
+   "period": "2021-Q4",
+   "value": 1686344
+  },
+  {
+   "period": "2022-Q1",
+   "value": 1722740
+  },
+  {
+   "period": "2022-Q2",
+   "value": 1832768
+  },
+  {
+   "period": "2022-Q3",
+   "value": 1758516
+  },
+  {
+   "period": "2022-Q4",
+   "value": 1986684
+  },
+  {
+   "period": "2023-Q1",
+   "value": 1799710
+  },
+  {
+   "period": "2023-Q2",
+   "value": 1746225
+  },
+  {
+   "period": "2023-Q3",
+   "value": 1703742
+  },
+  {
+   "period": "2023-Q4",
+   "value": 1712972
+  },
+  {
+   "period": "2024-Q1",
+   "value": 1566973
+  },
+  {
+   "period": "2024-Q2",
+   "value": 1337170
+  },
+  {
+   "period": "2024-Q3",
+   "value": 1279127
+  },
+  {
+   "period": "2024-Q4",
+   "value": 1403199
+  },
+  {
+   "period": "2025-Q1",
+   "value": 1177049
+  },
+  {
+   "period": "2025-Q2",
+   "value": 1057735
+  },
+  {
+   "period": "2025-Q3",
+   "value": 1033010
+  },
+  {
+   "period": "2025-Q4",
+   "value": 1244089
   }
  ]
 }

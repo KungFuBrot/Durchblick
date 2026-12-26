@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import 'budget_texts.dart';
 import 'rules.dart';
 import 'texts.dart';
 
@@ -247,9 +248,28 @@ class Economy {
     : growth = Series.fromRows(j['growth'], ['value']),
       inflation = Series.fromRows(j['inflation'], ['value']),
       income = Series.fromRows(j['income'], ['wages', 'profits', 'pensions', 'prices']),
+      incomeYears = Series.fromRows(j['income_years'], ['wages', 'profits', 'pensions', 'prices']),
+      gdpYears = Series.fromRows(j['gdp_years'], ['total', 'person']),
+      allVacancies = Series.fromRows(j['all_vacancies'], ['value']),
       labour = Series.fromRows(j['labour'], ['unemployed', 'vacancies']);
 
-  final Series growth, inflation, income, labour;
+  final Series growth, inflation, labour;
+
+  /// Four quarters each, for the latest change of real wages.
+  final Series income;
+
+  /// Whole years, 2015 = 100, in current prices; wages and profits per employee, profits after
+  /// depreciation. Divided by `prices` they show purchasing power.
+  final Series incomeYears;
+
+  /// GDP after inflation, 2015 = 100: `total` and per `person`.
+  final Series gdpYears;
+
+  /// From a survey of companies, so including those the employment agency never hears of.
+  final Series allVacancies;
+
+  /// [key] of [incomeYears] after inflation.
+  List<double?> realIncome(String key) => [for (final (i, v) in incomeYears.values[key]!.indexed) v! / incomeYears.values['prices']![i]! * 100];
 
   /// Wages after inflation, four quarters compared with the four a year earlier, in percent.
   double get realWages {
@@ -262,6 +282,108 @@ class Economy {
   }
 }
 
+List<double?> _doubles(Object? list) => [for (final v in list! as List) (v as num?)?.toDouble()];
+List<double> _all(Object? list) => [for (final v in list! as List) (v as num).toDouble()];
+
+/// What the state spends on one purpose or takes in from one source, in billions of euros.
+class BudgetGroup {
+  BudgetGroup.fromJson(Json j, {required this.isSpending})
+    : key = j['key'] as String,
+      values = _doubles(j['values']),
+      parts = [for (final p in j['parts'] as List? ?? const []) (key: (p as Json)['key'] as String, value: (p['value'] as num).toDouble())] {
+    if (!(isSpending ? spendingTexts : revenueTexts).containsKey(key) || parts.any((p) => !partTexts.containsKey(p.key))) {
+      throw FormatException('budget: unknown group in $key'); // a newer app knows it
+    }
+  }
+
+  final bool isSpending;
+  final String key;
+  final List<double?> values;
+
+  /// Of the last year with details.
+  final List<({String key, double value})> parts;
+}
+
+class Budget {
+  Budget.fromJson(Json j)
+    : years = [for (final y in j['years'] as List) '$y'],
+      detailed = (j['years'] as List).indexOf(j['detailed_year']),
+      deflator = _all(j['deflator']),
+      gdp = _all(j['gdp']),
+      people = _all(j['people']),
+      spendingTotal = _all(j['spending_total']),
+      revenueTotal = _all(j['revenue_total']),
+      investment = _all(j['investment']),
+      wear = _all(j['wear']),
+      spending = [for (final g in j['spending'] as List) BudgetGroup.fromJson(g as Json, isSpending: true)],
+      revenue = [for (final g in j['revenue'] as List) BudgetGroup.fromJson(g as Json, isSpending: false)] {
+    for (final list in [deflator, gdp, people, spendingTotal, revenueTotal, investment, wear, for (final g in [...spending, ...revenue]) g.values]) {
+      if (list.length != years.length) throw const FormatException('budget: incomplete');
+    }
+    if (detailed < 10 || spending.any((g) => g.values[detailed] == null || g.values[detailed - 10] == null) || revenue.any((g) => g.values.contains(null))) {
+      throw const FormatException('budget: values missing');
+    }
+  }
+
+  final List<String> years;
+
+  /// Index of the last year with spending by purpose.
+  final int detailed;
+
+  /// Billions of euros; price level with last year = 100; millions of people.
+  final List<double> deflator, gdp, people, spendingTotal, revenueTotal, investment, wear;
+  final List<BudgetGroup> spending, revenue;
+}
+
+/// Profits before tax of small (turnover below 50 million euros) and large companies.
+class SizeProfits {
+  SizeProfits.fromJson(Json j)
+    : years = [for (final y in j['years'] as List) '$y'],
+      priceYear = '${j['price_year']}',
+      small = _margin(j, 'small'),
+      large = _margin(j, 'large'),
+      smallTotal = _real(j, 'small'),
+      largeTotal = _real(j, 'large') {
+    if ([small, large, smallTotal, largeTotal].any((l) => l.length != years.length)) throw const FormatException('profits: incomplete');
+  }
+
+  static List<double> _margin(Json j, String size) {
+    final (profit, turnover) = (_all((j[size] as Json)['profit']), _all((j[size] as Json)['turnover']));
+    return [for (final (i, p) in profit.indexed) p / turnover[i] * 100];
+  }
+
+  static List<double> _real(Json j, String size) {
+    final deflator = _all(j['deflator']);
+    return [for (final (i, p) in _all((j[size] as Json)['profit']).indexed) p / deflator[i] * 100];
+  }
+
+  final List<String> years;
+  final String priceYear;
+
+  /// Euros of profit per 100 euros of turnover.
+  final List<double> small, large;
+
+  /// Billions of euros at the prices of [priceYear].
+  final List<double> smallTotal, largeTotal;
+}
+
+/// Taxes and contributions in percent of gross household income, for ten income groups.
+class TaxBurden {
+  TaxBurden.fromJson(Json j)
+    : year = j['year'] as int,
+      source = j['source'] as String,
+      total = _all((j['total'] as Json)['groups']),
+      taxes = {for (final x in j['taxes'] as List) (x as Json)['key'] as String: _all(x['groups'])} {
+    const keys = {'vat', 'energy', 'tobacco', 'property', 'passed_on', 'income', 'social'};
+    if (total.length != 10 || taxes.length != keys.length || !keys.every((k) => taxes[k]?.length == 10)) throw const FormatException('tax burden: incomplete');
+  }
+
+  final int year;
+  final String source;
+  final List<double> total;
+  final Map<String, List<double>> taxes;
+}
+
 class Country {
   Country.fromJson(Json j)
     : code = j['code'] as String,
@@ -272,16 +394,18 @@ class Country {
       debt = _doubles(j['debt']),
       gdp = _doubles(j['gdp']),
       gdpUsd = _doubles(j['gdp_usd']),
-      people = _doubles(j['people']);
-
-  static List<double?> _doubles(Object? list) => [for (final v in list! as List) (v as num?)?.toDouble()];
+      people = _doubles(j['people']),
+      deflator = _doubles(j['deflator']);
 
   final String code, name, currency;
   final bool eu;
 
   /// Debt in % of GDP; debt and GDP in billions of the national currency; GDP in billions
-  /// of US dollars; millions of people. The last value is always there.
-  final List<double?> ratio, debt, gdp, gdpUsd, people;
+  /// of US dollars; millions of people; price level, last year = 100. The last value is always there.
+  final List<double?> ratio, debt, gdp, gdpUsd, people, deflator;
+
+  /// Amounts of all years at the prices of the last one.
+  List<double?> real(List<double?> amounts) => [for (final (i, v) in amounts.indexed) v == null || deflator[i] == null ? null : v / deflator[i]! * 100];
 
   double get debtUsd => ratio.last! / 100 * gdpUsd.last!;
   double get debtPerPerson => debtUsd * 1000 / people.last!;
@@ -293,7 +417,7 @@ class Debt {
       countries = [for (final c in j['countries'] as List) Country.fromJson(c as Json)],
       euRatio = ((j['eu_ratio'] as List).last as num).toDouble() {
     for (final c in countries) {
-      for (final list in [c.ratio, c.debt, c.gdp, c.gdpUsd, c.people]) {
+      for (final list in [c.ratio, c.debt, c.gdp, c.gdpUsd, c.people, c.deflator]) {
         if (list.length != years.length || list.last == null) throw FormatException('incomplete: ${c.code}');
       }
     }
@@ -386,14 +510,20 @@ class AppData extends ChangeNotifier {
   final _current = _File('aktuell', Current.fromJson);
   final _economy = _File('wirtschaft', Economy.fromJson);
   final _debt = _File('schulden', Debt.fromJson);
+  final _budget = _File('haushalt', Budget.fromJson);
+  final _profits = _File('gewinne', SizeProfits.fromJson);
+  final _burden = _File('steuerlast', TaxBurden.fromJson);
   final _parties = _File('parteien', Parties.fromJson);
   final _rules = _File('leistungen', (j) => BenefitRules(j['params'] as Json)..check(const BenefitInput(age: 40, coldRent: 500)));
-  late final List<_File<Object>> _files = [_politics, _current, _economy, _debt, _parties, _rules];
+  late final List<_File<Object>> _files = [_politics, _current, _economy, _budget, _profits, _burden, _debt, _parties, _rules];
 
   Politics get politics => _politics.value!;
   Current get current => _current.value!;
   Economy get economy => _economy.value!;
   Debt get debt => _debt.value!;
+  Budget get budget => _budget.value!;
+  SizeProfits get profits => _profits.value!;
+  TaxBurden get burden => _burden.value!;
   Parties get parties => _parties.value!;
   BenefitRules get rules => _rules.value!;
   String get politicsDate => _politics.date;

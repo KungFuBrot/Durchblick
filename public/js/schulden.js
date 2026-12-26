@@ -82,18 +82,20 @@ export function debtSection(data) {
 
   function renderCountry() {
     const c = byCode.get($("debt-country").value);
-    const large = Math.max(...c.gdp.filter(Boolean), ...c.debt.filter(Boolean)) >= 1000;
+    const real = $("debt-prices").value === "real";
+    const [debt, gdp] = [c.debt, c.gdp].map((list) => list.map((v, i) => (v === null || !real ? v : (v / c.deflator[i]) * 100)));
+    const large = Math.max(...gdp.filter(Boolean), ...debt.filter(Boolean)) >= 1000;
     const scale = large ? 1000 : 1;
     const unit = `${large ? "Billionen" : "Milliarden"} ${CURRENCIES[c.currency]}`;
     const amount = (v) => number(v / scale, v / scale >= 100 ? 0 : v / scale >= 10 ? 1 : 2);
     chart($("debt-country-chart"), {
-      rows: data.years.map((y, i) => ({ period: String(y), debt: c.debt[i], gdp: c.gdp[i] })),
+      rows: data.years.map((y, i) => ({ period: String(y), debt: debt[i], gdp: gdp[i] })),
       series: [{ key: "gdp", name: "Wirtschaftsleistung", color: "var(--s1)" }, { key: "debt", name: "Schulden", color: "var(--s2)" }],
       zero: true, shortNames: { gdp: "Leistung" },
       format: (v, axis) => (axis ? number(v / scale, v / scale % 1 ? 1 : 0) : amount(v)), label: year, yearOf,
       title: `Liniendiagramm: Schulden und Wirtschaftsleistung von ${c.name} in ${unit}`,
     });
-    $("debt-country-unit").textContent = `In ${unit}, in jeweiligen Preisen.`;
+    $("debt-country-unit").textContent = `In ${unit}, ${real ? `in Preisen von ${data.years[last]}. Die Inflation ist also herausgerechnet` : "in den Preisen des jeweiligen Jahres"}.`;
     const share = c.ratio[last];
     $("debt-country-text").textContent = `${PLURAL[c.code] ?? `${c.name} hatte`} ${data.years[last]} Schulden von ${amount(c.debt[last])} ${unit}. Die Wirtschaftsleistung lag bei ${amount(c.gdp[last])} ${unit}. `
       + `Die Schulden entsprechen damit ${number(share)}\u00a0% der Leistung eines Jahres, also dem Wert von etwa ${number(share / 100 * 12, share < 100 ? 1 : 0)} Monaten.`;
@@ -101,6 +103,7 @@ export function debtSection(data) {
   $("debt-country").append(...countryOptions(data.countries));
   $("debt-country").value = "DEU";
   $("debt-country").addEventListener("change", renderCountry);
+  $("debt-prices").addEventListener("change", renderCountry);
 
   for (const node of document.querySelectorAll("[data-debt-year]")) node.textContent = data.years[last];
   renderTrend();

@@ -10,7 +10,8 @@ import 'dart:math' as math;
 
 import 'texts.dart';
 
-enum Status { likely, maybe, unlikely }
+/// `have`: already received.
+enum Status { likely, maybe, have, unlikely }
 
 enum Housing { rent, own, none }
 
@@ -65,7 +66,7 @@ class BenefitInput {
   final int? partnerAge;
   final List<int> children;
 
-  /// unemployed, insured12, student, pregnant, disabled, care
+  /// unemployed, insured12, recipient (of basic income support), student, pregnant, disabled, care
   final Set<String> situation;
   final bool maintenanceMissing;
   final int careLevel;
@@ -80,6 +81,11 @@ class BenefitInput {
   int get members => adults + children.length;
   List<int> get minors => [for (final age in children) if (age < 18) age];
   List<int> get ages => [age, ?partnerAge];
+  bool get recipient => situation.contains('recipient');
+  bool get allRetired => ages.every((age) => age >= _retirementAge);
+
+  /// Basic income support under SGB XII (social welfare office) instead of SGB II (job centre).
+  bool get sgb12 => allRetired || (situation.contains('disabled') && adults == 1);
   List<({double gross, double net})> get earners => [
     (gross: gross, net: math.min(net > 0 ? net : gross, gross)),
     if (partnerAge != null) (gross: partnerGross, net: math.min(partnerNet > 0 ? partnerNet : partnerGross, partnerGross)),
@@ -151,11 +157,15 @@ class _Check {
     return _rate('single') * math.min(_n(p['max']), math.max(low, minors.length * _n(p['perChild'])));
   }
 
+  double _pregnancyExtra(BenefitInput x) =>
+      x.situation.contains('pregnant') ? _n(_p['pregnancyExtra']) * _rate(x.adults == 2 ? 'partner' : 'single') : 0;
+
+  String get _deducted => t('Es wird auf die Grundsicherung angerechnet.', 'It is counted against basic income support.');
+
   ({double rent, double adultNeeds, double total, double earned, double other, double income}) _needs(BenefitInput x) {
     final adult = _rate(x.adults == 2 ? 'partner' : 'single');
     final rent = x.coldRent + x.heating;
-    var adultNeeds = adult * x.adults + _singleParentExtra(x);
-    if (x.situation.contains('pregnant')) adultNeeds += _n(_p['pregnancyExtra']) * adult;
+    final adultNeeds = adult * x.adults + _singleParentExtra(x) + _pregnancyExtra(x);
     final childNeeds = _sum(x.children.map((a) => _childRate(a) + _n(_p['childBonus'])));
     final hasMinor = x.minors.isNotEmpty;
     final earned = _sum(x.earners.map((e) => math.max(0, e.net - earnedIncomeAllowance(e.gross, hasMinorChild: hasMinor))));
@@ -201,7 +211,7 @@ class _Check {
 
   List<Benefit> run(BenefitInput x) {
     final minors = x.minors;
-    final allRetired = x.ages.every((age) => age >= _retirementAge);
+    final allRetired = x.allRetired;
     final anyRetired = x.ages.any((age) => age >= _retirementAge);
     final mixed = anyRetired && !allRetired;
     final nearRetirement = !anyRetired && x.ages.any((age) => age >= 65);
@@ -269,7 +279,11 @@ class _Check {
         : Status.unlikely;
 
     // Bildung und Teilhabe
-    final education = kids == 0 ? Status.unlikely : best(['grundsicherungsgeld', 'wohngeld', 'kinderzuschlag'].map(of));
+    final education = kids == 0
+        ? Status.unlikely
+        : x.recipient
+        ? Status.likely
+        : best(['grundsicherungsgeld', 'wohngeld', 'kinderzuschlag'].map(of));
     results.add(Benefit(
       'bildung-teilhabe', t('Bildung und Teilhabe', 'Education and participation (Bildung und Teilhabe)'), 'SGB II, § 28; BKGG, § 6b',
       'https://www.bmas.de/DE/Arbeit/Grundsicherung-fuer-Arbeitsuchende/Bildungspaket/bildungspaket.html', education,
@@ -296,6 +310,7 @@ class _Check {
           t('Der Staat springt ein, wenn der andere Elternteil nicht zahlt. Unterhalt, der doch kommt, wird abgezogen.', 'The state steps in when the other parent does not pay. Maintenance that does arrive is deducted.'),
           if (hasTeens && grossIncome < amMin)
             t('Ab 12 Jahren sind bei Bezug von Grundsicherung mindestens ${_euro(amMin)} brutto Einkommen nötig.', 'From the age of 12, families on basic income support need at least ${_euro(amMin)} gross income.'),
+          if (x.recipient) _deducted,
         ],
       ],
       advance > 0 ? t('bis zu ${_euro(advance)} im Monat', 'up to ${_euro(advance)} a month') : '',
@@ -308,11 +323,13 @@ class _Check {
       ..add(_care(x));
 
     // Rundfunkbeitrag: where housing benefit and child supplement come first, no notice will exempt.
-    final fee = best([
-      if (!(of('grundsicherungsgeld') == Status.maybe && alternativesCover)) of('grundsicherungsgeld'),
-      of('grundsicherung-alter'),
-      of('bafoeg'),
-    ]);
+    final fee = x.recipient
+        ? Status.likely
+        : best([
+            if (!(of('grundsicherungsgeld') == Status.maybe && alternativesCover)) of('grundsicherungsgeld'),
+            of('grundsicherung-alter'),
+            of('bafoeg'),
+          ]);
     results.add(Benefit(
       'rundfunkbeitrag', t('Befreiung vom Rundfunkbeitrag', 'Exemption from the broadcasting fee (Rundfunkbeitrag)'), 'RBStV, § 4',
       'https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen', fee,
@@ -323,7 +340,41 @@ class _Check {
       ],
     ));
 
+    if (x.recipient) results.addAll(_extrasForRecipients(x));
     return [for (final status in Status.values) ...results.where((r) => r.status == status)];
+  }
+
+  /// What people with basic income support often do not know. Only shown to them.
+  List<Benefit> _extrasForRecipients(BenefitInput x) {
+    final pregnant = x.situation.contains('pregnant');
+    final single = _singleParentExtra(x);
+    final extra = _pregnancyExtra(x) + single;
+    final year = 12 * _rate('single');
+    final copayment = _map('copayment');
+    const office = 'https://www.arbeitsagentur.de/grundsicherung';
+    return [
+      Benefit('mehrbedarf', t('Mehrbedarf', 'Extra needs (Mehrbedarf)'), x.sgb12 ? 'SGB XII, § 30' : 'SGB II, § 21', office, extra > 0 ? Status.likely : Status.maybe, [
+        if (pregnant) t('Ab der 13. Schwangerschaftswoche gibt es 17 % des Regelbedarfs zusätzlich.', 'From week 13 of a pregnancy you get an extra 17% of the standard rate.'),
+        if (single > 0) t('Wer Kinder allein erzieht, bekommt einen Zuschlag. Er hängt von Zahl und Alter der Kinder ab.', 'Single parents get a supplement. It depends on the number and age of the children.'),
+        t('Einen Zuschlag gibt es${extra > 0 ? ' auch' : ''}, wenn Boiler oder Durchlauferhitzer das Wasser erwärmen, und bei teurer Ernährung aus medizinischen Gründen.',
+            'There is ${extra > 0 ? 'also ' : ''}a supplement if a boiler or instantaneous heater warms your water, and for an expensive diet for medical reasons.'),
+        t('Sieh im Bescheid nach, ob dein Mehrbedarf schon enthalten ist.', 'Check in your official notice whether your extra needs are already included.'),
+      ], extra > 0 ? _roughly(extra) : ''),
+      Benefit('einmalige-hilfen', t('Erstausstattung und einmalige Hilfen', 'One-off help (Erstausstattung)'), x.sgb12 ? 'SGB XII, § 31' : 'SGB II, § 24', office, pregnant ? Status.likely : Status.maybe, [
+        if (pregnant) t('Für Schwangerschaft und Geburt gibt es Geld für Kleidung und Babyausstattung.', 'For pregnancy and birth there is money for clothes and baby equipment.'),
+        t('Extra bezahlt wird die erste Einrichtung einer Wohnung mit Haushaltsgeräten, zum Beispiel nach einer Trennung.', 'The first furnishing of a home with household appliances is paid for separately, for example after a separation.'),
+        t('Stelle den Antrag, bevor du etwas kaufst.', 'Apply before you buy anything.'),
+        t('Geht etwas Nötiges kaputt, ist ein Darlehen möglich.', 'If something you need breaks, a loan is possible.'),
+      ]),
+      Benefit('zuzahlungen', t('Weniger Zuzahlungen bei der Krankenkasse', 'Lower co-payments for health care (Zuzahlungen)'), 'SGB V, § 62', 'https://www.gesetze-im-internet.de/sgb_5/__62.html', Status.likely, [
+        t('Gesetzlich Versicherte zahlen für Medikamente und Behandlungen zusammen höchstens ${_euro(year * _n(copayment['usual']))} im Jahr, bei schwerer chronischer Krankheit ${_euro(year * _n(copayment['chronic']))}. Das gilt für den ganzen Haushalt.',
+            'With statutory health insurance you pay at most ${_euro(year * _n(copayment['usual']))} a year for medicines and treatment together, or ${_euro(year * _n(copayment['chronic']))} with a severe chronic illness. This covers the whole household.'),
+        t('Sammle die Belege und beantrage bei deiner Krankenkasse die Befreiung.', 'Collect the receipts and apply to your health insurance fund for the exemption.'),
+      ]),
+      Benefit('sozialpass', t('Sozialpass und Sozialticket', 'Local discount cards (Sozialpass, Sozialticket)'), '', '', Status.maybe, [
+        t('Viele Städte und Kreise bieten freiwillig günstigere Fahrkarten, Schwimmbäder, Büchereien und Kurse an. Frag dort nach.', 'Many towns and districts voluntarily offer cheaper tickets, swimming pools, libraries and courses. Ask them.'),
+      ]),
+    ];
   }
 
   Benefit _basicIncome(BenefitInput x, {required bool allRetired, required bool mixed, required double gap,
@@ -333,10 +384,17 @@ class _Check {
     var status = Status.unlikely;
     var amount = '';
     final limit = _assetLimitSgb2(x);
-    if (allRetired) {
+    if (x.recipient && !x.sgb12) {
+      status = Status.have;
+      reasons
+        ..add(gap > 0
+            ? t('Nach deinen Angaben liegt der Bedarf bei etwa ${_euro(needs)}, das anrechenbare Einkommen bei ${_euro(income)}. Weicht dein Bescheid stark ab, lass ihn kostenlos prüfen.', 'From what you entered, you need about ${_euro(needs)}, and ${_euro(income)} of your income counts. If your official notice is very different, have it checked free of charge.')
+            : t('Nach deinen Angaben deckt dein Einkommen den Bedarf. Dann passen Wohngeld oder Kinderzuschlag vielleicht besser.', 'From what you entered, your income covers your needs. Housing benefit or child supplement may then suit you better.'))
+        ..add(t('Melde dem Jobcenter, wenn sich Einkommen, Miete oder Haushalt ändern.', 'Tell the job centre when your income, rent or household changes.'));
+    } else if (allRetired) {
       reasons.add(t('Diese Leistung gibt es nur bis zur Regelaltersgrenze. Danach ist die Grundsicherung im Alter zuständig.', 'This benefit ends at the standard retirement age. After that, basic income support in old age applies.'));
     } else if (x.situation.contains('disabled')) {
-      status = gap > 0 ? Status.maybe : Status.unlikely;
+      status = gap > 0 && !x.recipient ? Status.maybe : Status.unlikely;
       reasons.add(t('Bei dauerhaft voller Erwerbsminderung ist meist die Grundsicherung bei Erwerbsminderung zuständig.', 'With a permanent full reduction in earning capacity, the separate basic income support for that case usually applies.'));
     } else if (gap <= 0) {
       reasons.add(t('Dein anrechenbares Einkommen (${_euro(income)}) deckt den Bedarf (${_euro(needs)}).', 'Your countable income (${_euro(income)}) covers your needs (${_euro(needs)}).'));
@@ -380,7 +438,10 @@ class _Check {
     final p = _map('assetsSgb12');
     final disabled = x.situation.contains('disabled');
     final limit = x.adults * _n(p['adult']) + x.children.length * _n(p['child']);
-    if (!(anyRetired || nearRetirement || disabled)) {
+    if (x.recipient && x.sgb12) {
+      status = Status.have;
+      reasons.add(t('Ab der Regelaltersgrenze und bei dauerhaft voller Erwerbsminderung ist das Sozialamt zuständig, nicht das Jobcenter.', 'From the standard retirement age, and with a permanent full reduction in earning capacity, the social welfare office is responsible, not the job centre.'));
+    } else if (!(anyRetired || nearRetirement || disabled)) {
       reasons.add(t('Voraussetzung ist die Regelaltersgrenze oder eine dauerhafte volle Erwerbsminderung.', 'You must have reached the standard retirement age or have a permanent full reduction in earning capacity.'));
     } else if (x.assets > limit) {
       reasons.add(t('Dein Vermögen liegt über der Grenze von ${_euro(limit)}.', 'Your savings are above the limit of ${_euro(limit)}.'));
@@ -421,6 +482,13 @@ class _Check {
       reasons.add(t('Dein Vermögen liegt über der Grenze von ${_euro(limit)}.', 'Your savings are above the limit of ${_euro(limit)}.'));
     } else if (highest < minimum) {
       reasons.add(t('Dein Einkommen ist für deine Haushaltsgröße und Wohnkosten zu hoch.', 'Your income is too high for the size of your household and your housing costs.'));
+    } else if (x.recipient && gap > 0 && !alternativesCover) {
+      reasons.add(t('Wer Grundsicherung mit Wohnkosten bekommt, ist vom Wohngeld ausgeschlossen.', 'People whose basic income support includes housing costs cannot get housing benefit.'));
+    } else if (x.recipient) {
+      status = Status.maybe;
+      reasons
+        ..add(t('Beides gleichzeitig ist nicht möglich. Nach deinen Angaben könnte Wohngeld die Grundsicherung aber ersetzen.', 'You cannot get both at the same time. From what you entered, housing benefit could replace basic income support, though.'))
+        ..add(t('Lass dir beides ausrechnen, bevor du wechselst.', 'Have both calculated before you switch.'));
     } else if (gap > 0 && !alternativesCover) {
       status = Status.maybe;
       reasons
@@ -458,6 +526,7 @@ class _Check {
           t('Kindergeld gibt es unabhängig vom Einkommen.', 'Child benefit does not depend on your income.'),
           if (x.children.length > minors)
             t('Ab 18 Jahren nur in Ausbildung, Studium oder unter weiteren Bedingungen, höchstens bis 25.', 'From 18 only during training, studies or under further conditions, until 25 at the latest.'),
+          if (x.recipient) _deducted,
         ],
       ],
       minors > 0 ? t('${_euro(minors * _n(_p['childBenefit']))} im Monat', '${_euro(minors * _n(_p['childBenefit']))} a month') : '',
@@ -482,6 +551,8 @@ class _Check {
         status = Status.maybe;
         reasons.add(t('Es ist aber knapp.', 'It is close, though.'));
       }
+    } else if (x.recipient && gap > alternatives + 100) {
+      reasons.add(t('Kinderzuschlag gibt es nur, wenn damit keine Grundsicherung mehr nötig ist.', 'You only get child supplement if you then no longer need basic income support.'));
     } else if (gap > alternatives + 100) {
       status = Status.maybe;
       reasons.add(t('Auch mit Kinderzuschlag und Wohngeld bliebe wahrscheinlich eine Lücke. Dann geht Grundsicherung vor.', 'Even with child supplement and housing benefit there would probably be a gap. Basic income support then comes first.'));
@@ -489,6 +560,7 @@ class _Check {
       status = supplement > 30 ? Status.likely : Status.maybe;
       amount = _roughly(supplement);
       reasons.add(t('Dein Einkommen liegt über dem Minimum und ist nicht zu hoch. Möglich sind bis zu ${_euro(max)} je Kind.', 'Your income is above the minimum and not too high. Up to ${_euro(max)} per child is possible.'));
+      if (x.recipient) reasons.add(t('Beides gleichzeitig ist nicht möglich. Kinderzuschlag und Wohngeld können die Grundsicherung aber ersetzen.', 'You cannot get both at the same time. But child supplement and housing benefit can replace basic income support.'));
     }
     return Benefit('kinderzuschlag', t('Kinderzuschlag', 'Child supplement (Kinderzuschlag)'), 'BKGG, § 6a',
         'https://www.arbeitsagentur.de/familie-und-kinder/kinderzuschlag-verstehen', status, reasons, amount);
@@ -517,6 +589,9 @@ class _Check {
                 ? t('Basiselterngeld gibt es bis zum 14. Lebensmonat, ElterngeldPlus unter Bedingungen bis zum 32.', 'Basic parental allowance runs until the 14th month of life, ElterngeldPlus under certain conditions until the 32nd.')
                 : t('Elterngeld gibt es für Eltern von Babys und Kleinkindern.', 'Parental allowance is for parents of babies and toddlers.'),
           ];
+    if (x.recipient && status != Status.unlikely) {
+      reasons.add(t('Auf die Grundsicherung wird es angerechnet. Wer vor der Geburt gearbeitet hat, behält bis zu ${_euro(_n(p['min']))}.', 'It is counted against basic income support. If you worked before the birth, you keep up to ${_euro(_n(p['min']))}.'));
+    }
     return Benefit('elterngeld', t('Elterngeld', 'Parental allowance (Elterngeld)'), 'BEEG, §§ 1–4', 'https://familienportal.de/familienportal/familienleistungen/elterngeld',
         status, reasons, status == Status.likely ? t('${_euro(_n(p['min']))} bis ${_euro(_n(p['max']))} im Monat', '${_euro(_n(p['min']))} to ${_euro(_n(p['max']))} a month') : '');
   }

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Was macht der Staat mit dem Geld?</title>
+  <meta name="description" content="Einnahmen und Ausgaben des Staates seit 2000 nach Abzug der Inflation, Steuerlast nach Einkommen und Staatsschulden im Vergleich mit EU, USA, Japan und China.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/staat.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="staat.html" aria-current="page">Staat und Steuern</a></div>
+    <h1>Was macht der Staat mit dem Geld?</h1>
+    <p class="lead">Einnahmen und Ausgaben von Bund, Ländern, Gemeinden und Sozialversicherungen, dazu die Steuerlast und die Schulden.</p>
+    <p class="card error" id="error" hidden></p>
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" aria-labelledby="h-totals">
+      <div class="section-head"><h2 id="h-totals">Einnahmen und Ausgaben</h2><p id="metric-note"></p></div>
+      <div class="switch" id="metric" role="group" aria-label="Darstellung"><button type="button" value="real" aria-pressed="true">Ohne Inflation</button><button type="button" value="person" aria-pressed="false">Je Einwohner</button><button type="button" value="share" aria-pressed="false">In % vom BIP</button></div>
+      <div id="totals"></div>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="totals-table"></div></details>
+
+      <div class="sub">
+        <div class="sub-head"><h3>Wofür gibt der Staat Geld aus? (<span data-detailed></span>)</h3></div>
+        <p class="small">Tippe auf einen Bereich: Was gehört dazu, und wie hat er sich entwickelt?</p>
+        <div class="items out" id="spending"></div>
+      </div>
+      <div class="sub">
+        <div class="sub-head"><h3>Woher kommt das Geld? (<span data-last></span>)</h3></div>
+        <div class="items" id="revenue"></div>
+      </div>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Staat:</b> Bund, Länder, Gemeinden und Sozialversicherungen zusammen. Zahlungen untereinander sind herausgerechnet. Deshalb sind die Summen viel höher als der Bundeshaushalt.</p>
+        <p><b>Inflation:</b> Gerechnet wird mit der Preisentwicklung der gesamten Wirtschaftsleistung (BIP-Deflator). So lassen sich Beträge aus verschiedenen Jahren vergleichen.</p>
+        <p><b>Ausgaben nach Bereichen</b> erscheinen etwa ein Jahr später als die Summen. Die Einteilung ist international einheitlich.</p>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-investment">
+      <div class="section-head"><h2 id="h-investment">Baut der Staat mehr, als verschleißt?</h2><p>Straßen, Schulen, Fahrzeuge und Software nutzen sich ab. Liegen die Investitionen unter dem Verschleiß, schrumpft das öffentliche Vermögen.</p></div>
+      <div id="investment"></div>
+      <p class="reading" id="investment-text"></p>
+    </section>
+
+    <section class="card" id="taxes" aria-labelledby="h-taxes">
+      <div class="section-head"><h2 id="h-taxes">Welche Steuer belastet wen?</h2><p>Der „Wal in der Badewanne“: Alle Haushalte sind nach Einkommen in zehn gleich große Gruppen geteilt. Gezeigt ist, wie viel Prozent ihres Bruttoeinkommens sie abgeben.</p></div>
+      <div class="chips"><label class="pick">Anzeigen <select id="tax-pick"></select></label></div>
+      <ul class="legend" id="tax-legend"></ul>
+      <div id="whale"></div>
+      <div id="tax-single" hidden></div>
+      <p class="reading">Unten trifft vor allem die Mehrwertsteuer, denn kleine Einkommen werden fast ganz ausgegeben. Oben überwiegt die Einkommensteuer. Die Sozialbeiträge, der „Wal“, belasten vor allem die Mitte: Unten gibt es wenig beitragspflichtigen Lohn, oben endet die Beitragspflicht an einer Obergrenze.</p>
+      <details><summary>Was wiegt für wen am meisten?</summary><div class="table-wrap"><table id="heaviest"></table></div></details>
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Stand 2015:</b> Neuere Zahlen in dieser Aufteilung gibt es nicht. Seitdem ist die EEG-Umlage weggefallen, die meisten zahlen keinen Solidaritätszuschlag mehr, dazugekommen ist der CO₂-Preis. Eine Studie des RWI mit Daten von 2018 zeigt ein ähnliches Bild.</p>
+        <p><b>Einkommen:</b> Löhne einschließlich Arbeitgeberanteil, Gewinne, Kapitalerträge, Renten und Sozialleistungen, umgerechnet auf die Haushaltsgröße.</p>
+        <p><b>Sozialbeiträge:</b> einschließlich Arbeitgeberanteil. Anders als Steuern begründen sie oft eigene Ansprüche, zum Beispiel auf Rente.</p>
+        <p><b>Steuern in Preisen:</b> Firmen zahlen selbst Steuern, etwa auf Energie. Die Studie nimmt an, dass sie diese über die Preise weitergeben.</p>
+        <p>Im untersten Zehntel wirkt die Last besonders hoch, weil dort oft mehr ausgegeben als eingenommen wird, zum Beispiel aus Erspartem oder mit Krediten.</p>
+      </details>
+    </section>
+
+    <section class="card" id="debt" aria-labelledby="h-debt">
+      <div class="section-head"><h2 id="h-debt">Staatsverschuldung</h2><p>Wie hoch sind die Schulden, gemessen an dem, was ein Land in einem Jahr erwirtschaftet?</p></div>
+      <div class="chips"><span id="debt-chips"></span><select id="debt-add" aria-label="Land zum Vergleich hinzufügen"></select></div>
+      <div id="debt-trend"></div>
+
+      <div class="sub">
+        <div class="sub-head"><h3>Alle Länder im Jahr <span data-debt-year></span></h3>
+          <select id="debt-metric" aria-label="Vergleichsgröße"><option value="ratio">gemessen an der Wirtschaftsleistung</option><option value="person">je Einwohner</option><option value="total">insgesamt</option></select></div>
+        <ul class="ranking" id="debt-ranking"></ul>
+        <p class="small" id="debt-ranking-note"></p>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head"><h3>Schulden und Wirtschaftsleistung</h3><div class="chips"><label>Land <select id="debt-country"></select></label><select id="debt-prices" aria-label="Preise"><option value="real">ohne Inflation</option><option value="nominal">mit Inflation</option></select></div></div>
+        <p class="small" id="debt-country-unit"></p>
+        <div id="debt-country-chart"></div>
+        <p class="reading" id="debt-country-text"></p>
+      </div>
+
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Schulden:</b> Bruttoschulden des gesamten Staates, also Bund, Länder, Gemeinden und Sozialversicherungen, nach der einheitlichen Abgrenzung des Internationalen Währungsfonds. Vermögen des Staates ist nicht abgezogen. In Japan ist dieses Vermögen besonders groß.</p>
+        <p><b>Wirtschaftsleistung:</b> Bruttoinlandsprodukt, der Wert aller Waren und Dienste eines Jahres.</p>
+        <p><b>China:</b> Schulden von Finanzierungsgesellschaften der Provinzen und Städte sind nur teilweise enthalten. Mit ihnen läge der Wert deutlich höher.</p>
+        <p><b>Irland und Luxemburg:</b> Internationale Konzerne lassen die Wirtschaftsleistung größer erscheinen, als sie für die Menschen dort ist.</p>
+        <p>Werte des letzten Jahres sind für manche Länder geschätzt. „EU zusammen“ ist eine eigene Berechnung.</p>
+        <p><b>Inflation:</b> „Ohne Inflation“ heißt, dass alle Jahre in Preisen des letzten Jahres stehen. Das Verhältnis von Schulden zu Wirtschaftsleistung ist in beiden Ansichten gleich.</p>
+        <p><b>Dollarbeträge:</b> Sie hängen vom Wechselkurs ab und zeigen nicht, wie viel man sich in einem Land dafür kaufen kann. Für Vergleiche zwischen Ländern eignet sich der Prozentwert am besten.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="debt-table"></div></details>
+    </section>
+  </main>
+  <footer>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a> (Staatskonten), <a href="https://www.diw.de/documents/publikationen/73/diw_01.c.542120.de/diwkompakt_2016-114.pdf">DIW Berlin, Politikberatung kompakt 114</a> (Steuerlast), <a href="https://data.imf.org">Internationaler Währungsfonds</a> (World Economic Outlook). Umrechnungen sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
+    <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

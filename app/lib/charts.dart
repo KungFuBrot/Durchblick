@@ -30,12 +30,17 @@ class TrendChart extends StatefulWidget {
     this.fromZero = false,
     this.columns = false,
     this.height = 250,
+    this.yearOf = _firstFour,
   });
 
   final List<String> periods;
   final List<ChartSeries> series;
   final String Function(double) format, axisFormat;
   final String Function(String) periodName;
+
+  /// Label below the axis; equal neighbours get only one.
+  final String Function(String) yearOf;
+  static String _firstFour(String period) => period.substring(0, 4);
 
   /// What a screen reader says about the chart, before the latest values.
   final String label;
@@ -327,9 +332,9 @@ class ChartPainter extends CustomPainter {
   void _years(Canvas canvas, Size size, double Function(int) x) {
     final starts = [
       for (var i = 0; i < chart.periods.length; i++)
-        if (i == 0 || chart.periods[i].substring(0, 4) != chart.periods[i - 1].substring(0, 4)) i,
+        if (i == 0 || chart.yearOf(chart.periods[i]) != chart.yearOf(chart.periods[i - 1])) i,
     ];
-    final labels = [for (final i in starts) _text(chart.periods[i].substring(0, 4))];
+    final labels = [for (final i in starts) _text(chart.yearOf(chart.periods[i]))];
     final room = labels.first.width + 14;
     var free = double.negativeInfinity;
     // Counting from the end keeps the latest year visible.

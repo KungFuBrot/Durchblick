@@ -9,6 +9,11 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | Votes | `api.abgeordnetenwatch.de/api/v2` | Legislature 161 (Bundestag 2025–2029). CC0. Answers 429 when asked quickly, so the script waits between requests. Only new votes and those of the last 14 days are loaded. |
 | News, sessions | Bundestag RSS `hib.rss`, `tagesordnungen.rss` | Latest 15 entries each, title and short text with link |
 | GDP, wages, profits, employees | Eurostat `namq_10_gdp`, `namq_10_pe` | Wages and profits exist only unadjusted, hence four-quarter sums |
+| Yearly wages, net profits, GDP per person | Eurostat `nama_10_gdp`, `nama_10_pe`, `nama_10_pc`, `nasa_10_nf_tr`, `prc_hicp_aind` | For the comparison after inflation |
+| Profits by company size | Bundesbank, extrapolated annual accounts, sheets GK1 and GK2 | By hand once a year with `scripts/import_profits.py`; the address of the file changes with every edition |
+| State budget | Eurostat `gov_10a_exp` (purposes), `gov_10a_taxag` (taxes), `gov_10a_main` (totals, investment) | Purposes are published a year later than totals |
+| Tax burden by income | DIW Berlin, Politikberatung kompakt 114, table 4-11 | Typed in, figures for 2015; no newer study publishes this table |
+| All vacancies | Eurostat `jvs_q_nace2` | Survey, so including those not reported to the employment agency |
 | Prices | Eurostat `prc_hicp_minr` | `coicop18=TOTAL` |
 | Pension value | `data/rentenwert.json` | New years are read from `gesetze-im-internet.de/rwbestv_YEAR` |
 | Labour market | `data.json` of the Jobmarkt site | |
@@ -18,8 +23,12 @@ Each source group has its own file. If a request fails, the old file stays onlin
 
 ## Calculations
 
-- **Income chart:** index, 2015 = 100, sum of four quarters. Wages = gross wages and salaries (D11) per employee (domestic concept). Profits = gross operating surplus and mixed income (B2A3G), so it includes the self-employed and is before depreciation and tax. Pensions = pension value in force in each quarter, West until 2022.
-- **Debt:** percentages and national currency come from the IMF. Per person and total amounts are the ratio times GDP in US dollars. The EU figure is the average weighted by GDP in US dollars (2025: 82.6 %, Eurostat 81.5 %).
+- **Income chart (`income_years`):** index, 2015 = 100, whole years, divided by consumer prices on the pages. Wages = gross wages and salaries (D11) per employee. Profits = **net** operating surplus (B2A3N) of corporations (S11 + S12) per employee. Pensions = pension value in force, West until 2022.
+  - Why net and per employee: until 1.1.0 the chart showed the gross surplus of the whole economy (B2A3G). That contains depreciation, which rose by 68 % from 2015 to 2025, and the rent that home owners save, and it grows with every new job. It showed +39 % where the comparable figure is +5 %, before inflation.
+- **`income`** (four-quarter sums, gross surplus) only feeds the real wages tile and apps up to 1.1.0. Remove its profits when those apps are gone.
+- **State budget:** all amounts in `haushalt.json` are in current prices. The pages convert them with the GDP deflator (last year = 100), population or GDP. The groups are in `SPENDING` and `REVENUE` in `update.py`, their names and explanations in `public/js/staat.js` and `app/lib/budget_texts.dart`; tests check that none is missing.
+- **Tax burden:** layers in the order of the original chart ("Wal in der Badewanne", Stefan Bach). A test checks that the parts add up to the published totals.
+- **Debt:** percentages and national currency come from the IMF, as does the GDP deflator for the view after inflation. Per person and total amounts are the ratio times GDP in US dollars. The EU figure is the average weighted by GDP in US dollars (2025: 82.6 %, Eurostat 81.5 %).
 - **Real wages tile:** wage index divided by price index, compared with one year earlier.
 
 ## How votes are read
@@ -62,6 +71,8 @@ All amounts are in `PARAMS` in `public/js/rules.js`, with the legal basis next t
 - Child benefit: 267 € planned for 2027, not passed; 259 € applies. A change also affects child supplement and advance maintenance.
 - Housing benefit: the reform passed the Bundesrat on 18 December 2026 and applies from January 2027. Changed rules used here (minimum 15 €, asset limits 60,000/30,000/120,000 €) come from press reports, not yet from the published law. Rent levels of some towns change as well.
 - Parental allowance: a reform is in parliament and not included.
+
+**People who already get basic income support** (`recipient`) see "already received" instead of an estimate, plus four entries only for them: extra needs (§ 21 SGB II), one-off help (§ 24 (3)), the lower limit for co-payments (§ 62 (2) SGB V) and local discount cards. Checked against the law on 26 December 2026.
 
 **Deliberate simplifications:** full rent is accepted; tax and contributions for housing benefit are estimated from gross pay; children's own income is ignored; parents' share of rent for the child supplement uses rounded percentages; retirement age is 67 for everyone, with a note from 65. When in doubt the result is "worth checking".
 

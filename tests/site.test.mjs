@@ -13,6 +13,9 @@ test("every page has the same menu and allows no foreign sources", () => {
     assert.match(html, new RegExp(`href="${page}" aria-current="page"`), page);
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
+  const second = read("staat.html"); // second page of "Wirtschaft"
+  assert.deepEqual(menu(second), menu(read("wirtschaft.html")));
+  assert.match(second, /default-src 'none'; script-src 'self'/);
 });
 
 test("offline copy contains every file of the site", () => {
@@ -37,4 +40,22 @@ test("smooth lines pass through every value and never beyond", async () => {
   const ys = numbers.filter((_, i) => i % 2 === 1);
   assert.ok(Math.min(...ys) >= 10 && Math.max(...ys) <= 90);
   for (const [x, y] of points) assert.ok(numbers.some((n, i) => i % 2 === 0 && n === x && numbers[i + 1] === y));
+});
+
+test("budget: every group and part from the data has a name", () => {
+  const js = read("js/staat.js");
+  const data = JSON.parse(read("data/haushalt.json"));
+  const block = (name) => js.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`))[1];
+  for (const [name, keys] of [["SPENDING", data.spending.map((g) => g.key)], ["REVENUE", data.revenue.map((g) => g.key)], ["PARTS", data.spending.flatMap((g) => (g.parts ?? []).map((p) => p.key))]]) {
+    for (const key of keys) assert.match(block(name), new RegExp(`\\b${key}: `), `${name} ${key}`);
+  }
+});
+
+test("tax burden: the parts add up to the published totals", () => {
+  const data = JSON.parse(read("data/steuerlast.json"));
+  assert.equal(data.taxes.length, 7);
+  data.total.groups.forEach((total, i) => {
+    const sum = data.taxes.reduce((s, t) => s + t.groups[i], 0);
+    assert.ok(Math.abs(sum - total) < 0.25, `group ${i + 1}: ${sum} instead of ${total}`);
+  });
 });

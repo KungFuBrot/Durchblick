@@ -10,8 +10,9 @@
 
 - **Politics:** what the Bundestag is debating and how each parliamentary group voted. You can show only votes that probably concern you, each with a short neutral note
 - **Parties:** the main points of seven party programmes, by party or by topic
-- **Economy:** growth, wages, pensions, profits, prices, the labour market, and government debt compared with the EU, USA, Japan and China
-- **Benefits:** a quick check of twelve social benefits you may be entitled to
+- **Economy:** growth, prices and the labour market, and what wages, pensions and profits are worth after inflation
+- **State and taxes:** what the state takes in and spends since 2000, what belongs to each group, who bears which tax, and government debt compared with the EU, USA, Japan and China
+- **Benefits:** a quick check of twelve social benefits you may be entitled to, with extra hints for people who already get basic income support
 
 Votes, news and figures update automatically every day.
 
@@ -21,7 +22,7 @@ The same areas as a native app, in **German and English**. It works offline with
 
 <img src="docs/app-politics.jpg" alt="App: votes that concern you, each with a short note" width="240"> <img src="docs/app-economy.jpg" alt="App: debt and GDP of Germany since 2000" width="240">
 
-1. On the phone, download [Durchblick-1.1.0.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v1.1.0/Durchblick-1.1.0.apk) (Android 8 or newer).
+1. On the phone, download [Durchblick-1.2.0.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v1.2.0/Durchblick-1.2.0.apk) (Android 8 or newer).
 2. Open the file. Android asks once whether your browser may install apps: allow it.
 3. If Play Protect warns about an unknown developer, choose **More details → Install anyway**. The app is not in the Play Store, so Google does not know it.
 

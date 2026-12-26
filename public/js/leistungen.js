@@ -79,6 +79,7 @@ function problems(input) {
 const GROUPS = {
   likely: ["Wahrscheinlich ja", "var(--good)", "M7 12.5l3.5 3.5L17 8.5"],
   maybe: ["Lohnt sich zu prüfen", "var(--warn)", "M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.3M12 17v.1"],
+  have: ["Bekommst du schon", "var(--good)", "M7 12.5l3.5 3.5L17 8.5"],
   unlikely: ["Eher nicht", "var(--muted)", "M8 12h8"],
 };
 
@@ -91,7 +92,7 @@ function card(result) {
   return el("article", { class: "card benefit" },
     el("h3", {}, result.name), el("div", { class: "amount" }, result.amount),
     el("ul", {}, ...result.reasons.map((r) => el("li", {}, r))),
-    el("p", { class: "links" }, link(result.link, "Informationen und Antrag"), ` · ${result.law}`));
+    el("p", { class: "links" }, ...(result.link ? [link(result.link, "Informationen und Antrag"), ` · ${result.law}`] : [])));
 }
 
 function show(results) {

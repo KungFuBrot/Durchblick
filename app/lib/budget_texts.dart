@@ -1,0 +1,83 @@
+/// Names and explanations for the state budget: what belongs to which group.
+library;
+
+/// (German, English), first the name, then the explanation.
+typedef GroupText = ((String, String), (String, String));
+
+const spendingTexts = <String, GroupText>{
+  'pensions': (('Renten und Pensionen', 'Pensions'), ('Altersrenten, Pensionen von Beamten und Renten für Hinterbliebene. Das meiste zahlt die gesetzliche Rentenversicherung.', 'Old-age pensions, pensions of civil servants and pensions for surviving relatives. Most of it is paid by the statutory pension insurance.')),
+  'health': (('Gesundheit', 'Health'), ('Behandlungen, Krankenhäuser und Medikamente. Das meiste zahlen die gesetzlichen Krankenkassen.', 'Treatment, hospitals and medicines. Most of it is paid by the statutory health insurance funds.')),
+  'administration': (('Politik, Verwaltung, Forschung', 'Politics, administration, research'), ('Parlamente, Regierungen, Finanzämter und Botschaften, dazu gemeinsame Dienste wie Personal, Gebäude und Statistik. Auch die Grundlagenforschung an Instituten und Hochschulen zählt hierher.', 'Parliaments, governments, tax offices and embassies, plus shared services such as staff, buildings and statistics. Basic research at institutes and universities counts here too.')),
+  'education': (('Bildung', 'Education'), ('Kindergärten, Schulen und die Lehre an Hochschulen. Forschung steht bei der Verwaltung, Krippen stehen bei den Familien.', 'Kindergartens, schools and teaching at universities. Research is listed under administration, day care for the youngest under families.')),
+  'care': (('Krankheit, Pflege, Behinderung', 'Sickness, care, disability'), ('Hilfen, wenn jemand länger krank, pflegebedürftig oder behindert ist: zum Beispiel Pflegeversicherung, Krankengeld und Renten wegen Erwerbsminderung.', 'Help for people who are ill for a long time, need care or have a disability: for example care insurance, sick pay and pensions for reduced earning capacity.')),
+  'economy': (('Wirtschaft, Energie, Landwirtschaft', 'Economy, energy, agriculture'), ('Förderung von Betrieben, Energie und Landwirtschaft. In den Jahren 2020 bis 2023 stehen hier auch die Corona-Hilfen und die Energiepreisbremsen.', 'Support for businesses, energy and agriculture. From 2020 to 2023 this also includes the Covid aid and the energy price brakes.')),
+  'poverty': (('Arbeitslosigkeit, Grundsicherung, Wohnen', 'Unemployment, income support, housing'), ('Arbeitslosengeld, Grundsicherungsgeld (früher Bürgergeld), Wohngeld, Sozialhilfe und Leistungen für Geflüchtete.', 'Unemployment benefit, basic income support (formerly Bürgergeld), housing benefit, social assistance and benefits for refugees.')),
+  'transport': (('Verkehr', 'Transport'), ('Straßen, Schienen, Busse und Bahnen, Wasserwege und Flughäfen.', 'Roads, railways, buses and trains, waterways and airports.')),
+  'family': (('Familien und Kinder', 'Families and children'), ('Zum Beispiel Kindergeld, Elterngeld, Unterhaltsvorschuss, Krippen und Jugendhilfe.', 'For example child benefit, parental allowance, advance maintenance, day care for the youngest and youth services.')),
+  'safety': (('Polizei, Justiz, Feuerwehr', 'Police, courts, fire services'), ('Polizei, Gerichte, Gefängnisse, Feuerwehr und Katastrophenschutz.', 'Police, courts, prisons, fire services and disaster relief.')),
+  'defence': (('Verteidigung', 'Defence'), ('Bundeswehr und militärische Hilfe für andere Länder. Waffen zählen erst bei der Lieferung, nicht bei der Bestellung. Die Nato rechnet anders und kommt auf höhere Werte.', 'The armed forces and military aid for other countries. Weapons count on delivery, not when they are ordered. NATO counts differently and arrives at higher figures.')),
+  'interest': (('Zinsen', 'Interest'), ('Zinsen auf die Schulden von Bund, Ländern und Gemeinden. Das Zurückzahlen von Schulden zählt in dieser Statistik nicht als Ausgabe.', 'Interest on the debt of federal, state and local governments. Paying back debt does not count as spending in these statistics.')),
+  'culture': (('Kultur, Sport, Rundfunk', 'Culture, sport, broadcasting'), ('Theater, Museen, Büchereien, Sportstätten und der öffentlich-rechtliche Rundfunk.', 'Theatres, museums, libraries, sports facilities and public broadcasting.')),
+  'environment': (('Umwelt und Wohnungsbau', 'Environment and housing'), ('Müll und Abwasser, Naturschutz, Wohnungsbau und Stadtentwicklung.', 'Waste and waste water, nature conservation, house building and urban development.')),
+  'social': (('Sozialverwaltung', 'Social administration'), ('Verwaltung der sozialen Sicherung und Leistungen, die zu keinem anderen Bereich passen.', 'Administration of social security and benefits that fit no other group.')),
+  'abroad': (('Hilfe für andere Länder', 'Aid for other countries'), ('Entwicklungszusammenarbeit und humanitäre Hilfe. Militärische Hilfe steht bei der Verteidigung.', 'Development cooperation and humanitarian aid. Military aid is listed under defence.')),
+};
+
+const revenueTexts = <String, GroupText>{
+  'insured': (('Sozialbeiträge der Versicherten', 'Social contributions of the insured'), ('Beiträge zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung, die vom Lohn oder von der Rente abgehen oder die Selbstständige zahlen.', 'Contributions to pension, health, care and unemployment insurance that are taken from wages or pensions or paid by the self-employed.')),
+  'income_tax': (('Lohn- und Einkommensteuer', 'Income tax'), ('Steuern der Haushalte auf Löhne, Einkommen aus Selbstständigkeit, Mieten und Kapitalerträge.', 'Taxes of households on wages, income from self-employment, rents and returns on capital.')),
+  'employers': (('Sozialbeiträge der Arbeitgeber', 'Social contributions of employers'), ('Der Anteil, den Arbeitgeber zusätzlich zum Bruttolohn zahlen.', 'The share that employers pay on top of the gross wage.')),
+  'vat': (('Mehrwertsteuer', 'Value added tax'), ('19 oder 7 % auf fast alles, was man kauft.', '19 or 7% on almost everything you buy.')),
+  'fees': (('Gebühren und Verkäufe', 'Fees and sales'), ('Zum Beispiel Verwaltungsgebühren, Kita-Beiträge und Eintritte. Auch Anlagen und Software, die der Staat selbst herstellt, zählen hier mit, obwohl dafür kein Geld fließt.', 'For example administrative fees, daycare fees and admission tickets. Equipment and software that the state makes itself count here too, although no money changes hands.')),
+  'company_tax': (('Unternehmensteuern', 'Company taxes'), ('Vor allem Körperschaftsteuer und Gewerbesteuer.', 'Mainly corporation tax and trade tax.')),
+  'excise': (('Steuern auf Energie, Tabak, Alkohol', 'Taxes on energy, tobacco, alcohol'), ('Steuern auf Benzin, Diesel, Gas, Strom, Tabak, Kaffee und Alkohol. Bis 2022 zählt auch die EEG-Umlage auf Strom mit.', 'Taxes on petrol, diesel, gas, electricity, tobacco, coffee and alcohol. Until 2022 the renewable energy levy on electricity counts as well.')),
+  'civil_servants': (('Rechnerische Beiträge für Beamte', 'Notional contributions for civil servants'), ('Für Beamte werden keine Rentenbeiträge gezahlt. Die Statistik setzt dafür einen Gegenwert an. Geld fließt dabei nicht.', 'No pension contributions are paid for civil servants. The statistics enter an equivalent value instead. No money changes hands.')),
+  'transactions': (('Steuern auf Versicherungen, Grundstückskäufe, Wetten', 'Taxes on insurance, property purchases, betting'), ('Versicherungsteuer, Grunderwerbsteuer und Steuern auf Lotterien und Wetten.', 'Insurance tax, property transfer tax and taxes on lotteries and betting.')),
+  'property_income': (('Zinsen und Gewinnanteile', 'Interest and dividends'), ('Zinsen, Gewinne aus Beteiligungen an Unternehmen und Pachten.', 'Interest, profits from shares in companies, and leases.')),
+  'co2': (('CO₂-Preis', 'Carbon price'), ('Einnahmen aus dem Verkauf von CO₂-Rechten, also dem Preis auf Heizen und Tanken und dem europäischen Emissionshandel.', 'Income from selling carbon allowances, that is the price on heating and motor fuel and the European emissions trading system.')),
+  'land_tax': (('Grundsteuer', 'Property tax'), ('Steuer auf Grundstücke und Gebäude. Vermieter können sie auf die Miete umlegen.', 'Tax on land and buildings. Landlords may pass it on to their tenants.')),
+  'inheritance': (('Erbschaft- und Schenkungsteuer', 'Inheritance and gift tax'), ('Steuer auf größere Erbschaften und Geschenke. Für nahe Angehörige gelten hohe Freibeträge.', 'Tax on larger inheritances and gifts. Close relatives have high allowances.')),
+  'vehicles': (('Kfz-Steuer', 'Vehicle tax'), ('Jährliche Steuer auf Autos, Motorräder und Lastwagen.', 'Yearly tax on cars, motorcycles and lorries.')),
+  'other': (('Übriges', 'Other'), ('Kleinere Steuern und Abgaben, Bußgelder, Erstattungen und Überweisungen der EU.', 'Smaller taxes and levies, fines, refunds and transfers from the EU.')),
+};
+
+/// Parts of a group, by their code in the international classification (COFOG).
+const partTexts = <String, (String, String)>{
+  'GF1002': ('Alter', 'Old age'),
+  'GF1003': ('Hinterbliebene', 'Surviving relatives'),
+  'GF0701': ('Medikamente und Hilfsmittel', 'Medicines and aids'),
+  'GF0702': ('Arzt- und Zahnarztpraxen', 'Doctors and dentists'),
+  'GF0703': ('Krankenhäuser', 'Hospitals'),
+  'GF0704': ('Öffentlicher Gesundheitsdienst', 'Public health service'),
+  'GF0706': ('Verwaltung und Übriges', 'Administration and other'),
+  'GF0101': ('Parlamente, Regierungen, Finanzen, Auswärtiges', 'Parliaments, governments, finance, foreign affairs'),
+  'GF0103': ('Gemeinsame Dienste', 'Shared services'),
+  'GF0104': ('Grundlagenforschung', 'Basic research'),
+  'GF0901': ('Kindergärten und Grundschulen', 'Kindergartens and primary schools'),
+  'GF0902': ('Weiterführende Schulen', 'Secondary schools'),
+  'GF0904': ('Hochschulen (Lehre)', 'Universities (teaching)'),
+  'GF0906': ('Schulwege, Essen, Wohnheime', 'School transport, meals, residences'),
+  'GF0403': ('Energie', 'Energy'),
+  'GF0401': ('Wirtschaft und Arbeitsmarkt allgemein', 'Economy and labour market in general'),
+  'GF0402': ('Land- und Forstwirtschaft', 'Agriculture and forestry'),
+  'GF0404': ('Industrie und Bau', 'Industry and construction'),
+  'GF0408': ('Angewandte Forschung', 'Applied research'),
+  'GF1005': ('Arbeitslosigkeit', 'Unemployment'),
+  'GF1006': ('Wohnen', 'Housing'),
+  'GF1007': ('Sozialhilfe, Asyl und Ähnliches', 'Social assistance, asylum and similar'),
+  'GF0201': ('Bundeswehr', 'Armed forces'),
+  'GF0203': ('Militärische Hilfe für andere Länder', 'Military aid for other countries'),
+  'GF0301': ('Polizei', 'Police'),
+  'GF0303': ('Gerichte', 'Courts'),
+  'GF0302': ('Feuerwehr', 'Fire services'),
+  'GF0304': ('Gefängnisse', 'Prisons'),
+  'GF0501': ('Abfall', 'Waste'),
+  'GF0502': ('Abwasser', 'Waste water'),
+  'GF0503': ('Schutz von Luft, Boden und Klima', 'Protection of air, soil and climate'),
+  'GF0504': ('Natur und Landschaft', 'Nature and landscape'),
+  'GF0601': ('Wohnungsbau', 'House building'),
+  'GF0602': ('Stadtentwicklung', 'Urban development'),
+  'GF0802': ('Kultur', 'Culture'),
+  'GF0801': ('Sport und Freizeit', 'Sport and leisure'),
+  'GF0803': ('Rundfunk und Verlage', 'Broadcasting and publishing'),
+};

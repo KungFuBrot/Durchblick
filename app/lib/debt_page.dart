@@ -28,6 +28,7 @@ class _DebtPageState extends State<DebtPage> {
   final _chosen = {'DEU': 0, 'FRA': 1, 'ITA': 2, 'USA': 3, 'JPN': 4, 'CHN': 5};
   String _code = 'DEU';
   DebtMetric _metric = DebtMetric.ratio;
+  bool _real = true;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +70,14 @@ class _DebtPageState extends State<DebtPage> {
             (
               t('Letztes Jahr', 'Latest year'),
               t('Für manche Länder sind die Werte geschätzt. „EU zusammen“ ist eine eigene Berechnung.', 'For some countries the figures are estimates. “EU together” is our own calculation.'),
+            ),
+            (
+              t('Inflation', 'Inflation'),
+              t('„Ohne Inflation“ heißt, dass alle Jahre in Preisen des letzten Jahres stehen. Das Verhältnis von Schulden zu Leistung bleibt dabei gleich.', '“After inflation” means that all years are shown at the prices of the latest year. The ratio of debt to GDP stays the same.'),
+            ),
+            (
+              t('Dollarbeträge', 'Dollar amounts'),
+              t('Sie hängen vom Wechselkurs ab und zeigen nicht, wie viel man sich in einem Land dafür kaufen kann. Für Vergleiche zwischen Ländern eignet sich der Prozentwert am besten.', 'They depend on the exchange rate and do not show what the money buys in a country. Percentages are best for comparing countries.'),
             ),
           ]),
         ],
@@ -152,7 +161,8 @@ class _DebtPageState extends State<DebtPage> {
   List<Widget> _country(Texts t) {
     final debt = widget.debt;
     final c = debt.byCode(_code);
-    final large = [...c.gdp, ...c.debt].nonNulls.any((v) => v >= 1000);
+    final (gdp, amounts) = _real ? (c.real(c.gdp), c.real(c.debt)) : (c.gdp, c.debt);
+    final large = [...gdp, ...amounts].nonNulls.any((v) => v >= 1000);
     final scale = large ? 1000.0 : 1.0;
     final (de, en) = _currencies[c.currency] ?? (c.currency, c.currency);
     final unit = t('${large ? 'Billionen' : 'Milliarden'} $de', '${large ? 'trillion' : 'billion'} $en');
@@ -173,14 +183,22 @@ class _DebtPageState extends State<DebtPage> {
         items: [for (final x in debt.sorted(t)) DropdownMenuItem(value: x.code, child: Text(t.name(x.name)))],
         onChanged: (code) => setState(() => _code = code!),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final real in [true, false])
+            ChoiceChip(label: Text(real ? t('Ohne Inflation', 'After inflation') : t('Mit Inflation', 'With inflation')), selected: _real == real, onSelected: (_) => setState(() => _real = real)),
+        ],
+      ),
+      const SizedBox(height: 8),
       Panel(
         child: TrendChart(
           fromZero: true,
           periods: debt.years,
           series: [
-            ChartSeries(t('Wirtschaftsleistung', 'GDP'), Palette.series[0], c.gdp),
-            ChartSeries(t('Schulden', 'Debt'), Palette.series[1], c.debt),
+            ChartSeries(t('Wirtschaftsleistung', 'GDP'), Palette.series[0], gdp),
+            ChartSeries(t('Schulden', 'Debt'), Palette.series[1], amounts),
           ],
           format: amount,
           axisFormat: (v) => t.number(v / scale, (v / scale) % 1 == 0 ? 0 : 1),

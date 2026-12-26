@@ -376,6 +376,21 @@ def eurostat(dataset: str, **filters: str) -> dict[str, float]:
     return dict(sorted(series.items()))
 
 
+def eurostat_table(dataset: str, by: str, **filters: str | list[str]) -> dict[str, dict[int, float]]:
+    """Several yearly series at once: {item of the dimension `by`: {year: value}}."""
+    query = urllib.parse.urlencode({"format": "JSON", "geo": "DE", **filters}, doseq=True)
+    data = fetch_json(f"{EUROSTAT}/{dataset}?{query}")
+    ids, sizes = data.get("id", []), data.get("size", [])
+    if ids[-1:] != ["time"] or any(size != 1 for name, size in zip(ids, sizes) if name not in (by, "time")):
+        raise FormatError(f"{dataset} {filters}: unexpected dimensions {ids} {sizes}")
+    years = sorted(data["dimension"]["time"]["category"]["index"].items(), key=lambda e: e[1])
+    result: dict[str, dict[int, float]] = {}
+    for item, row in data["dimension"][by]["category"]["index"].items():
+        cells = {int(year): data["value"].get(str(row * len(years) + column)) for year, column in years}
+        result[item] = {year: value for year, value in cells.items() if value is not None}
+    return result
+
+
 def rolling_year(series: dict[str, float]) -> dict[str, float]:
     """Sum of four consecutive quarters - removes seasonal effects such as Christmas pay."""
     keys = list(series)
@@ -449,6 +464,9 @@ def update_economy(previous: dict | None) -> dict:
         "prices": lambda: eurostat("prc_hicp_minr", unit="I25", coicop18="TOTAL", sinceTimePeriod=since_m),
         "inflation": lambda: eurostat("prc_hicp_minr", unit="RCH_A", coicop18="TOTAL", sinceTimePeriod=since_m),
         "labour": lambda: fetch_json(JOBMARKT),
+        # Survey of companies: all vacancies, also those the employment agency never hears of
+        "all_vacancies": lambda: eurostat("jvs_q_nace2", s_adj="NSA", nace_r2="A-S", sizeclas="TOTAL", indic_em="JOBVAC", sinceTimePeriod=since_q),
+        **{f"year_{name}": job for name, job in income_year_jobs().items()},
     }
     with ThreadPoolExecutor(4) as pool:
         futures = {name: pool.submit(job) for name, job in jobs.items()}
@@ -483,8 +501,131 @@ def update_economy(previous: dict | None) -> dict:
         "gdp_index": [{"period": k, "value": v} for k, v in index_to(raw["gdp"], f"{START_YEAR}-Q1").items()],
         "inflation": [{"period": k, "value": v} for k, v in raw["inflation"].items()],
         "income": [{"period": q, **{k: s[q] for k, s in income.items()}} for q in quarters],
+        "income_years": income_years({k[5:]: v for k, v in raw.items() if k.startswith("year_")}, pension_file["values"]),
+        "gdp_years": gdp_years(raw["year_gdp"]),
         "pension_value": pension_file["values"],
         "labour": [{"period": m["month"], "unemployed": m["unemployed"], "vacancies": m["vacancies"]} for m in months],
+        "all_vacancies": [{"period": k, "value": v} for k, v in raw["all_vacancies"].items()],
+    }
+
+
+def income_year_jobs() -> dict:
+    since = {"sinceTimePeriod": str(START_YEAR)}
+    return {
+        "wages": lambda: eurostat_table("nama_10_gdp", "na_item", unit="CP_MEUR", na_item="D11", **since)["D11"],
+        "employees": lambda: eurostat_table("nama_10_pe", "na_item", unit="THS_PER", na_item="SAL_DC", **since)["SAL_DC"],
+        # Net operating surplus: after depreciation. Corporations only, because the surplus of
+        # households is mostly the rent that home owners save.
+        "profits": lambda: eurostat_table("nasa_10_nf_tr", "sector", unit="CP_MEUR", direct="PAID", na_item="B2A3N",
+                                          sector=["S11", "S12"], **since),
+        "prices": lambda: eurostat_table("prc_hicp_aind", "coicop", unit="INX_A_AVG", coicop="CP00", **since)["CP00"],
+        "gdp": lambda: {"person": eurostat_table("nama_10_pc", "unit", na_item="B1GQ", unit="CLV20_EUR_HAB", **since)["CLV20_EUR_HAB"],
+                        "total": eurostat_table("nama_10_gdp", "unit", na_item="B1GQ", unit="CLV_I20", **since)["CLV_I20"]},
+    }
+
+
+def income_years(raw: dict, pension_values: list[dict]) -> list[dict]:
+    """Yearly index, 2015 = 100, in current prices. Wages and profits both per employee, so that
+    more jobs do not look like higher profits. The pages divide by `prices` for purchasing power."""
+    profits = {y: raw["profits"]["S11"][y] + raw["profits"]["S12"][y] for y in raw["profits"]["S11"] if y in raw["profits"]["S12"]}
+    pensions = pension_by_quarter(pension_values, [f"{y}-Q{q}" for y in raw["wages"] for q in range(1, 5)])
+    series = {
+        "wages": {y: v / raw["employees"][y] for y, v in raw["wages"].items() if y in raw["employees"]},
+        "pensions": {y: sum(pensions[f"{y}-Q{q}"] for q in range(1, 5)) for y in raw["wages"]},
+        "profits": {y: v / raw["employees"][y] for y, v in profits.items() if y in raw["employees"]},
+        "prices": raw["prices"],
+    }
+    years = [y for y in sorted(raw["wages"]) if all(y in s for s in series.values())]
+    if years[:1] != [START_YEAR] or len(years) < 10:
+        raise FormatError(f"yearly income: only {years}")
+    return [{"period": str(y), **{key: round(100 * s[y] / s[START_YEAR], 1) for key, s in series.items()}} for y in years]
+
+
+def gdp_years(raw: dict) -> list[dict]:
+    """GDP after inflation, 2015 = 100, for the country and per inhabitant."""
+    total, person = raw["total"], raw["person"]
+    return [{"period": str(y), "total": round(100 * total[y] / total[START_YEAR], 1), "person": round(100 * person[y] / person[START_YEAR], 1)}
+            for y in sorted(total) if y in person]
+
+
+# ---------------------------------------------------------------- government budget
+
+BUDGET_START = 2000  # earlier years have no details by purpose
+# Our groups -> COFOG codes (what the money is for). "-" subtracts a part that has a group of its own.
+SPENDING = {
+    "pensions": ("GF1002", "GF1003"), "health": ("GF07",), "education": ("GF09",), "care": ("GF1001",),
+    "poverty": ("GF1005", "GF1006", "GF1007"), "family": ("GF1004",), "transport": ("GF0405",),
+    "economy": ("GF04", "-GF0405"), "administration": ("GF01", "-GF0107", "-GF0102"), "abroad": ("GF0102",),
+    "interest": ("GF0107",), "defence": ("GF02",), "safety": ("GF03",), "environment": ("GF05", "GF06"),
+    "culture": ("GF08",), "social": ("GF1008", "GF1009"),
+}
+PARTS = {  # what the pages list inside a group
+    "pensions": ("GF1002", "GF1003"), "health": ("GF0701", "GF0702", "GF0703", "GF0704", "GF0706"),
+    "education": ("GF0901", "GF0902", "GF0904", "GF0906"), "poverty": ("GF1005", "GF1006", "GF1007"),
+    "economy": ("GF0403", "GF0401", "GF0402", "GF0404", "GF0408"), "administration": ("GF0101", "GF0103", "GF0104"),
+    "defence": ("GF0201", "GF0203"), "safety": ("GF0301", "GF0303", "GF0302", "GF0304"),
+    "environment": ("GF0501", "GF0502", "GF0503", "GF0504", "GF0601", "GF0602"), "culture": ("GF0802", "GF0801", "GF0803"),
+}
+# Our groups -> codes of national accounts (where the money comes from); the rest becomes "other"
+REVENUE = {
+    "insured": ("D613",), "income_tax": ("D51A_C1",), "employers": ("D611",), "vat": ("D211",), "fees": ("P11_P12_P131",),
+    "company_tax": ("D51B_C2",), "excise": ("D2122C", "D214A"), "civil_servants": ("D612",), "property_income": ("D4REC",),
+    "transactions": ("D214B", "D214F", "D214G"), "co2": ("D29F",), "land_tax": ("D29A",), "inheritance": ("D91",),
+    "vehicles": ("D59D", "D29B"),
+}
+
+
+def group_sum(codes: tuple[str, ...], table: dict[str, dict[int, float]], year: int) -> float | None:
+    """None if a part is missing for the year. Taxes that did not exist yet are 0 in the source."""
+    values = [(-1 if code[0] == "-" else 1, table[code.lstrip("-")].get(year)) for code in codes]
+    return None if any(v is None for _, v in values) else sum(sign * v for sign, v in values)
+
+
+def update_budget(previous: dict | None) -> dict:
+    since = {"sinceTimePeriod": str(BUDGET_START)}
+    state = {"unit": "MIO_EUR", "sector": "S13", **since}
+    jobs = {
+        "purpose": lambda: eurostat_table("gov_10a_exp", "cofog99", na_item="TE", **state),
+        "main": lambda: eurostat_table("gov_10a_main", "na_item", na_item=["TE", "TR", "P11_P12_P131", "D4REC", "P51G", "P51C"], **state),
+        "taxes": lambda: eurostat_table("gov_10a_taxag", "na_item", **state),
+        "gdp": lambda: eurostat_table("nama_10_gdp", "unit", na_item="B1GQ", unit=["CP_MEUR", "PD20_EUR"], **since),
+        "people": lambda: eurostat_table("nama_10_pe", "na_item", unit="THS_PER", na_item="POP_NC", **since)["POP_NC"],
+    }
+    with ThreadPoolExecutor(4) as pool:
+        futures = {name: pool.submit(job) for name, job in jobs.items()}
+        raw = {name: future.result() for name, future in futures.items()}
+    return build_budget(**raw)
+
+
+def build_budget(purpose: dict, main: dict, taxes: dict, gdp: dict, people: dict) -> dict:
+    last = max(y for y in main["TE"] if y in main["TR"] and y in gdp["PD20_EUR"] and y in gdp["CP_MEUR"] and y in people)
+    years = list(range(BUDGET_START, last + 1))
+    detailed = max(purpose["TOTAL"])  # purposes are published one year later
+    billions = lambda v: None if v is None else round(v / 1000, 1)  # noqa: E731
+
+    spending = []
+    for key, codes in SPENDING.items():
+        values = [group_sum(codes, purpose, y) for y in years]
+        parts = [{"key": code, "value": billions(purpose[code][detailed])} for code in PARTS.get(key, ())]
+        spending.append({"key": key, "values": [billions(v) for v in values], **({"parts": parts} if parts else {})})
+    income = {**main, **taxes}
+    revenue = [{"key": key, "values": [billions(group_sum(codes, income, y) or 0) for y in years]} for key, codes in REVENUE.items()]
+    revenue.append({"key": "other", "values": [round(main["TR"][y] / 1000 - sum(g["values"][i] for g in revenue), 1) for i, y in enumerate(years)]})
+
+    for i, y in enumerate(years[:detailed - BUDGET_START + 1]):
+        whole, parts = purpose["TOTAL"][y] / 1000, sum(g["values"][i] for g in spending)
+        if abs(whole - parts) > 2:
+            raise FormatError(f"budget {y}: groups add up to {parts:.1f}, total is {whole:.1f}")
+    if any(v < 0 for v in revenue[-1]["values"]):
+        raise FormatError("budget: revenue groups exceed the total")
+
+    return {
+        "years": years, "detailed_year": detailed,
+        "deflator": [round(100 * gdp["PD20_EUR"][y] / gdp["PD20_EUR"][last], 2) for y in years],
+        "gdp": [billions(gdp["CP_MEUR"][y]) for y in years], "people": [round(people[y] / 1000, 3) for y in years],
+        "spending_total": [billions(main["TE"][y]) for y in years], "revenue_total": [billions(main["TR"][y]) for y in years],
+        "spending": spending, "revenue": revenue,
+        "investment": [billions(main["P51G"][y]) for y in years], "wear": [billions(main["P51C"][y]) for y in years],
     }
 
 
@@ -504,7 +645,7 @@ COUNTRIES = {  # ISO code -> (German name, national currency); all but the last 
 NON_EU = ("USA", "JPN", "CHN")
 # IMF code -> (our key, divisor): billions of currency units, millions of people
 DEBT_SERIES = {"GGXWDG_NGDP": ("ratio", 1), "GGXWDG": ("debt", 1e9), "NGDP": ("gdp", 1e9),
-               "NGDPD": ("gdp_usd", 1e9), "LP": ("people", 1e6)}
+               "NGDPD": ("gdp_usd", 1e9), "LP": ("people", 1e6), "NGDP_D": ("deflator", 1)}
 
 
 def parse_weo(xml: bytes) -> tuple[int, dict]:
@@ -528,7 +669,7 @@ def update_debt(previous: dict | None) -> dict:
     url = f"{IMF}/{'+'.join(COUNTRIES)}.{'+'.join(DEBT_SERIES)}.A?startPeriod={DEBT_START}"
     published, data = parse_weo(fetch(url))
     years = list(range(DEBT_START, published))  # up to the last completed year, no forecasts
-    digits = {"ratio": 1, "debt": 1, "gdp": 1, "gdp_usd": 1, "people": 3}
+    digits = {"ratio": 1, "debt": 1, "gdp": 1, "gdp_usd": 1, "people": 3, "deflator": 2}
     countries = []
     for code, (name, currency) in COUNTRIES.items():
         series = data.get(code, {})
@@ -537,6 +678,7 @@ def update_debt(previous: dict | None) -> dict:
         last = {key: values.get(years[-1]) for key, values in series.items()}
         if None in last.values():
             raise FormatError(f"IMF: {code} has no value for {years[-1]}")
+        series["deflator"] = {y: 100 * v / last["deflator"] for y, v in series["deflator"].items()}  # last year = 100
         if abs(last["debt"] / last["gdp"] * 100 - last["ratio"]) > 1:
             raise FormatError(f"IMF: debt, GDP and ratio of {code} do not fit together")
         countries.append({"code": code, "name": name, "currency": currency, "eu": code not in NON_EU,
@@ -583,7 +725,8 @@ def write_if_changed(path: Path, content: dict, previous: dict | None) -> str:
     return "updated" if changed else "confirmed"
 
 
-UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy), ("schulden", update_debt))
+UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy),
+           ("haushalt", update_budget), ("schulden", update_debt))
 
 
 def failed_host(error: Exception) -> str:

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:durchblick/charts.dart';
 import 'package:durchblick/data.dart';
 import 'package:durchblick/economy_page.dart';
 import 'package:durchblick/main.dart';
@@ -8,6 +9,7 @@ import 'package:durchblick/poll_page.dart';
 import 'package:durchblick/profile.dart';
 import 'package:durchblick/settings_page.dart';
 import 'package:durchblick/texts.dart';
+import 'package:durchblick/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -93,11 +95,20 @@ void main() {
       await scroll(tester);
       await back(tester);
       await tab(tester, 2);
-      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'), t('Staatsschulden', 'Government debt')]) {
+      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'), t('Staatshaushalt', 'State budget'), t('Wer zahlt welche Steuern?', 'Who pays which taxes?'), t('Staatsschulden', 'Government debt')]) {
         final list = find.descendant(of: find.byType(EconomyPage), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(find.text(name), 100, scrollable: list);
         await tapOn(tester, find.text(name));
         await scroll(tester);
+        for (final view in [t('Klein und groß', 'Small and large'), t('Ausgaben', 'Spending'), t('Einnahmen', 'Revenue')]) {
+          final choice = find.descendant(of: find.byWidgetPredicate((w) => w is Choice), matching: find.text(view));
+          await tester.drag(find.byType(ListView).last, const Offset(0, 9000));
+          await tester.pumpAndSettle();
+          if (choice.evaluate().isEmpty) continue;
+          await tester.tap(choice);
+          await tester.pumpAndSettle();
+          await scroll(tester);
+        }
         await back(tester);
       }
       await tab(tester, 3);
@@ -210,6 +221,11 @@ void main() {
     await tester.tap(find.text('USA').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Die USA hatten'), findsOneWidget);
+    double first() => tester.widget<TrendChart>(find.byType(TrendChart)).series.last.values.nonNulls.first;
+    final real = first();
+    await tester.tap(find.text('Mit Inflation'));
+    await tester.pumpAndSettle();
+    expect(first(), lessThan(real * 0.7)); // prices were much lower in 2000
     await tester.tap(find.text('Rangliste'));
     await tester.pumpAndSettle();
     expect(find.text('30'), findsOneWidget);
@@ -217,6 +233,67 @@ void main() {
     await tester.tap(find.text('Insgesamt'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Bio.'), findsWidgets);
+  });
+
+  testWidgets('budget: three measures, a group with its explanation and parts', (tester) async {
+    await start(tester, size: const Size(360, 2600));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Staatshaushalt'));
+    expect(find.textContaining('gab der Staat'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is Choice), matching: find.text('Ausgaben')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.chevron_right).hitTestable(), findsNWidgets(data.budget.spending.length));
+    await tester.tap(find.text('In % vom BIP'));
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Verteidigung'));
+    expect(find.textContaining('Bundeswehr und militärische Hilfe'), findsOneWidget);
+    expect(find.text('Militärische Hilfe für andere Länder'), findsOneWidget);
+    expect(find.textContaining('der Wirtschaftsleistung.'), findsWidgets);
+  });
+
+  testWidgets('taxes: values of the chosen group, one tax alone', (tester) async {
+    await start(tester, size: const Size(360, 2600));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Wer zahlt welche Steuern?'));
+    expect(find.text('5. Zehntel: 40,7\u00a0%'), findsOneWidget);
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.size.height == 260);
+    await tester.tapAt(tester.getTopLeft(chart) + const Offset(52, 100));
+    await tester.pumpAndSettle();
+    expect(find.text('Unterste 10 %: 28,9\u00a0%'), findsOneWidget);
+    await tapOn(tester, find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.text('Einkommen- und Unternehmensteuern').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TrendChart>(find.byType(TrendChart)).series.single.values.last, 24.6);
+  });
+
+  testWidgets('wages, pensions, profits: after inflation, in euros, by size', (tester) async {
+    await start(tester, size: const Size(360, 1600));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Löhne, Renten, Gewinne'));
+    List<String> lines() => [for (final s in tester.widget<TrendChart>(find.byType(TrendChart).first).series) s.name];
+    expect(lines(), ['Löhne', 'Gewinne', 'Renten']);
+    await tester.tap(find.text('Mit Inflation'));
+    await tester.pumpAndSettle();
+    expect(lines(), ['Löhne', 'Gewinne', 'Renten', 'Preise']);
+    await tester.tap(find.text('Klein und groß'));
+    await tester.pumpAndSettle();
+    expect(lines(), ['Klein und mittel', 'Groß']);
+  });
+
+  testWidgets('benefits check for people who already get income support', (tester) async {
+    await start(tester);
+    await tab(tester, 3);
+    await enter(tester, 'Dein Alter', '40');
+    await tapOn(tester, find.text('Weiter'));
+    await tapOn(tester, find.textContaining('Ich bekomme schon Grundsicherung'));
+    await tapOn(tester, find.text('Weiter'));
+    await enter(tester, 'Miete mit Nebenkosten', '450');
+    await tapOn(tester, find.text('Weiter'));
+    await tapOn(tester, find.text('Ergebnis zeigen'));
+    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
+    for (final text in ['Weniger Zuzahlungen bei der Krankenkasse', 'Mehrbedarf', 'Sozialpass und Sozialticket', 'Bekommst du schon', 'Grundsicherungsgeld (früher Bürgergeld)']) {
+      await tester.scrollUntilVisible(find.text(text), 120, scrollable: list);
+    }
   });
 
   testWidgets('chart shows the value under the finger', (tester) async {
@@ -230,11 +307,11 @@ void main() {
     await gesture.moveBy(const Offset(-25, 0));
     await gesture.moveBy(const Offset(-15, 0));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('Vier Quartale bis 4. Quartal 2015'), findsOneWidget);
-    expect(find.textContaining('100,0', findRichText: true), findsNWidgets(4));
+    expect(find.text('2015'), findsOneWidget);
+    expect(find.textContaining('100,0', findRichText: true), findsNWidgets(3));
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(find.text('Vier Quartale bis 4. Quartal 2015'), findsNothing);
+    expect(find.text('2015'), findsNothing);
   });
 
   testWidgets('benefits check: steps, errors, result, groups for "for me", clearing', (tester) async {
@@ -315,7 +392,7 @@ void main() {
     expect(find.text('108 votes'), findsOneWidget);
     expect(find.textContaining('Statutory pension insurance for members'), findsOneWidget);
     await tab(tester, 2);
-    expect(find.descendant(of: find.byType(EconomyPage), matching: find.text('Government debt')), findsOneWidget);
+    expect(find.descendant(of: find.byType(EconomyPage), matching: find.text('Economic growth')), findsOneWidget);
   });
 
   testWidgets('back leads to the first tab', (tester) async {
