@@ -40,6 +40,9 @@ class Texts {
   String percent(num value, [int digits = 1]) => '${number(value, digits)}$_percentSign';
   String signedPercent(num value, [int digits = 1]) => '${signed(value, digits)}$_percentSign';
 
+  /// Change in percent for axes: zero without a sign.
+  String change(num value, [int digits = 0]) => value == 0 ? percent(0, 0) : signedPercent(value, digits);
+
   /// Whole euros, rounded like the website does.
   String euro(num value) => _money((value + 0.5).floor(), '€');
   String dollar(num value) => _money(value.round(), '\$');

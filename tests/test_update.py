@@ -183,9 +183,31 @@ class IncomeYears(unittest.TestCase):
         years = range(2015, 2026)
         flat = {y: 100.0 for y in years}
         double = {y: 100.0 if y == 2015 else 200.0 for y in years}
-        raw = {"wages": double, "employees": double, "profits": {"S11": double, "S12": double}, "abroad": double, "prices": flat}
+        raw = {"wages": double, "employees": double, "profits": {"S11": double, "S12": double}, "abroad": double, "turnover": {"S11": double, "S12": double}, "prices": flat}
         last = u.income_years(raw, [{"from": "2014-07-01", "euro": 30.0}])[-1]
-        self.assertEqual(last, {"period": "2025", "wages": 100.0, "pensions": 100.0, "profits": 100.0, "profits_world": 100.0, "prices": 100.0})
+        self.assertEqual(last, {"period": "2025", "wages": 100.0, "pensions": 100.0, "profits": 100.0, "profits_world": 100.0, "turnover": 100.0, "prices": 100.0})
+
+
+class IncomeBillion(unittest.TestCase):
+    def raw(self, paid_until):
+        years = range(2015, 2026)
+        flat = {y: 1000.0 for y in years}
+        return {"wages": flat, "employees": flat, "profits": {"S11": flat, "S12": flat}, "abroad": flat, "prices": flat,
+                "pensions_paid": {key: {y: 500.0 for y in range(2015, paid_until + 1)} for key in ("GF1002", "GF1003")}}
+
+    def test_pensions_may_be_a_year_late(self):
+        rows = u.income_billion(self.raw(2024))
+        self.assertEqual(rows[-1], {"period": "2025", "wages": 1.0, "profits": 3.0, "pensions": None, "employees": 1.0})
+        self.assertEqual(rows[-2]["pensions"], 1.0)
+        with self.assertRaises(u.FormatError):
+            u.income_billion(self.raw(2020))
+
+
+class TurnoverSplit(unittest.TestCase):
+    def test_the_rest_is_what_companies_buy(self):
+        table = lambda value: {"S11": {2024: value, 2025: value}, "S12": {2024: 0.0, 2025: 0.0}}  # noqa: E731
+        split = u.turnover_split({"turnover": table(2000.0), "pay": table(500.0), "wear": table(200.0), "profits": {"S11": {2024: 100.0}, "S12": {2024: 0.0}}})
+        self.assertEqual(split, {"year": 2024, "turnover": 2.0, "purchases": 60.0, "wages": 25.0, "wear": 10.0, "profit": 5.0})
 
 
 class Shares(unittest.TestCase):
@@ -236,15 +258,18 @@ class GenerationsTest(unittest.TestCase):
         self.assertEqual(u.yearly_prices(text), {2024: 106.5})
 
     def test_the_union_makes_no_jump(self):
-        west = {"years": [1970, 1991], **{k: [1.0, 2.0] for k in ("gdp_person", "gdp_worker", "wage", "prices", "pension")}, "labour_share": [70, 65]}
+        west = {"years": [1970, 1991], **{k: [1.0, 2.0] for k in ("gdp_person", "gdp_worker", "wage", "prices", "pension", "profit")}, "labour_share": [70, 65],
+                "profit_germany": {"1991": 0.5, "1992": 0.5, "1993": 0.5, "1994": 0.5}}
         years = range(1991, 2026)
         same = {y: 50.0 for y in years}
         accounts = {"D11": same, "D1": same, "B1GQ": {y: 100.0 for y in years}, "D2": {y: 10.0 for y in years}, "D3": {y: 0.0 for y in years}}
-        data = u.build_long(west, [{"from": "1990-07-01", "euro": 20.0}], same, same, {"EMP_DC": same, "SAL_DC": same}, accounts, same)
+        data = u.build_long(west, [{"from": "1990-07-01", "euro": 20.0}], same, same, {"EMP_DC": same, "SAL_DC": same}, accounts, same,
+                            {"B2A3N": {y: 40.0 for y in range(1995, 2026)}, "B5N": {y: 90.0 for y in range(1995, 2026)}, "B1NQ": {y: 80.0 for y in range(1995, 2026)}})
         self.assertEqual((data["years"][:2], data["years"][-1]), ([1970, 1991], 2025))
         self.assertEqual((data["gdp_person"][1], data["gdp_person"][-1]), (200.0, 200.0))
         self.assertEqual((data["wage"][-1], data["pension"][-1]), (100.0, 100.0))  # twice as much, but prices doubled too
         self.assertEqual(data["labour_share"][-1], 55.6)
+        self.assertEqual((data["profit"][1], data["profit"][-1]), (100.0, 200.0))  # 40 at home and 10 from abroad, 50 employees: 1.0 instead of 0.5
 
 
 class Debt(unittest.TestCase):
@@ -348,11 +373,36 @@ class PublishedData(unittest.TestCase):
         last = long["years"][-1]
         self.assertLess(abs(value("gdp_worker", last) - value("wage", last)), 15)        # "close together"
         self.assertGreater(value("gdp_worker", 2007) - value("wage", 2007), 20)         # "fallen behind"
-        self.assertLess(abs(value("pension", last) - value("pension", 1990)), 10)        # "the same purchasing power"
+        self.assertLess(abs(value("pension", last) - value("pension", 1990)), 10)        # "only about as much as prices"
+        self.assertLess(max(value("profit", 1975), value("profit", 1982)), 95)          # "below the level of 1970"
+        self.assertGreater(value("profit", 2007), value("profit", 2000) * 1.3)           # "rose sharply before the financial crisis"
         self.assertTrue(min(long["labour_share"]) + 2 < long["labour_share"][-1] < long["labour_share"][0])
         for key in ("gdp_person", "gdp_worker", "wage", "pension"):
             for before, after in zip(long[key], long[key][1:]):
                 self.assertLess(abs(after / before - 1), 0.09, key)  # no breaks between sources
+
+    def test_rich_and_poor(self):
+        data = self.load("verteilung")
+        for name in ("wealth", "income"):
+            series = data[name]
+            self.assertGreaterEqual(series["years"][-1], u.date.today().year - 3, "see scripts/import_inequality.py")
+            for groups in zip(*(series[key] for key in ("half", "middle", "next", "top")), strict=True):
+                self.assertAlmostEqual(sum(groups), 100, delta=0.3)
+            self.assertGreater(series["top"][-1], series["top"][0] + 1)                  # "rose"
+            self.assertLess(series["half"][-1], series["half"][0] - 1)                   # "fell"
+            at = series["years"].index(2015)
+            for key in ("half", "top"):
+                self.assertLess(abs(series[key][-1] - series[key][at]), 1.5)             # "since 2015 little has changed"
+        ecb = data["ecb"]
+        self.assertAlmostEqual(ecb["bottom50"], data["wealth"]["half"][-1], delta=3)     # "similar figures"
+        self.assertAlmostEqual(ecb["top10"], data["wealth"]["next"][-1] + data["wealth"]["top"][-1], delta=5)
+        self.assertTrue(ecb["bottom50_household"] < ecb["median_household"] < ecb["top10_household"])
+        self.assertLess(data["survey"]["top"], data["income"]["top"][-1])                # "smaller differences"
+        self.assertGreater(data["survey"]["half"], data["income"]["half"][-1])
+        firms = data["companies"]
+        for groups in (firms["companies"], firms["profits"]):
+            self.assertAlmostEqual(sum(groups.values()), 100, delta=0.1)
+        self.assertAlmostEqual(firms["large_count"] / firms["count"] * 100, firms["companies"]["top"], delta=0.1)
 
     def test_shares_and_profits(self):
         data = self.load("boerse")
@@ -392,6 +442,15 @@ class PublishedData(unittest.TestCase):
         years = data["income_years"]
         self.assertEqual((years[0]["period"], years[0]["wages"], years[0]["profits"]), ("2015", 100, 100))
         self.assertTrue(all(60 < row[key] < 250 for row in years for key in ("wages", "profits", "profits_world", "pensions", "prices")))
+        self.assertTrue(all(80 < row["turnover"] < 250 for row in years))
+        split = data["turnover_split"]
+        self.assertAlmostEqual(split["purchases"] + split["wages"] + split["wear"] + split["profit"], 100, delta=0.2)
+        self.assertTrue(split["profit"] < split["wages"] < split["purchases"])
+        rows = data["income_billion"]
+        self.assertEqual([r["period"] for r in rows], [r["period"] for r in years])
+        self.assertIsNotNone(rows[-2]["pensions"])
+        for row in rows:
+            self.assertGreater(row["wages"], 2 * row["profits"])  # "much larger in total"
         self.assertLess(data["gdp_years"][-1]["person"], data["gdp_years"][-1]["total"])
         for row in data["labour"]:
             self.assertTrue(row["unemployed"] > 1_000_000 and row["vacancies"] > 100_000, row)

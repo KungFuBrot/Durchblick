@@ -248,7 +248,9 @@ class Economy {
     : growth = Series.fromRows(j['growth'], ['value']),
       inflation = Series.fromRows(j['inflation'], ['value']),
       income = Series.fromRows(j['income'], ['wages', 'profits', 'pensions', 'prices']),
-      incomeYears = Series.fromRows(j['income_years'], ['wages', 'profits', 'profits_world', 'pensions', 'prices']),
+      incomeYears = Series.fromRows(j['income_years'], ['wages', 'turnover', 'profits', 'profits_world', 'pensions', 'prices']),
+      incomeBillions = Series.fromRows(j['income_billion'], ['wages', 'profits', 'pensions', 'employees']),
+      costs = CostSplit.fromJson(j['turnover_split'] as Json),
       gdpYears = Series.fromRows(j['gdp_years'], ['total', 'person']),
       allVacancies = Series.fromRows(j['all_vacancies'], ['value']),
       labour = Series.fromRows(j['labour'], ['unemployed', 'vacancies']);
@@ -258,10 +260,16 @@ class Economy {
   /// Four quarters each, for the latest change of real wages.
   final Series income;
 
-  /// Whole years, 2015 = 100, in current prices; wages and profits per employee, profits after
-  /// depreciation: `profits` earned in Germany, `profits_world` with those of subsidiaries abroad.
+  /// Whole years, 2015 = 100, in current prices; wages, turnover and profits per employee, profits after
+  /// all costs: `profits` earned in Germany, `profits_world` with those of subsidiaries abroad.
   /// Divided by `prices` they show purchasing power.
   final Series incomeYears;
+
+  /// All wages, profits and pensions together, billions of euros in current prices, and millions of
+  /// `employees`. Pensions are published a year later, so the last one can be missing.
+  final Series incomeBillions;
+
+  final CostSplit costs;
 
   /// GDP after inflation, 2015 = 100: `total` and per `person`.
   final Series gdpYears;
@@ -271,6 +279,15 @@ class Economy {
 
   /// [key] of [incomeYears] after inflation.
   List<double?> realIncome(String key) => [for (final (i, v) in incomeYears.values[key]!.indexed) v! / incomeYears.values['prices']![i]! * 100];
+
+  /// Growth of [key] since the first year in percent, after inflation.
+  List<double?> grown(String key) => [for (final v in realIncome(key)) v! - 100];
+
+  /// [key] of [incomeBillions] at the prices of the last year.
+  List<double?> billions(String key) {
+    final prices = {for (final (i, p) in incomeYears.periods.indexed) p: incomeYears.values['prices']![i]!};
+    return [for (final (i, v) in incomeBillions.values[key]!.indexed) v == null ? null : v / prices[incomeBillions.periods[i]]! * prices[incomeBillions.periods.last]!];
+  }
 
   /// Wages after inflation, four quarters compared with the four a year earlier, in percent.
   double get realWages {
@@ -285,6 +302,19 @@ class Economy {
 
 List<double?> _doubles(Object? list) => [for (final v in list! as List) (v as num?)?.toDouble()];
 List<double> _all(Object? list) => [for (final v in list! as List) (v as num).toDouble()];
+
+/// Where 100 euros of turnover of corporations in Germany go; [profit] is what is left.
+class CostSplit {
+  CostSplit.fromJson(Json j)
+    : year = '${j['year']}',
+      purchases = (j['purchases'] as num).toDouble(),
+      wages = (j['wages'] as num).toDouble(),
+      wear = (j['wear'] as num).toDouble(),
+      profit = (j['profit'] as num).toDouble();
+
+  final String year;
+  final double purchases, wages, wear, profit;
+}
 
 /// Share prices and profits of all corporations, 2015 = 100, in current prices.
 class Shares {
@@ -324,7 +354,7 @@ class AgeGroups {
   List<double> get total => [for (final (i, v) in young.indexed) v + old[i]];
 }
 
-/// Age groups since 1960 with a projection, and output, wages and pensions since 1970.
+/// Age groups since 1960 with a projection, and output, wages, pensions and profits since 1970.
 class Generations {
   Generations.fromJson(Json j) : this._(j['people'] as Json, j['long'] as Json);
 
@@ -337,9 +367,10 @@ class Generations {
       perWorker = _all(long['gdp_worker']),
       wage = _all(long['wage']),
       pension = _all(long['pension']),
+      profit = _all(long['profit']),
       labourShare = _all(long['labour_share']) {
     if (ages.values.any((a) => a.young.length != peopleYears.length || a.old.length != peopleYears.length) ||
-        [perPerson, perWorker, wage, pension, labourShare].any((v) => v.length != years.length) ||
+        [perPerson, perWorker, wage, pension, profit, labourShare].any((v) => v.length != years.length) ||
         !peopleYears.contains(lastKnown)) {
       throw const FormatException('generations: lengths differ');
     }
@@ -350,10 +381,73 @@ class Generations {
   final Map<int, AgeGroups> ages;
 
   /// After inflation, 1970 = 100. The last one is the share of labour in output, in percent.
-  final List<double> perPerson, perWorker, wage, pension, labourShare;
+  final List<double> perPerson, perWorker, wage, pension, profit, labourShare;
 
   double people(List<double> values, String year) => values[peopleYears.indexOf(year)];
   double at(List<double> values, String year) => values[years.indexOf(year)];
+}
+
+/// Percent that belong to the poorer half, those in between, and the top; [next] are the 9 % below the richest 1 %.
+class Split {
+  const Split(this.half, this.middle, this.top, [this.next]);
+  Split.fromJson(Json j) : half = (j['half'] as num).toDouble(), middle = (j['middle'] as num).toDouble(), top = (j['top'] as num).toDouble(), next = null;
+
+  final double half, middle, top;
+  final double? next;
+
+  List<double> get all => [half, middle, ?next, top];
+}
+
+/// Shares of adults in wealth or income, in percent, for every year.
+class PeopleShares {
+  PeopleShares.fromJson(Json j) : years = [for (final y in j['years'] as List) '$y'], half = _all(j['half']), middle = _all(j['middle']), next = _all(j['next']), top = _all(j['top']) {
+    if ([half, middle, next, top].any((v) => v.length != years.length)) throw const FormatException('shares of people: lengths differ');
+  }
+
+  final List<String> years;
+  final List<double> half, middle, next, top;
+
+  Split get latest => Split(half.last, middle.last, top.last, next.last);
+}
+
+/// How wealth, income and company profits are spread.
+class Inequality {
+  Inequality.fromJson(Json j) : this._(PeopleShares.fromJson(j['wealth'] as Json), PeopleShares.fromJson(j['income'] as Json), j['ecb'] as Json, j['survey'] as Json, j['companies'] as Json);
+
+  Inequality._(this.wealth, this.income, Json ecb, Json survey, Json firms)
+    : quarter = ecb['period'] as String,
+      top10 = (ecb['top10'] as num).toDouble(),
+      bottom50 = (ecb['bottom50'] as num).toDouble(),
+      richHousehold = (ecb['top10_household'] as num).toDouble(),
+      poorHousehold = (ecb['bottom50_household'] as num).toDouble(),
+      medianHousehold = (ecb['median_household'] as num).toDouble(),
+      surveyYear = '${survey['year']}',
+      surveyHalf = (survey['half'] as num).toDouble(),
+      surveyTop = (survey['top'] as num).toDouble(),
+      firmYear = '${firms['year']}',
+      firms = firms['count'] as int,
+      largeFirms = firms['large_count'] as int,
+      noProfit = (firms['no_profit'] as num).toDouble(),
+      firmShares = Split.fromJson(firms['companies'] as Json),
+      profitShares = Split.fromJson(firms['profits'] as Json);
+
+  final PeopleShares wealth, income;
+
+  /// European Central Bank: shares in percent, average and median wealth of households in euros.
+  final String quarter;
+  final double top10, bottom50, richHousehold, poorHousehold, medianHousehold;
+
+  /// Household survey of the EU, incomes only.
+  final String surveyYear;
+  final double surveyHalf, surveyTop;
+
+  /// Companies with a profit: below 15,000 euros, in between, and from 5 million euros.
+  final String firmYear;
+  final int firms, largeFirms;
+  final Split firmShares, profitShares;
+
+  /// Percent of all companies that made a loss.
+  final double noProfit;
 }
 
 /// What the state spends on one purpose or takes in from one source, in billions of euros.
@@ -586,9 +680,10 @@ class AppData extends ChangeNotifier {
   final _burden = _File('steuerlast', TaxBurden.fromJson);
   final _shares = _File('boerse', Shares.fromJson);
   final _generations = _File('rente', Generations.fromJson);
+  final _inequality = _File('verteilung', Inequality.fromJson);
   final _parties = _File('parteien', Parties.fromJson);
   final _rules = _File('leistungen', (j) => BenefitRules(j['params'] as Json)..check(const BenefitInput(age: 40, coldRent: 500)));
-  late final List<_File<Object>> _files = [_politics, _current, _economy, _budget, _profits, _burden, _shares, _generations, _debt, _parties, _rules];
+  late final List<_File<Object>> _files = [_politics, _current, _economy, _budget, _profits, _burden, _shares, _generations, _inequality, _debt, _parties, _rules];
 
   Politics get politics => _politics.value!;
   Current get current => _current.value!;
@@ -599,6 +694,7 @@ class AppData extends ChangeNotifier {
   TaxBurden get burden => _burden.value!;
   Shares get shares => _shares.value!;
   Generations get generations => _generations.value!;
+  Inequality get inequality => _inequality.value!;
   Parties get parties => _parties.value!;
   BenefitRules get rules => _rules.value!;
   String get politicsDate => _politics.date;

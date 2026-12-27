@@ -78,7 +78,7 @@ void main() {
     });
     await d.loadLocal();
     await d.refresh();
-    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'boerse', 'rente', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
+    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'boerse', 'rente', 'verteilung', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
   });
 
   test('votes on a rejection are turned around', () async {
@@ -200,6 +200,9 @@ void main() {
       expect(e.realIncome(key).first, 100);
       expect(e.realIncome(key).last, lessThan(e.incomeYears.last(key)));
     }
+    expect(e.grown('wages').first, 0);
+    expect(e.billions('wages').last, e.incomeBillions.last('wages')); // prices of the last year
+    expect(e.billions('wages').first!, greaterThan(e.incomeBillions.values['wages']!.first!));
     final s = d.shares;
     expect(s.profits.last, closeTo((s.home.last + s.abroad.last) / (s.home.first + s.abroad.first) * 100, 0.1));
     expect(s.abroadShare(s.years.length - 1), inInclusiveRange(10, 40));

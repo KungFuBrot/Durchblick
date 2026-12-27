@@ -487,3 +487,76 @@ class _SparkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparkPainter old) => old.values != values || old.color != color;
 }
+
+/// Bars of equal length, each split into the same groups. The groups in [named], otherwise the
+/// first and the last, stand with their values above each bar, because they can be too narrow for a label.
+class SplitBars extends StatelessWidget {
+  const SplitBars({super.key, required this.groups, required this.rows, required this.format, this.named});
+
+  final List<(String, Color)> groups;
+  final List<(String, List<double>)> rows;
+  final List<int>? named;
+  final String Function(double) format;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Wrap(spacing: 14, runSpacing: 5, children: [for (final (name, color) in groups) _key(color, name)]),
+      for (final (name, values) in rows)
+        Padding(
+          padding: const EdgeInsets.only(top: 15),
+          child: Semantics(
+            label: '$name: ${[for (final (i, v) in values.indexed) '${groups[i].$1} ${format(v)}'].join(', ')}',
+            child: ExcludeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 14,
+                    runSpacing: 3,
+                    children: [
+                      Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      for (final i in named ?? [0, values.length - 1]) _key(groups[i].$2, format(values[i])),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox(
+                      height: 38,
+                      child: Row(
+                        spacing: 2,
+                        children: [for (final (i, v) in values.indexed) Expanded(flex: (math.max(v, 1) * 10).round(), child: _part(groups[i].$2, v))],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _part(Color color, double value) => ColoredBox(
+    color: color,
+    child: value < 9
+        ? const SizedBox.expand()
+        : Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(format(value), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color.computeLuminance() > 0.2 ? Palette.background : Palette.text)),
+            ),
+          ),
+  );
+
+  Widget _key(Color color, String text) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(width: 11, height: 11, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+      const SizedBox(width: 6),
+      Flexible(child: Text(text, style: const TextStyle(fontSize: 13, color: Palette.muted))),
+    ],
+  );
+}

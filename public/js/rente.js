@@ -1,4 +1,4 @@
-/* Generations and pensions: age groups, growth since 1970, and the share of labour. */
+/* Generations and pensions: age groups, and what the figures say about two views of the debate. */
 import { $, el, loadData, longDate, number, onSwitch, registerApp, showError } from "./common.js";
 import { panel } from "./chart.js";
 
@@ -27,38 +27,6 @@ function peopleSection(data) {
   return total;
 }
 
-function longSection(data) {
-  const last = data.years.length - 1;
-  const rows = data.years.map((y, i) => ({ period: String(y), person: data.gdp_person[i], worker: data.gdp_worker[i], wage: data.wage[i], pension: data.pension[i] }));
-  const times = (v) => `${number(v / 100, 1)}-Fache`;
-  onSwitch("long-mode", (mode) => {
-    const person = mode === "person";
-    panel("long", {
-      rows, title: `Liniendiagramm: Wirtschaftsleistung ${person ? "je Einwohner" : "je Erwerbstätigen"}, Löhne und Standardrente, Jahr 1970 gleich 100`,
-      series: [{ key: mode, name: person ? "Wirtschaft je Einwohner" : "Wirtschaft je Erwerbstätigen", color: "var(--s4)" }, { key: "wage", name: "Löhne", color: "var(--s1)" }, { key: "pension", name: "Standardrente", color: "var(--s3)" }],
-      format: (v) => number(v), label: same, yearOf: same, shortNames: { person: "Wirtschaft", worker: "Wirtschaft", pension: "Rente" },
-    });
-    const now = rows[last];
-    $("long-text").textContent = person
-      ? `Seit 1970 stieg die Wirtschaftsleistung je Einwohner auf das ${times(now.person)}, die Löhne auf das ${times(now.wage)}, die Standardrente auf das ${times(now.pension)}. `
-        + "Ein Teil des Abstands zu den Löhnen entsteht, weil heute ein größerer Teil der Bevölkerung arbeitet, oft in Teilzeit."
-      : `Je Erwerbstätigen liegen Wirtschaftsleistung (${number(now.worker)}) und Löhne (${number(now.wage)}) heute nahe beieinander. In den 2000er-Jahren waren die Löhne deutlich zurückgefallen. `
-        + `Die Standardrente (${number(now.pension)}) hat dagegen etwa dieselbe Kaufkraft wie 1990 (${number(data.pension[data.years.indexOf(1990)])}).`;
-  });
-}
-
-function shareSection(data) {
-  const values = data.labour_share;
-  const [last, high, low] = [values.length - 1, values.indexOf(Math.max(...values)), values.indexOf(Math.min(...values))];
-  const text = (v) => `${number(v)}\u00a0%`;
-  panel("share", {
-    rows: data.years.map((y, i) => ({ period: String(y), value: values[i] })), series: [{ key: "value", name: "Anteil der Beschäftigten", color: "var(--s1)" }],
-    title: "Liniendiagramm: Anteil der Arbeitseinkommen an der Wirtschaftsleistung", format: (v) => `${number(v, 1)}\u00a0%`, axis: (v, digits) => `${number(v, digits)}\u00a0%`, label: same, yearOf: same, shortNames: { value: "" },
-  });
-  $("share-text").textContent = `Von 100 € Wirtschaftsleistung gehen ${data.years[last]} rund ${number(values[last])}\u00a0€ an die Menschen, die dafür arbeiten. Am höchsten war der Anteil ${data.years[high]} mit ${text(values[high])}, `
-    + `am niedrigsten ${data.years[low]} mit ${text(values[low])}. Seitdem ist er wieder gestiegen, aber nicht auf den alten Stand.`;
-}
-
 /** What the figures say about both views, for and against. */
 function facts(total, people, long) {
   const end = people.years.at(-1);
@@ -74,8 +42,6 @@ function facts(total, people, long) {
 
 function start(data) {
   const total = peopleSection(data.people);
-  longSection(data.long);
-  shareSection(data.long);
   facts(total, data.people, data.long);
   $("stand").textContent = `Stand: ${longDate(data.generated_at)}.`;
 }

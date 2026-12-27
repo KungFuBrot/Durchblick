@@ -1,4 +1,4 @@
-/// Pensions and generations: young and old, growth since 1970, and two views of it.
+/// Pensions and generations: young and old, and two views of what that means.
 library;
 
 import 'dart:math' as math;
@@ -10,7 +10,7 @@ import 'data.dart';
 import 'texts.dart';
 import 'ui.dart';
 
-enum _View { ages, growth, debate }
+enum _View { ages, debate }
 
 class PensionPage extends StatefulWidget {
   const PensionPage(this.data, {super.key});
@@ -24,7 +24,6 @@ class PensionPage extends StatefulWidget {
 class _PensionPageState extends State<PensionPage> {
   _View _view = _View.ages;
   int _limit = 65;
-  bool _perPerson = true;
 
   Generations get _data => widget.data;
   String get _end => _data.peopleYears.last;
@@ -42,13 +41,12 @@ class _PensionPageState extends State<PensionPage> {
         children: [
           Choice<_View>(
             selected: _view,
-            options: {_View.ages: t('Jung und Alt', 'Young and old'), _View.growth: t('Seit 1970', 'Since 1970'), _View.debate: t('Zwei Sichten', 'Two views')},
+            options: {_View.ages: t('Jung und Alt', 'Young and old'), _View.debate: t('Zwei Sichten', 'Two views')},
             onChanged: (v) => setState(() => _view = v),
           ),
           const SizedBox(height: 12),
           ...switch (_view) {
             _View.ages => _ages(t),
-            _View.growth => _growth(t),
             _View.debate => _debate(t),
           },
         ],
@@ -119,90 +117,6 @@ class _PensionPageState extends State<PensionPage> {
           t('Quellen', 'Sources'),
           t('Eurostat und Statistisches Bundesamt, 16. koordinierte Bevölkerungsvorausberechnung. Die Zahlen vor 1990 gelten für West- und Ostdeutschland zusammen.',
               'Eurostat and Federal Statistical Office, 16th coordinated population projection. Figures before 1990 cover western and eastern Germany together.'),
-        ),
-      ]),
-    ];
-  }
-
-  // ---------------------------------------------------------------- output, wages, pensions
-
-  List<Widget> _growth(Texts t) {
-    final d = _data;
-    final output = _perPerson ? d.perPerson : d.perWorker;
-    String times(List<double> v) => t.number(v.last / 100, 1);
-    final share = d.labourShare;
-    final (high, low) = (share.reduce(math.max), share.reduce(math.min));
-    final (highYear, lowYear) = (d.years[share.indexOf(high)], d.years[share.indexOf(low)]);
-    return [
-      Heading(t('Wirtschaft, Löhne und Renten', 'Economy, wages and pensions')),
-      const SizedBox(height: 4),
-      Text(t('Jahr 1970 = 100, nach Abzug der Inflation', 'Year 1970 = 100, after inflation'), style: mutedText),
-      const SizedBox(height: 6),
-      _chips({true: t('Wirtschaft je Einwohner', 'Economy per person'), false: t('Je Erwerbstätigen', 'Per worker')}, _perPerson, (v) => _perPerson = v),
-      const SizedBox(height: 8),
-      Panel(
-        child: TrendChart(
-          periods: d.years,
-          series: [
-            ChartSeries(_perPerson ? t('Wirtschaft je Einwohner', 'Economy per person') : t('Wirtschaft je Erwerbstätigen', 'Economy per worker'), Palette.series[3], output),
-            ChartSeries(t('Löhne', 'Wages'), Palette.series[0], d.wage),
-            ChartSeries(t('Standardrente', 'Standard pension'), Palette.series[2], d.pension),
-          ],
-          format: t.number,
-          axisFormat: t.number,
-          periodName: (p) => p,
-          label: t('Liniendiagramm: Wirtschaftsleistung, Löhne und Standardrente, 1970 gleich 100', 'Line chart: output, wages and standard pension, 1970 equals 100'),
-        ),
-      ),
-      Explain(
-        _perPerson
-            ? t('Seit 1970 stieg die Wirtschaftsleistung je Einwohner auf das ${times(output)}-Fache, die Löhne auf das ${times(d.wage)}-Fache, die Standardrente auf das ${times(d.pension)}-Fache. Ein Teil des Abstands zu den Löhnen entsteht, weil heute ein größerer Teil der Bevölkerung arbeitet, oft in Teilzeit.',
-                'Since 1970 output per person has risen to ${times(output)} times, wages to ${times(d.wage)} times and the standard pension to ${times(d.pension)} times their level. Part of the gap to wages arises because a larger part of the population works today, often part-time.')
-            : t('Je Erwerbstätigen liegen Wirtschaftsleistung (${t.number(output.last)}) und Löhne (${t.number(d.wage.last)}) heute nahe beieinander. In den 2000er-Jahren waren die Löhne deutlich zurückgefallen. Die Standardrente (${t.number(d.pension.last)}) hat dagegen etwa dieselbe Kaufkraft wie 1990 (${t.number(d.at(d.pension, '1990'))}).',
-                'Per worker, output (${t.number(output.last)}) and wages (${t.number(d.wage.last)}) are close together today. In the 2000s wages had fallen clearly behind. The standard pension (${t.number(d.pension.last)}), however, has about the same purchasing power as in 1990 (${t.number(d.at(d.pension, '1990'))}).'),
-      ),
-      Heading(t('Welcher Teil geht an die Beschäftigten?', 'Which part goes to those who work?')),
-      const SizedBox(height: 4),
-      Text(t('Anteil der Arbeitseinkommen an der Wirtschaftsleistung', 'Share of labour income in output'), style: mutedText),
-      const SizedBox(height: 10),
-      Panel(
-        child: TrendChart(
-          periods: d.years,
-          series: [ChartSeries(t('Anteil der Beschäftigten', 'Share of labour'), Palette.series[0], share)],
-          format: t.percent,
-          axisFormat: t.percent,
-          periodName: (p) => p,
-          label: t('Liniendiagramm: Anteil der Arbeitseinkommen an der Wirtschaftsleistung', 'Line chart: share of labour income in output'),
-        ),
-      ),
-      Explain(
-        t('Von 100 € Wirtschaftsleistung gehen ${d.years.last} rund ${t.number(share.last)} € an die Menschen, die dafür arbeiten. Am höchsten war der Anteil $highYear mit ${t.percent(high, 0)}, am niedrigsten $lowYear mit ${t.percent(low, 0)}. Seitdem ist er wieder gestiegen, aber nicht auf den alten Stand.',
-            'Of every €100 of output, about €${t.number(share.last)} went to the people who work for it in ${d.years.last}. The share was highest in $highYear at ${t.percent(high, 0)} and lowest in $lowYear at ${t.percent(low, 0)}. Since then it has risen again, but not to its old level.'),
-      ),
-      Details([
-        (
-          t('Wirtschaftsleistung', 'Output'),
-          t('Bruttoinlandsprodukt, geteilt durch alle Einwohner oder durch alle, die arbeiten.', 'Gross domestic product, divided by all inhabitants or by everyone who works.'),
-        ),
-        (t('Löhne', 'Wages'), t('Bruttolöhne je Arbeitnehmer, einschließlich Teilzeit.', 'Gross wages per employee, including part-time work.')),
-        (
-          t('Standardrente', 'Standard pension'),
-          t('Bruttorente nach 45 Jahren mit Durchschnittslohn, bis 2022 West. Tatsächliche Renten sind oft niedriger, weil viele kürzer eingezahlt haben.',
-              'Gross pension after 45 years on average pay, until 2022 for western Germany. Actual pensions are often lower, because many people paid in for fewer years.'),
-        ),
-        (
-          t('Arbeitseinkommen', 'Labour income'),
-          t('Löhne einschließlich der Sozialbeiträge der Arbeitgeber. Für Selbstständige ist der Durchschnittslohn angesetzt. Der Rest sind Gewinne, Zinsen, Mieten und der Verschleiß von Maschinen und Gebäuden.',
-              'Wages including the social contributions of employers. For the self-employed the average wage is used. The rest is profits, interest, rents and the wear of machines and buildings.'),
-        ),
-        (
-          t('West und Ost', 'West and east'),
-          t('Bis 1991 Westdeutschland, danach ganz Deutschland. Die Reihen sind so verbunden, dass die Einheit selbst keinen Sprung macht.', 'Western Germany until 1991, then all of Germany. The series are joined so that reunification itself makes no jump.'),
-        ),
-        (
-          t('Quellen', 'Sources'),
-          t('Eurostat, Europäische Kommission (AMECO), Sozialgesetzbuch VI, Deutsche Bundesbank, Johannes Steffen: Die Rentenanpassung. Eigene Berechnung.',
-              'Eurostat, European Commission (AMECO), German Social Code VI, Deutsche Bundesbank, Johannes Steffen: Die Rentenanpassung. Own calculation.'),
         ),
       ]),
     ];

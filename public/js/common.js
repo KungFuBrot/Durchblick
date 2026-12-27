@@ -55,6 +55,9 @@ export function signed(value, digits = 1) {
   return `${!/[1-9]/.test(text) ? "±" : value > 0 ? "+" : "−"}${text}`;
 }
 
+/** Change in percent, "+7 %"; zero without a sign, for axes. */
+export const change = (value, digits = 0) => (value === 0 ? "0" : signed(value, digits)) + "\u00a0%";
+
 /** Buttons of a switch: calls back with the value of the pressed one, first at once. */
 export function onSwitch(id, change) {
   const buttons = [...$(id).children];

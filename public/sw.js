@@ -1,9 +1,9 @@
 /* Makes the site installable and usable offline: network first, last copy as fallback.
    Only GET requests to this site are touched. The benefits check sends no data at all. */
-const CACHE = "durchblick-v7";
-const PAGES = ["./", "index.html", "parteien.html", "wirtschaft.html", "staat.html", "rente.html", "leistungen.html", "style.css", "icon.svg",
-  "js/common.js", "js/chart.js", "js/politik.js", "js/parteien.js", "js/wirtschaft.js", "js/leistungen.js", "js/rules.js", "js/schulden.js", "js/staat.js", "js/steuerlast.js", "js/rente.js",
-  "data/politik.json", "data/aktuell.json", "data/parteien.json", "data/wirtschaft.json", "data/gewinne.json", "data/boerse.json", "data/rente.json", "data/haushalt.json", "data/schulden.json", "data/steuerlast.json"];
+const CACHE = "durchblick-v8";
+const PAGES = ["./", "index.html", "parteien.html", "wirtschaft.html", "staat.html", "rente.html", "verteilung.html", "leistungen.html", "style.css", "icon.svg",
+  "js/common.js", "js/chart.js", "js/politik.js", "js/parteien.js", "js/wirtschaft.js", "js/leistungen.js", "js/rules.js", "js/schulden.js", "js/staat.js", "js/steuerlast.js", "js/rente.js", "js/verteilung.js",
+  "data/politik.json", "data/aktuell.json", "data/parteien.json", "data/wirtschaft.json", "data/gewinne.json", "data/boerse.json", "data/rente.json", "data/verteilung.json", "data/haushalt.json", "data/schulden.json", "data/steuerlast.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PAGES)).then(() => self.skipWaiting()));

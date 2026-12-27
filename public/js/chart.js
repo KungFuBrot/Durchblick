@@ -222,9 +222,9 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
   host.replaceChildren(...[legend, el("div", { class: first ? "chart draw" : "chart" }, root, tip)].filter(Boolean));
 }
 
-export function dataTable(host, { rows, series, format, label }) {
+export function dataTable(host, { rows, series, format, label, first = "Zeitraum" }) {
   host.replaceChildren(el("table", {},
-    el("thead", {}, el("tr", {}, el("th", {}, "Zeitraum"), ...series.map((s) => el("th", {}, s.name)))),
+    el("thead", {}, el("tr", {}, el("th", {}, first), ...series.map((s) => el("th", {}, s.name)))),
     el("tbody", {}, ...rows.toReversed().map((r) => el("tr", {}, el("td", {}, label(r.period)),
       ...series.map((s) => el("td", {}, missing(r[s.key]) ? "–" : format(r[s.key]))))))));
 }
@@ -233,4 +233,32 @@ export function dataTable(host, { rows, series, format, label }) {
 export function panel(name, options) {
   chart($(name), options);
   dataTable($(`${name}-table`), options);
+}
+
+/** One digit after the point only where it matters. */
+export const sharePercent = (v) => `${number(v, v < 10 && v % 1 ? 1 : 0)}\u00a0%`;
+
+/** Bars of equal length, each split into the same groups. rows: [{name, values: {group: percent}}] */
+export function splitBars(name, groups, rows) {
+  const swatch = (color) => {
+    const key = el("i", { class: "swatch" });
+    key.style.background = color;
+    return key;
+  };
+  $(name).replaceChildren(
+    el("ul", { class: "legend" }, ...groups.map((g) => el("li", {}, swatch(g.color), g.name))),
+    ...rows.map((row) => {
+      const bar = el("div", { class: "split", role: "img", "aria-label": `${row.name}: ${groups.map((g) => `${g.name} ${sharePercent(row.values[g.key])}`).join(", ")}` },
+        ...groups.map((g) => {
+          const value = row.values[g.key];
+          const part = el("i", { title: `${g.name}: ${sharePercent(value)}` }, value >= 9 ? sharePercent(value) : "");
+          part.style.flexGrow = value;
+          part.style.background = g.color;
+          if (g.color.startsWith("var")) part.className = "end"; // dark figures on the bright colours
+          return part;
+        }));
+      const ends = groups.filter((g) => (row.ends ?? [groups[0].key, groups.at(-1).key]).includes(g.key)).map((g) => el("span", {}, swatch(g.color), sharePercent(row.values[g.key])));
+      return el("div", { class: "split-row" }, el("div", { class: "split-head" }, el("b", {}, row.name), el("span", { class: "ends" }, ...ends)), bar);
+    }));
+  dataTable($(`${name}-table`), { rows: rows.map((r) => ({ period: r.name, ...r.values })).reverse(), series: groups, format: sharePercent, label: (p) => p, first: "" });
 }

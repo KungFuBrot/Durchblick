@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Arm und Reich</title>
+  <meta name="description" content="Wie viel das reichste Prozent, die ärmere Hälfte und die größten Unternehmen in Deutschland haben, aus Zahlen der EZB, des Statistischen Bundesamts und der World Inequality Database.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/verteilung.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="verteilung.html" aria-current="page">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html">Rente</a></div>
+    <h1>Wer hat wie viel?</h1>
+    <p class="lead">Das reichste Prozent und die ärmere Hälfte im Vergleich, und die größten Unternehmen neben allen anderen. Ohne Wertung, mit Quellen.</p>
+    <p class="card error" id="error" hidden></p>
+
+    <section class="card" aria-labelledby="h-people">
+      <div class="section-head"><h2 id="h-people">Das reichste Prozent und die ärmere Hälfte</h2><p id="people-note"></p></div>
+      <div id="people"></div>
+      <p class="reading" id="people-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Vermögen:</b> Häuser, Geld, Aktien und Firmen, abzüglich der Schulden. Ansprüche auf Rente zählen nicht mit. Rechnet man sie dazu, steigt der Anteil der ärmeren Hälfte nach einer <a href="https://www.diw.de/de/diw_01.c.884879.de/rentenansprueche_haben_grosse_bedeutung_fuer_vermoegenssituation_aermerer_haushalte.html" target="_blank" rel="noopener noreferrer">Studie des DIW</a> von 2 auf 9&nbsp;%, und der des reichsten Prozents sinkt von 30 auf 20&nbsp;%.</p>
+        <p><b>Einkommen:</b> Löhne, Renten, Gewinne, Zinsen und Mieten eines Jahres nach Steuern, mit Geldleistungen des Staates. Auch Gewinne, die in den Firmen bleiben, zählen bei den Eigentümern mit.</p>
+        <p><b>Wer verglichen wird:</b> alle Erwachsenen ab 20 Jahren. Paare teilen sich ihr Vermögen und Einkommen je zur Hälfte. Beim Vermögen sind sie nach Vermögen geordnet, beim Einkommen nach Einkommen. Es sind also nicht immer dieselben Menschen.</p>
+        <p><b>Wie sicher das ist:</b> Sehr große Vermögen werden nirgends amtlich erfasst, deshalb sind es Schätzungen. <span id="people-check"></span></p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="people-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-trend">
+      <div class="section-head"><h2 id="h-trend">Wie sich das verändert hat</h2><p id="trend-note"></p></div>
+      <div class="switch" id="trend-mode" role="group" aria-label="Darstellung"><button type="button" value="wealth" aria-pressed="true">Vermögen</button><button type="button" value="income" aria-pressed="false">Einkommen</button></div>
+      <div id="trend"></div>
+      <p class="reading" id="trend-text"></p>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="trend-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-firms">
+      <div class="section-head"><h2 id="h-firms">Die größten Unternehmen und alle anderen</h2><p id="firms-note"></p></div>
+      <div id="firms"></div>
+      <p class="reading" id="firms-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Unternehmen:</b> Kapitalgesellschaften wie GmbH und AG und andere Körperschaften laut Steuerstatistik. Konzerne, die eine gemeinsame Steuererklärung abgeben, zählen einmal. Einzelunternehmen und Personengesellschaften fehlen.</p>
+        <p><b>Gewinn:</b> steuerliche Einkünfte vor Steuern, vor allem aus Deutschland. Gewinnanteile von Töchtern sind fast ganz steuerfrei und deshalb kaum enthalten.</p>
+        <p><b>Warum die Zahlen so alt sind:</b> Steuerbescheide brauchen Jahre, die Statistik erscheint erst danach. 2020 entfielen 60&nbsp;% der Gewinne auf Unternehmen ab 5 Millionen Euro Gewinn, 2019 waren es 62&nbsp;%.</p>
+        <p><b>Andere Messung:</b> Die 100 größten Unternehmen erwirtschafteten 2022 zusammen 15&nbsp;% der gesamten Wertschöpfung, so die <a href="https://dserver.bundestag.de/btd/21/009/2100905.pdf" target="_blank" rel="noopener noreferrer">Monopolkommission</a>.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="firms-table"></div></details>
+    </section>
+
+    <section class="card" id="sizes-section" aria-labelledby="h-sizes">
+      <div class="section-head"><h2 id="h-sizes">Gewinne kleiner und großer Unternehmen</h2><p id="sizes-note"></p></div>
+      <div class="switch" id="sizes-mode" role="group" aria-label="Darstellung"><button type="button" value="margin" aria-pressed="true">Je 100 € Umsatz</button><button type="button" value="total" aria-pressed="false">Insgesamt</button></div>
+      <div id="sizes"></div>
+      <p class="reading" id="sizes-text"></p>
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Klein und mittel:</b> Unternehmen mit weniger als 50 Millionen Euro Umsatz im Jahr. <b>Groß:</b> alle darüber.</p>
+        <p><b>Gewinn:</b> Jahresergebnis vor Gewinnsteuern aus den Bilanzen, hochgerechnet von der Bundesbank. Banken, Versicherungen, Landwirtschaft und viele freie Berufe fehlen. Gewinne von Töchtern im Ausland zählen mit, sobald sie nach Deutschland ausgeschüttet werden.</p>
+        <p><b>Vorsicht beim Vergleich:</b> In vielen kleinen Betrieben arbeiten die Inhaber selbst mit und zahlen sich keinen Lohn. Ihr Einkommen steckt dann im Gewinn. Deshalb wirkt der Gewinn kleiner Unternehmen höher.</p>
+        <p>Die Zahlen stammen aus Bilanzen, die im Bild darüber aus Steuerbescheiden. Sie sind deshalb nicht direkt vergleichbar.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="sizes-table"></div></details>
+    </section>
+  </main>
+  <footer>
+    <p>Quellen: <a href="https://wid.world/country/germany/">World Inequality Database</a> (Anteile an Vermögen und Einkommen), <a href="https://data.ecb.europa.eu/data/datasets/DWA">Europäische Zentralbank</a> (Vermögen der Haushalte), <a href="https://ec.europa.eu/eurostat">Eurostat</a> (Haushaltsbefragung), <a href="https://www.destatis.de/DE/Themen/Staat/Steuern/Unternehmenssteuern/_inhalt.html">Statistisches Bundesamt</a> (Körperschaftsteuerstatistik), <a href="https://www.bundesbank.de/de/statistiken/unternehmen-und-private-haushalte/unternehmensabschluesse">Deutsche Bundesbank</a> (Jahresabschlüsse). <span id="stand"></span></p>
+    <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

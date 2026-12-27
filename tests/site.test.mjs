@@ -14,10 +14,10 @@ test("every page has the same menu and allows no foreign sources", () => {
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
   const tabs = (html) => [...html.match(/<div class="switch tabs">[\s\S]*?<\/div>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  for (const page of ["wirtschaft.html", "staat.html", "rente.html"]) { // the three pages of "Wirtschaft"
+  for (const page of ["wirtschaft.html", "verteilung.html", "staat.html", "rente.html"]) { // the pages of "Wirtschaft"
     const html = read(page);
     assert.deepEqual(menu(html), menu(read("wirtschaft.html")), page);
-    assert.deepEqual(tabs(html), ["wirtschaft.html", "staat.html", "rente.html"], page);
+    assert.deepEqual(tabs(html), ["wirtschaft.html", "verteilung.html", "staat.html", "rente.html"], page);
     assert.match(html, new RegExp(`href="${page}" aria-current="page"`), page);
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
@@ -25,7 +25,7 @@ test("every page has the same menu and allows no foreign sources", () => {
 
 test("every chart has a short explanation", () => {
   const charts = {
-    "wirtschaft.html": ["income", "shares", "sizes", "growth", "labour"], "rente.html": ["people", "long", "share"],
+    "wirtschaft.html": ["income", "costs", "shares", "long", "share", "growth", "labour"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
     "staat.html": ["totals", "spending", "revenue", "investment", "whale", "debt-trend", "debt-ranking", "debt-country-chart"],
   };
   for (const [page, ids] of Object.entries(charts)) {
@@ -64,6 +64,13 @@ test("axes: enough decimals for every step, round years", async () => {
   assert.deepEqual(shown(years(2015, 2025), 6), ["2015", "2017", "2019", "2021", "2023", "2025"]);
   assert.deepEqual(shown(years(2015, 2025), 12), years(2015, 2025));
   assert.deepEqual(shown(["1", "2", "3", "4"], 2), ["1", "3"]);
+});
+
+test("changes in percent have a sign, zero has none", async () => {
+  globalThis.document ??= {};
+  const { change, signed } = await import("../public/js/common.js");
+  assert.deepEqual([0, 7.2, -8.7].map((v) => change(v)), ["0\u00a0%", "+7\u00a0%", "−9\u00a0%"]);
+  assert.equal(signed(-0.2, 0), "±0");
 });
 
 test("smooth lines pass through every value and never beyond", async () => {

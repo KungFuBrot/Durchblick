@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c11">
   <title>Durchblick: Rente und Generationen</title>
-  <meta name="description" content="Wie viele Ältere und Kinder auf die Menschen im Erwerbsalter kommen und wie sich Wirtschaft, Löhne und Renten seit 1970 entwickelt haben.">
+  <meta name="description" content="Wie viele Ältere und Kinder auf die Menschen im Erwerbsalter kommen, bis 2070, und zwei Sichten auf die Rente.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -22,9 +22,9 @@
     <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
   </div></header>
   <main id="inhalt">
-    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="staat.html">Staat und Steuern</a><a href="rente.html" aria-current="page">Rente</a></div>
+    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="verteilung.html">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html" aria-current="page">Rente</a></div>
     <h1>Wer versorgt wen?</h1>
-    <p class="lead">Wie viele Kinder und Ältere auf die Menschen im Erwerbsalter kommen, und was aus Wirtschaft, Löhnen und Renten seit 1970 geworden ist.</p>
+    <p class="lead">Wie viele Kinder und Ältere auf die Menschen im Erwerbsalter kommen, und was das für die Rente heißt.</p>
     <p class="card error" id="error" hidden></p>
 
     <section class="card" aria-labelledby="h-people">
@@ -40,33 +40,6 @@
         <p>Die Zahlen vor 1990 gelten für West- und Ostdeutschland zusammen.</p>
       </details>
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="people-table"></div></details>
-    </section>
-
-    <section class="card" aria-labelledby="h-long">
-      <div class="section-head"><h2 id="h-long">Wirtschaft, Löhne und Renten seit 1970</h2><p>Jahr 1970 = 100, nach Abzug der Inflation.</p></div>
-      <div class="switch" id="long-mode" role="group" aria-label="Wirtschaftsleistung"><button type="button" value="person" aria-pressed="true">Wirtschaft je Einwohner</button><button type="button" value="worker" aria-pressed="false">Je Erwerbstätigen</button></div>
-      <div id="long"></div>
-      <p class="reading" id="long-text"></p>
-      <details><summary>Was genau verglichen wird</summary>
-        <p><b>Wirtschaftsleistung:</b> Bruttoinlandsprodukt, geteilt durch alle Einwohner oder durch alle, die arbeiten.</p>
-        <p><b>Löhne:</b> Bruttolöhne je Arbeitnehmer, einschließlich Teilzeit.</p>
-        <p><b>Rente:</b> Standardrente, also die Bruttorente nach 45 Jahren mit Durchschnittslohn. Seit 1991 gerechnet mit dem Rentenwert (bis 2022 West). Tatsächliche Renten sind oft niedriger, weil viele kürzer eingezahlt haben.</p>
-        <p><b>West und Ost:</b> bis 1991 Westdeutschland, danach ganz Deutschland. Die Reihen sind so verbunden, dass die Einheit selbst keinen Sprung macht.</p>
-        <p><b>Inflation:</b> Löhne und Renten sind durch die Verbraucherpreise geteilt, die Wirtschaftsleistung durch die Preise aller Waren und Dienste.</p>
-      </details>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="long-table"></div></details>
-    </section>
-
-    <section class="card" aria-labelledby="h-share">
-      <div class="section-head"><h2 id="h-share">Welcher Teil geht an die Beschäftigten?</h2><p>Anteil der Arbeitseinkommen an der Wirtschaftsleistung in Prozent.</p></div>
-      <div id="share"></div>
-      <p class="reading" id="share-text"></p>
-      <details><summary>Was genau gezählt wird</summary>
-        <p><b>Arbeitseinkommen:</b> Löhne einschließlich der Sozialbeiträge der Arbeitgeber. Für Selbstständige ist der Durchschnittslohn angesetzt, damit der Wandel von Selbstständigen zu Angestellten das Bild nicht verzerrt.</p>
-        <p><b>Der Rest:</b> Gewinne, Zinsen, Mieten und der Verschleiß von Maschinen und Gebäuden.</p>
-        <p><b>Bis 1990</b> Westdeutschland, danach ganz Deutschland.</p>
-      </details>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="share-table"></div></details>
     </section>
 
     <section class="card" aria-labelledby="h-views">
@@ -89,8 +62,9 @@
           </ul>
           <a href="https://www.sachverstaendigenrat-wirtschaft.de/fileadmin/dateiablage/gutachten/jg202324/JG202324_Kapitel_5.pdf" target="_blank" rel="noopener noreferrer">Zum Gutachten (PDF)</a></div>
       </div>
-      <h3>Was die Zahlen auf dieser Seite dazu sagen</h3>
+      <h3>Was die Zahlen dazu sagen</h3>
       <ul class="reasons" id="facts"></ul>
+      <p class="small">Löhne, Renten und Wirtschaft seit 1970 stehen unter <a href="wirtschaft.html#h-long">Einkommen und Arbeit</a>.</p>
     </section>
   </main>
   <footer>

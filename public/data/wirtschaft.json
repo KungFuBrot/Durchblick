@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-27T15:16:06Z",
+ "generated_at": "2026-12-27T16:03:38Z",
  "checked": "2026-12-27",
  "growth": [
   {
@@ -1273,6 +1273,7 @@
    "pensions": 100.0,
    "profits": 100.0,
    "profits_world": 100.0,
+   "turnover": 100.0,
    "prices": 100.0
   },
   {
@@ -1281,6 +1282,7 @@
    "pensions": 103.2,
    "profits": 103.1,
    "profits_world": 107.8,
+   "turnover": 100.8,
    "prices": 100.4
   },
   {
@@ -1289,6 +1291,7 @@
    "pensions": 106.3,
    "profits": 106.0,
    "profits_world": 108.6,
+   "turnover": 104.6,
    "prices": 102.1
   },
   {
@@ -1297,6 +1300,7 @@
    "pensions": 109.1,
    "profits": 100.0,
    "profits_world": 111.9,
+   "turnover": 107.7,
    "prices": 104.0
   },
   {
@@ -1305,6 +1309,7 @@
    "pensions": 112.6,
    "profits": 93.9,
    "profits_world": 105.9,
+   "turnover": 109.0,
    "prices": 105.5
   },
   {
@@ -1313,6 +1318,7 @@
    "pensions": 116.3,
    "profits": 88.0,
    "profits_world": 90.3,
+   "turnover": 105.5,
    "prices": 105.8
   },
   {
@@ -1321,6 +1327,7 @@
    "pensions": 118.3,
    "profits": 112.2,
    "profits_world": 121.2,
+   "turnover": 115.3,
    "prices": 109.2
   },
   {
@@ -1329,6 +1336,7 @@
    "pensions": 121.4,
    "profits": 110.6,
    "profits_world": 122.2,
+   "turnover": 130.9,
    "prices": 118.7
   },
   {
@@ -1337,6 +1345,7 @@
    "pensions": 127.3,
    "profits": 124.7,
    "profits_world": 134.3,
+   "turnover": 135.0,
    "prices": 125.9
   },
   {
@@ -1345,6 +1354,7 @@
    "pensions": 133.0,
    "profits": 108.8,
    "profits_world": 121.7,
+   "turnover": 137.0,
    "prices": 129.0
   },
   {
@@ -1353,9 +1363,97 @@
    "pensions": 138.6,
    "profits": 105.0,
    "profits_world": 120.4,
+   "turnover": 139.9,
    "prices": 131.9
   }
  ],
+ "income_billion": [
+  {
+   "period": "2015",
+   "wages": 1314.6,
+   "profits": 475.9,
+   "pensions": 314.2,
+   "employees": 38.72
+  },
+  {
+   "period": "2016",
+   "wages": 1369.6,
+   "profits": 521.0,
+   "pensions": 326.6,
+   "employees": 39.33
+  },
+  {
+   "period": "2017",
+   "wages": 1431.5,
+   "profits": 534.0,
+   "pensions": 341.8,
+   "employees": 40.0
+  },
+  {
+   "period": "2018",
+   "wages": 1503.2,
+   "profits": 559.0,
+   "pensions": 353.7,
+   "employees": 40.65
+  },
+  {
+   "period": "2019",
+   "wages": 1569.1,
+   "profits": 535.2,
+   "pensions": 373.4,
+   "employees": 41.15
+  },
+  {
+   "period": "2020",
+   "wages": 1557.4,
+   "profits": 454.2,
+   "pensions": 389.3,
+   "employees": 40.93
+  },
+  {
+   "period": "2021",
+   "wages": 1615.8,
+   "profits": 612.3,
+   "pensions": 400.6,
+   "employees": 41.1
+  },
+  {
+   "period": "2022",
+   "wages": 1713.2,
+   "profits": 626.7,
+   "pensions": 415.8,
+   "employees": 41.74
+  },
+  {
+   "period": "2023",
+   "wages": 1840.5,
+   "profits": 694.8,
+   "pensions": 439.0,
+   "employees": 42.1
+  },
+  {
+   "period": "2024",
+   "wages": 1941.5,
+   "profits": 631.3,
+   "pensions": 470.9,
+   "employees": 42.22
+  },
+  {
+   "period": "2025",
+   "wages": 2026.5,
+   "profits": 624.5,
+   "pensions": null,
+   "employees": 42.21
+  }
+ ],
+ "turnover_split": {
+  "year": 2025,
+  "turnover": 6447.6,
+  "purchases": 57.4,
+  "wages": 27.7,
+  "wear": 7.7,
+  "profit": 7.2
+ },
  "gdp_years": [
   {
    "period": "2015",

@@ -168,6 +168,14 @@ th { color: var(--muted); font-weight: 600; }
 .tile .label { color: var(--muted); font-size: 0.89rem; }
 .tile .value { margin: 3px 0 2px; font-size: 1.85rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
 .tile .note { color: var(--muted); font-size: 0.84rem; }
+.split-row + .split-row { margin-top: 16px; }
+.split-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-bottom: 6px; font-size: 0.93rem; }
+.split-head b { font-weight: 600; }
+.split-head .ends { display: flex; gap: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.split-head .ends span { display: flex; align-items: center; gap: 6px; }
+.split { display: flex; gap: 2px; height: 40px; border-radius: 6px; overflow: hidden; }
+.split i { display: grid; place-items: center; flex: 0 1 0; min-width: 3px; overflow: hidden; color: #fff; font-size: 0.88rem; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.split .end { color: #0a0c11; }
 .chart { position: relative; margin-top: 6px; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }

@@ -508,6 +508,8 @@ def update_economy(previous: dict | None) -> dict:
         "inflation": [{"period": k, "value": v} for k, v in raw["inflation"].items()],
         "income": [{"period": q, **{k: s[q] for k, s in income.items()}} for q in quarters],
         "income_years": income_years({k[5:]: v for k, v in raw.items() if k.startswith("year_")}, pension_file["values"]),
+        "income_billion": income_billion({k[5:]: v for k, v in raw.items() if k.startswith("year_")}),
+        "turnover_split": turnover_split({k[5:]: v for k, v in raw.items() if k.startswith("year_")}),
         "gdp_years": gdp_years(raw["year_gdp"]),
         "pension_value": pension_file["values"],
         "labour": [{"period": m["month"], "unemployed": m["unemployed"], "vacancies": m["vacancies"]} for m in months],
@@ -524,18 +526,28 @@ def income_year_jobs() -> dict:
         # households is mostly the rent that home owners save.
         "profits": lambda: eurostat_table("nasa_10_nf_tr", "sector", unit="CP_MEUR", direct="PAID", na_item="B2A3N",
                                           sector=["S11", "S12"], **since),
+        # What the same corporations take in, and what they pay for staff and wear; traders count with their margin only
+        **{name: lambda item=item, direct=direct: eurostat_table("nasa_10_nf_tr", "sector", unit="CP_MEUR", direct=direct, na_item=item, sector=["S11", "S12"], **since)
+           for name, item, direct in (("turnover", "P1", "RECV"), ("pay", "D1", "PAID"), ("wear", "P51C", "RECV"))},
         # Balance of payments: what German companies earn with their subsidiaries abroad, paid out or kept there
         "abroad": lambda: eurostat_table("bop_c6_a", "bop_item", currency="MIO_EUR", sector10="S1", sectpart="S1", partner="WRL_REST",
                                          stk_flow="CRE", bop_item="D4S__D__F5", **since)["D4S__D__F5"],
         "prices": lambda: eurostat_table("prc_hicp_aind", "coicop", unit="INX_A_AVG", coicop="CP00", **since)["CP00"],
+        # Statutory pensions, pensions of civil servants, and those of widows and orphans; published a year later
+        "pensions_paid": lambda: eurostat_table("gov_10a_exp", "cofog99", unit="MIO_EUR", sector="S13", na_item="D62", cofog99=["GF1002", "GF1003"], **since),
         "gdp": lambda: {"person": eurostat_table("nama_10_pc", "unit", na_item="B1GQ", unit="CLV20_EUR_HAB", **since)["CLV20_EUR_HAB"],
                         "total": eurostat_table("nama_10_gdp", "unit", na_item="B1GQ", unit="CLV_I20", **since)["CLV_I20"]},
     }
 
 
+def both_sectors(table: dict) -> dict[int, float]:
+    """Companies and banks together."""
+    return {y: v + table["S12"][y] for y, v in table["S11"].items() if y in table["S12"]}
+
+
 def corporate_profits(surplus: dict, abroad: dict[int, float]) -> tuple[dict[int, float], dict[int, float]]:
     """Profits of all corporations: earned in Germany, and together with those of their subsidiaries abroad."""
-    home = {y: v + surplus["S12"][y] for y, v in surplus["S11"].items() if y in surplus["S12"]}
+    home = both_sectors(surplus)
     return home, {y: v + abroad[y] for y, v in home.items() if y in abroad}
 
 
@@ -543,18 +555,43 @@ def income_years(raw: dict, pension_values: list[dict]) -> list[dict]:
     """Yearly index, 2015 = 100, in current prices. Wages and profits both per employee, so that
     more jobs do not look like higher profits. The pages divide by `prices` for purchasing power."""
     home, world = corporate_profits(raw["profits"], raw["abroad"])
+    turnover = both_sectors(raw["turnover"])
     pensions = pension_by_quarter(pension_values, [f"{y}-Q{q}" for y in raw["wages"] for q in range(1, 5)])
     series = {
         "wages": {y: v / raw["employees"][y] for y, v in raw["wages"].items() if y in raw["employees"]},
         "pensions": {y: sum(pensions[f"{y}-Q{q}"] for q in range(1, 5)) for y in raw["wages"]},
         "profits": {y: v / raw["employees"][y] for y, v in home.items() if y in raw["employees"]},
         "profits_world": {y: v / raw["employees"][y] for y, v in world.items() if y in raw["employees"]},
+        "turnover": {y: v / raw["employees"][y] for y, v in turnover.items() if y in raw["employees"]},
         "prices": raw["prices"],
     }
     years = [y for y in sorted(raw["wages"]) if all(y in s for s in series.values())]
     if years[:1] != [START_YEAR] or len(years) < 10:
         raise FormatError(f"yearly income: only {years}")
     return [{"period": str(y), **{key: round(100 * s[y] / s[START_YEAR], 1) for key, s in series.items()}} for y in years]
+
+
+def income_billion(raw: dict) -> list[dict]:
+    """How large they are: all wages, profits and pensions in billions of euros, in current prices."""
+    world = corporate_profits(raw["profits"], raw["abroad"])[1]
+    paid = raw["pensions_paid"]
+    years = [y for y in sorted(raw["wages"]) if all(y in s for s in (world, raw["employees"], raw["prices"]))]
+    if not all(y in paid["GF1002"] and y in paid["GF1003"] for y in years[:-2]):
+        raise FormatError(f"pensions paid: only {sorted(paid['GF1002'])}")
+    return [{
+        "period": str(y), "wages": round(raw["wages"][y] / 1000, 1), "profits": round(world[y] / 1000, 1),
+        "pensions": round((paid["GF1002"][y] + paid["GF1003"][y]) / 1000, 1) if y in paid["GF1002"] and y in paid["GF1003"] else None,
+        "employees": round(raw["employees"][y] / 1000, 2),
+    } for y in years]
+
+
+def turnover_split(raw: dict) -> dict:
+    """Where the turnover of corporations in Germany goes, in percent. What is left at the end is the profit."""
+    parts = {name: both_sectors(raw[key]) for name, key in (("turnover", "turnover"), ("wages", "pay"), ("wear", "wear"), ("profit", "profits"))}
+    year = max(y for y in parts["turnover"] if all(y in s for s in parts.values()))
+    share = {name: round(parts[name][year] / parts["turnover"][year] * 100, 1) for name in ("wages", "wear", "profit")}
+    # The rest: materials, energy, services, and taxes on production less subsidies
+    return {"year": year, "turnover": round(parts["turnover"][year] / 1000, 1), "purchases": round(100 - sum(share.values()), 1), **share}
 
 
 def gdp_years(raw: dict) -> list[dict]:
@@ -618,6 +655,7 @@ def update_generations(previous: dict | None) -> dict:
         "people": lambda: eurostat_table("nama_10_pe", "na_item", unit="THS_PER", na_item=["EMP_DC", "SAL_DC"], **since),
         # National currency: in CP_MEUR the years before 1999 swing with the exchange rate of the mark
         "accounts": lambda: eurostat_table("nama_10_gdp", "na_item", unit="CP_MNAC", na_item=["B1GQ", "D1", "D11", "D2", "D3"], **since),
+        "national": lambda: eurostat_table("nasa_10_nf_tr", "na_item", unit="CP_MNAC", direct="RECV", sector="S1", na_item=["B2A3N", "B1NQ", "B5N"], **since),
         "prices": lambda: yearly_prices(fetch(BUNDESBANK_PRICES).decode("utf-8-sig")),
     }
     with ThreadPoolExecutor(4) as pool:
@@ -653,12 +691,12 @@ def build_people(ages: dict[str, dict[int, float]], projection: dict) -> dict:
     return result
 
 
-def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, people: dict, accounts: dict, prices: dict) -> dict:
+def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, people: dict, accounts: dict, prices: dict, national: dict) -> dict:
     """Index since 1970 = 100 after inflation, West Germany joined to Germany in 1991; labour share in percent.
 
     Since 1991 the growth of Germany counts, so the union itself makes no jump.
     """
-    old = {key: dict(zip(west["years"], west[key], strict=True)) for key in ("gdp_person", "gdp_worker", "wage", "prices", "labour_share", "pension")}
+    old = {key: dict(zip(west["years"], west[key], strict=True)) for key in ("gdp_person", "gdp_worker", "wage", "prices", "labour_share", "pension", "profit")}
     years = [y for y in sorted(accounts["D11"]) if all(y in s for s in (person, gdp, people["EMP_DC"], people["SAL_DC"], accounts["D1"], accounts["B1GQ"], prices))]
     if years != list(range(LINK_YEAR, years[-1] + 1)) or len(years) < 30:
         raise FormatError(f"long comparison: {years[:1]} to {years[-1:]}")
@@ -671,6 +709,16 @@ def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, 
         "pension": {y: halves[f"{y}-Q1"] + halves[f"{y}-Q3"] for y in years},
     }
     # Pay of the self-employed counts like that of employees; output without taxes on products and production
+    # Profits, interest and rents of the whole economy per employee, after depreciation: the net surplus without
+    # the pay of the self-employed, plus income from abroad less what flows out. Before 1995 from the file.
+    def profit(year: int) -> float:
+        if str(year) in west["profit_germany"]:
+            return west["profit_germany"][str(year)]
+        employees = people["SAL_DC"][year]
+        own_pay = accounts["D1"][year] / employees * (people["EMP_DC"][year] - employees)
+        return (national["B2A3N"][year] - own_pay + national["B5N"][year] - national["B1NQ"][year]) / employees
+
+    new["profit"] = {y: profit(y) for y in years}
     share = {y: 100 * accounts["D1"][y] / people["SAL_DC"][y] * people["EMP_DC"][y] / (accounts["B1GQ"][y] - accounts["D2"][y] + accounts["D3"][y]) for y in years}
     first = west["years"][0]
 
@@ -681,7 +729,7 @@ def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, 
 
     every = [y for y in west["years"] if y < LINK_YEAR] + years
     real = lambda key, y: round(100 * growth(key, y) / (1 if key.startswith("gdp") else growth("prices", y)), 1)  # noqa: E731
-    return {"years": every, **{key: [real(key, y) for y in every] for key in ("gdp_person", "gdp_worker", "wage", "pension")},
+    return {"years": every, **{key: [real(key, y) for y in every] for key in ("gdp_person", "gdp_worker", "wage", "pension", "profit")},
             "labour_share": [round(old["labour_share"][y] if y < LINK_YEAR else share[y], 1) for y in every]}
 
 
