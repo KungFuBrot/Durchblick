@@ -50,7 +50,10 @@ export const longDate = (iso) => parse(iso).toLocaleDateString("de-DE", { day: "
 export const shortDate = (iso) => parse(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
 export const number = (value, digits = 0) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace("-", "−");
-export const signed = (value, digits = 1) => `${value > 0 ? "+" : value < 0 ? "−" : "±"}${number(Math.abs(value), digits)}`;
+export function signed(value, digits = 1) {
+  const text = number(Math.abs(value), digits);
+  return `${!/[1-9]/.test(text) ? "±" : value > 0 ? "+" : "−"}${text}`;
+}
 
 /** Buttons of a switch: calls back with the value of the pressed one, first at once. */
 export function onSwitch(id, change) {

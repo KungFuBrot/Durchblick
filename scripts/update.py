@@ -524,21 +524,31 @@ def income_year_jobs() -> dict:
         # households is mostly the rent that home owners save.
         "profits": lambda: eurostat_table("nasa_10_nf_tr", "sector", unit="CP_MEUR", direct="PAID", na_item="B2A3N",
                                           sector=["S11", "S12"], **since),
+        # Balance of payments: what German companies earn with their subsidiaries abroad, paid out or kept there
+        "abroad": lambda: eurostat_table("bop_c6_a", "bop_item", currency="MIO_EUR", sector10="S1", sectpart="S1", partner="WRL_REST",
+                                         stk_flow="CRE", bop_item="D4S__D__F5", **since)["D4S__D__F5"],
         "prices": lambda: eurostat_table("prc_hicp_aind", "coicop", unit="INX_A_AVG", coicop="CP00", **since)["CP00"],
         "gdp": lambda: {"person": eurostat_table("nama_10_pc", "unit", na_item="B1GQ", unit="CLV20_EUR_HAB", **since)["CLV20_EUR_HAB"],
                         "total": eurostat_table("nama_10_gdp", "unit", na_item="B1GQ", unit="CLV_I20", **since)["CLV_I20"]},
     }
 
 
+def corporate_profits(surplus: dict, abroad: dict[int, float]) -> tuple[dict[int, float], dict[int, float]]:
+    """Profits of all corporations: earned in Germany, and together with those of their subsidiaries abroad."""
+    home = {y: v + surplus["S12"][y] for y, v in surplus["S11"].items() if y in surplus["S12"]}
+    return home, {y: v + abroad[y] for y, v in home.items() if y in abroad}
+
+
 def income_years(raw: dict, pension_values: list[dict]) -> list[dict]:
     """Yearly index, 2015 = 100, in current prices. Wages and profits both per employee, so that
     more jobs do not look like higher profits. The pages divide by `prices` for purchasing power."""
-    profits = {y: raw["profits"]["S11"][y] + raw["profits"]["S12"][y] for y in raw["profits"]["S11"] if y in raw["profits"]["S12"]}
+    home, world = corporate_profits(raw["profits"], raw["abroad"])
     pensions = pension_by_quarter(pension_values, [f"{y}-Q{q}" for y in raw["wages"] for q in range(1, 5)])
     series = {
         "wages": {y: v / raw["employees"][y] for y, v in raw["wages"].items() if y in raw["employees"]},
         "pensions": {y: sum(pensions[f"{y}-Q{q}"] for q in range(1, 5)) for y in raw["wages"]},
-        "profits": {y: v / raw["employees"][y] for y, v in profits.items() if y in raw["employees"]},
+        "profits": {y: v / raw["employees"][y] for y, v in home.items() if y in raw["employees"]},
+        "profits_world": {y: v / raw["employees"][y] for y, v in world.items() if y in raw["employees"]},
         "prices": raw["prices"],
     }
     years = [y for y in sorted(raw["wages"]) if all(y in s for s in series.values())]
@@ -566,26 +576,23 @@ def parse_shares(text: str) -> dict[int, float]:
 
 
 def update_shares(previous: dict | None) -> dict:
-    since = {"sinceTimePeriod": str(START_YEAR)}
-    accounts = {"unit": "CP_MEUR", "direct": "RECV", "sector": ["S11", "S12"], **since}
-    home = eurostat_table("nasa_10_nf_tr", "sector", na_item="B2A3N", **accounts)
-    # Entrepreneurial income: also what companies receive from their subsidiaries, less the interest they pay
-    world = eurostat_table("nasa_10_nf_tr", "sector", na_item="B4N", **accounts)
-    prices = income_year_jobs()["prices"]()
+    jobs = income_year_jobs()
     shares = parse_shares(fetch(f"{OECD_SHARES}?startPeriod={START_YEAR}&format=csvfile").decode("utf-8-sig"))
-    return build_shares(home, world, prices, shares)
+    return build_shares(jobs["profits"](), jobs["abroad"](), jobs["prices"](), shares)
 
 
-def build_shares(home: dict, world: dict, prices: dict[int, float], shares: dict[int, float]) -> dict:
-    """Index, 2015 = 100, in current prices. Profits of all corporations together, not per employee."""
-    series = {
-        "shares": shares, "prices": prices,
-        **{name: {y: v + table["S12"][y] for y, v in table["S11"].items() if y in table["S12"]} for name, table in (("home", home), ("world", world))},
-    }
+def build_shares(surplus: dict, abroad: dict[int, float], prices: dict[int, float], shares: dict[int, float]) -> dict:
+    """Index, 2015 = 100, in current prices. Profits of all corporations together, not per employee.
+    `home_billion` and `abroad_billion` are the same profits in billions of euros."""
+    home, world = corporate_profits(surplus, abroad)
+    series = {"shares": shares, "prices": prices, "home": home, "world": world}
     years = [y for y in sorted(shares) if y >= START_YEAR and all(y in s for s in series.values())]
     if years[:1] != [START_YEAR] or len(years) < 10:
         raise FormatError(f"shares and profits: only {years}")
-    return {"years": years, **{name: [round(100 * s[y] / s[START_YEAR], 1) for y in years] for name, s in series.items()}}
+    return {
+        "years": years, **{name: [round(100 * s[y] / s[START_YEAR], 1) for y in years] for name, s in series.items()},
+        "home_billion": [round(home[y] / 1000, 1) for y in years], "abroad_billion": [round(abroad[y] / 1000, 1) for y in years],
+    }
 
 
 # ---------------------------------------------------------------- generations and pensions

@@ -149,7 +149,7 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
         root.append(svg("path", { d: smoothPath(rows.slice(cut).map((r, i) => [x(cut + i), y(r[s.key])])), fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
       }
       const d = runs.map(smoothPath).join("");
-      if (series.length <= 2) { // with many lines the washes would mix into a murky colour
+      if (zero && series.length <= 2) { // an area only means something above zero, and many of them mix into a murky colour
         const id = `wash${++gradients}`;
         root.append(svg("defs", {}, svg("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 },
           svg("stop", { offset: 0, "stop-color": s.color, "stop-opacity": 0.28 }), svg("stop", { offset: 1, "stop-color": s.color, "stop-opacity": 0 }))));

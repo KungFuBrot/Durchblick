@@ -196,10 +196,13 @@ void main() {
     final d = data((_) async => http.Response('', 404));
     await d.loadLocal();
     final e = d.economy;
-    for (final key in ['wages', 'profits', 'pensions']) {
+    for (final key in ['wages', 'profits', 'profits_world', 'pensions']) {
       expect(e.realIncome(key).first, 100);
       expect(e.realIncome(key).last, lessThan(e.incomeYears.last(key)));
     }
+    final s = d.shares;
+    expect(s.profits.last, closeTo((s.home.last + s.abroad.last) / (s.home.first + s.abroad.first) * 100, 0.1));
+    expect(s.abroadShare(s.years.length - 1), inInclusiveRange(10, 40));
     expect(d.profits.small.last, inInclusiveRange(1, 15));
     expect(d.burden.taxes['vat']!.first, greaterThan(d.burden.taxes['vat']!.last));
   });

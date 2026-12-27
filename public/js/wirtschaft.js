@@ -14,7 +14,7 @@ const same = (p) => p;
 function incomeSection(years) {
   const last = years.at(-1);
   const LINES = [
-    { key: "wages", name: "Löhne", color: "var(--s1)" }, { key: "profits", name: "Gewinne im Inland", color: "var(--s2)" }, { key: "pensions", name: "Renten", color: "var(--s3)" },
+    { key: "wages", name: "Löhne", color: "var(--s1)" }, { key: "profits_world", name: "Gewinne", color: "var(--s2)" }, { key: "pensions", name: "Renten", color: "var(--s3)" },
   ];
   onSwitch("income-mode", (mode) => {
     const real = mode === "real";
@@ -23,33 +23,33 @@ function incomeSection(years) {
       rows: years.map((r) => ({ period: r.period, prices: r.prices, ...Object.fromEntries(LINES.map(({ key }) => [key, value(r, key)])) })),
       series: real ? LINES : [...LINES, { key: "prices", name: "Preise", color: "var(--s4)" }],
       title: `Liniendiagramm: Löhne, Gewinne und Renten ${real ? "nach Abzug der Inflation" : "und Preise"}, Jahr 2015 gleich 100`,
-      format: (v) => number(v, 1), label: same, yearOf: same, shortNames: { profits: "Gewinne" },
+      format: (v) => number(v, 1), label: same, yearOf: same,
     });
     const change = (key) => `${signed(value(last, key) - 100, 0)}\u00a0%`;
-    $("income-note").textContent = real ? "Jahr 2015 = 100, nach Abzug der Inflation. So viel kann man sich davon leisten." : "Jahr 2015 = 100, in Euro und Cent ohne Rücksicht auf die Preise.";
-    $("income-text").textContent = `Von 2015 bis ${last.period}: Löhne ${change("wages")}, Renten ${change("pensions")}, Gewinne im Inland ${change("profits")}`
-      + (real ? ", jeweils nach Abzug der Inflation. Gewinne schwanken von Jahr zu Jahr stark. Warum der DAX trotzdem steigt, zeigt das nächste Bild." : `. Die Preise stiegen um ${number(last.prices - 100)}\u00a0%.`);
+    $("income-note").textContent = real ? "Jahr 2015 = 100, nach Abzug der Inflation. So viel kann man sich davon leisten. Gewinne im In- und Ausland." : "Jahr 2015 = 100, in Euro und Cent ohne Rücksicht auf die Preise. Gewinne im In- und Ausland.";
+    $("income-text").textContent = `Von 2015 bis ${last.period}: Löhne ${change("wages")}, Renten ${change("pensions")}, Gewinne ${change("profits_world")}`
+      + (real ? `, jeweils nach Abzug der Inflation. Zählt man nur die Gewinne im Inland, sind es ${change("profits")}. Gewinne schwanken von Jahr zu Jahr stark. Warum der DAX trotzdem steigt, zeigt das nächste Bild.`
+        : `. Die Preise stiegen um ${number(last.prices - 100)}\u00a0%.`);
   });
 }
 
 function sharesSection(data) {
   const last = data.years.length - 1;
-  const LINES = [
-    { key: "shares", name: "Aktienkurse", color: "var(--s1)" }, { key: "world", name: "Gewinne mit Ausland", color: "var(--s3)" },
-    { key: "home", name: "Gewinne im Inland", color: "var(--s2)" },
-  ];
+  const LINES = [{ key: "shares", name: "Aktienkurse", color: "var(--s1)" }, { key: "world", name: "Gewinne", color: "var(--s2)" }];
+  const [home, abroad] = [data.home_billion, data.abroad_billion];
+  const share = (i) => `${number((abroad[i] / (home[i] + abroad[i])) * 100)}\u00a0%`;
   onSwitch("shares-mode", (mode) => {
     const real = mode === "real";
     const value = (key, i) => (real ? (data[key][i] / data.prices[i]) * 100 : data[key][i]);
     panel("shares", {
       rows: data.years.map((y, i) => ({ period: String(y), ...Object.fromEntries(LINES.map(({ key }) => [key, value(key, i)])) })), series: LINES,
       title: `Liniendiagramm: deutsche Aktienkurse und Gewinne ${real ? "nach Abzug der Inflation" : "in Euro"}, Jahr 2015 gleich 100`,
-      format: (v) => number(v, 1), label: same, yearOf: same, shortNames: { shares: "Aktien", world: "mit Ausland", home: "Inland" },
+      format: (v) => number(v, 1), label: same, yearOf: same, shortNames: { shares: "Aktien" },
     });
     const change = (key) => `${signed(value(key, last) - 100, 0)}\u00a0%`;
-    $("shares-note").textContent = `Jahr 2015 = 100, ${real ? "nach Abzug der Inflation" : "ohne Rücksicht auf die Preise"}. Aktienkurse ohne Dividenden, Gewinne aller Kapitalgesellschaften zusammen.`;
-    $("shares-text").textContent = `Von 2015 bis ${data.years[last]}: Aktienkurse ${change("shares")}, Gewinne im Inland ${change("home")}, Gewinne mit Auslandsgeschäft ${change("world")}. `
-      + (real ? "Ohne Inflation und Dividenden sind Aktien also viel weniger gestiegen als der DAX. Und mit dem Auslandsgeschäft stehen die Gewinne besser da als im Inland allein."
+    $("shares-note").textContent = `Jahr 2015 = 100, ${real ? "nach Abzug der Inflation" : "ohne Rücksicht auf die Preise"}. Aktienkurse ohne Dividenden, Gewinne aller Kapitalgesellschaften im In- und Ausland.`;
+    $("shares-text").textContent = `Von 2015 bis ${data.years[last]}: Aktienkurse ${change("shares")}, Gewinne ${change("world")}. `
+      + (real ? `Ohne Inflation und Dividenden sind Aktien also viel weniger gestiegen als der DAX. ${data.years[last]} verdienten die Unternehmen ${number(home[last])}\u00a0Mrd.\u00a0€ im Inland und ${number(abroad[last])}\u00a0Mrd.\u00a0€ im Ausland. Der Anteil des Auslands stieg seit 2015 von ${share(0)} auf ${share(last)}.`
         : `Die Preise stiegen um ${number(data.prices[last] - 100)}\u00a0%. Erst wenn man sie abzieht, sieht man, was wirklich dazukam.`);
   });
 }

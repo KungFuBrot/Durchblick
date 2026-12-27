@@ -183,9 +183,9 @@ class IncomeYears(unittest.TestCase):
         years = range(2015, 2026)
         flat = {y: 100.0 for y in years}
         double = {y: 100.0 if y == 2015 else 200.0 for y in years}
-        raw = {"wages": double, "employees": double, "profits": {"S11": double, "S12": double}, "prices": flat}
+        raw = {"wages": double, "employees": double, "profits": {"S11": double, "S12": double}, "abroad": double, "prices": flat}
         last = u.income_years(raw, [{"from": "2014-07-01", "euro": 30.0}])[-1]
-        self.assertEqual(last, {"period": "2025", "wages": 100.0, "pensions": 100.0, "profits": 100.0, "prices": 100.0})
+        self.assertEqual(last, {"period": "2025", "wages": 100.0, "pensions": 100.0, "profits": 100.0, "profits_world": 100.0, "prices": 100.0})
 
 
 class Shares(unittest.TestCase):
@@ -196,12 +196,19 @@ class Shares(unittest.TestCase):
         with self.assertRaises(u.FormatError):
             u.parse_shares(self.CSV.replace("DEU,A", "DEU,Q"))
 
-    def test_profits_of_companies_and_banks_are_added(self):
+    def test_profits_of_companies_banks_and_subsidiaries_abroad_are_added(self):
         years = range(2015, 2026)
-        flat = {y: 100.0 for y in years}
-        rising = {y: 100.0 if y == 2015 else 300.0 for y in years}
-        data = u.build_shares({"S11": flat, "S12": rising}, {"S11": flat, "S12": flat}, flat, u.parse_shares(self.CSV))
-        self.assertEqual((data["years"][-1], data["home"][-1], data["world"][-1], data["shares"][-1]), (2025, 200.0, 100.0, 110.0))
+        flat = {y: 1000.0 for y in years}
+        rising = {y: 1000.0 if y == 2015 else 3000.0 for y in years}
+        abroad = {y: 2000.0 if y == 2015 else 6000.0 for y in years}
+        data = u.build_shares({"S11": flat, "S12": rising}, abroad, flat, u.parse_shares(self.CSV))
+        self.assertEqual((data["years"][-1], data["home"][-1], data["world"][-1], data["shares"][-1]), (2025, 200.0, 250.0, 110.0))
+        self.assertEqual((data["home_billion"][-1], data["abroad_billion"][-1]), (4.0, 6.0))
+
+    def test_a_year_without_figures_from_abroad_is_left_out(self):
+        flat = {y: 1000.0 for y in range(2015, 2026)}
+        short = {y: 1000.0 for y in range(2015, 2025)}
+        self.assertEqual(u.build_shares({"S11": flat, "S12": flat}, short, flat, u.parse_shares(self.CSV))["years"][-1], 2024)
 
 
 class GenerationsTest(unittest.TestCase):
@@ -351,8 +358,16 @@ class PublishedData(unittest.TestCase):
         data = self.load("boerse")
         real = {key: data[key][-1] / data["prices"][-1] * 100 for key in ("shares", "home", "world")}
         self.assertEqual((data["years"][0], data["shares"][0], data["home"][0], data["world"][0]), (2015, 100, 100, 100))
-        self.assertGreater(real["world"], real["home"])
+        self.assertLess(data["world"][-1], 228 * 0.75)                   # the DAX rose "far more than profits"
         self.assertLess(real["shares"], 228 / data["prices"][-1] * 100)  # "far less than the DAX", which gained 128 %
+        abroad = [a / (a + h) for a, h in zip(data["abroad_billion"], data["home_billion"], strict=True)]
+        self.assertGreater(abroad[-1], abroad[0] * 1.3)                  # "risen far more than here"
+        self.assertTrue(all(0.1 < share < 0.4 for share in abroad), abroad)
+        for i, index in enumerate(data["world"]):
+            total = lambda n: data["home_billion"][n] + data["abroad_billion"][n]  # noqa: E731
+            self.assertAlmostEqual(total(i) / total(0) * 100, index, delta=0.1)
+        years = self.load("wirtschaft")["income_years"]
+        self.assertLess(years[-1]["profits_world"], data["world"][years.index(years[-1])])  # "therefore lower": per employee
 
     def test_debt(self):
         data = self.load("schulden")
@@ -376,7 +391,7 @@ class PublishedData(unittest.TestCase):
                 self.assertTrue(80 < row[key] < 250, row)
         years = data["income_years"]
         self.assertEqual((years[0]["period"], years[0]["wages"], years[0]["profits"]), ("2015", 100, 100))
-        self.assertTrue(all(60 < row[key] < 250 for row in years for key in ("wages", "profits", "pensions", "prices")))
+        self.assertTrue(all(60 < row[key] < 250 for row in years for key in ("wages", "profits", "profits_world", "pensions", "prices")))
         self.assertLess(data["gdp_years"][-1]["person"], data["gdp_years"][-1]["total"])
         for row in data["labour"]:
             self.assertTrue(row["unemployed"] > 1_000_000 and row["vacancies"] > 100_000, row)

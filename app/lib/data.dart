@@ -248,7 +248,7 @@ class Economy {
     : growth = Series.fromRows(j['growth'], ['value']),
       inflation = Series.fromRows(j['inflation'], ['value']),
       income = Series.fromRows(j['income'], ['wages', 'profits', 'pensions', 'prices']),
-      incomeYears = Series.fromRows(j['income_years'], ['wages', 'profits', 'pensions', 'prices']),
+      incomeYears = Series.fromRows(j['income_years'], ['wages', 'profits', 'profits_world', 'pensions', 'prices']),
       gdpYears = Series.fromRows(j['gdp_years'], ['total', 'person']),
       allVacancies = Series.fromRows(j['all_vacancies'], ['value']),
       labour = Series.fromRows(j['labour'], ['unemployed', 'vacancies']);
@@ -259,7 +259,8 @@ class Economy {
   final Series income;
 
   /// Whole years, 2015 = 100, in current prices; wages and profits per employee, profits after
-  /// depreciation. Divided by `prices` they show purchasing power.
+  /// depreciation: `profits` earned in Germany, `profits_world` with those of subsidiaries abroad.
+  /// Divided by `prices` they show purchasing power.
   final Series incomeYears;
 
   /// GDP after inflation, 2015 = 100: `total` and per `person`.
@@ -287,14 +288,26 @@ List<double> _all(Object? list) => [for (final v in list! as List) (v as num).to
 
 /// Share prices and profits of all corporations, 2015 = 100, in current prices.
 class Shares {
-  Shares.fromJson(Json j) : years = [for (final y in j['years'] as List) '$y'], shares = _all(j['shares']), home = _all(j['home']), world = _all(j['world']), prices = _all(j['prices']) {
-    if ([shares, home, world, prices].any((v) => v.length != years.length)) throw const FormatException('shares: lengths differ');
+  Shares.fromJson(Json j)
+    : years = [for (final y in j['years'] as List) '$y'],
+      shares = _all(j['shares']),
+      profits = _all(j['world']),
+      prices = _all(j['prices']),
+      home = _all(j['home_billion']),
+      abroad = _all(j['abroad_billion']) {
+    if ([shares, profits, prices, home, abroad].any((v) => v.length != years.length)) throw const FormatException('shares: lengths differ');
   }
 
   final List<String> years;
 
-  /// Without dividends; profits earned in Germany; profits including income from abroad; consumer prices.
-  final List<double> shares, home, world, prices;
+  /// Share prices without dividends; profits earned in Germany and abroad; consumer prices.
+  final List<double> shares, profits, prices;
+
+  /// The same profits in billions of euros.
+  final List<double> home, abroad;
+
+  /// Part of the profits that comes from abroad, in percent.
+  double abroadShare(int i) => abroad[i] / (home[i] + abroad[i]) * 100;
 
   List<double> real(List<double> values) => [for (final (i, v) in values.indexed) v / prices[i] * 100];
 }

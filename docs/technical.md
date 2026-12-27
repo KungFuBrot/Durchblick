@@ -10,12 +10,13 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | News, sessions | Bundestag RSS `hib.rss`, `tagesordnungen.rss` | Latest 15 entries each, title and short text with link |
 | GDP, wages, profits, employees | Eurostat `namq_10_gdp`, `namq_10_pe` | Wages and profits exist only unadjusted, hence four-quarter sums |
 | Yearly wages, net profits, GDP per person | Eurostat `nama_10_gdp`, `nama_10_pe`, `nama_10_pc`, `nasa_10_nf_tr`, `prc_hicp_aind` | For the comparison after inflation |
+| Profits of subsidiaries abroad | Eurostat `bop_c6_a`, item `D4S__D__F5`, credits | Balance of payments: income on equity from direct investment, dividends plus earnings kept abroad. The reinvested part equals D43 of the national accounts |
 | Profits by company size | Bundesbank, extrapolated annual accounts, sheets GK1 and GK2 | By hand once a year with `scripts/import_profits.py`; the address of the file changes with every edition |
 | State budget | Eurostat `gov_10a_exp` (purposes), `gov_10a_taxag` (taxes), `gov_10a_main` (totals, investment) | Purposes are published a year later than totals |
 | Tax burden by income | DIW Berlin, Politikberatung kompakt 114, table 4-11 | Typed in, figures for 2015; no newer study publishes this table |
 | All vacancies | Eurostat `jvs_q_nace2` | Survey, so including those not reported to the employment agency |
 | Prices | Eurostat `prc_hicp_minr` | `coicop18=TOTAL` |
-| Shares and profits | OECD `DF_FINMARK` (German share prices, yearly average, without dividends), Eurostat `nasa_10_nf_tr` | Explains why the DAX rises while profits in Germany fall |
+| Shares and profits | OECD `DF_FINMARK` (German share prices, yearly average, without dividends), Eurostat `nasa_10_nf_tr` | Explains why the DAX rises far more than profits |
 | Population by age | Eurostat `demo_pjan`, `DE_TOT` | With East Germany from 1960 on; 1 January counts as the end of the year before |
 | Population projection | Federal Statistical Office, 16th coordinated projection, variant 2 | By hand every three to four years with `scripts/import_projection.py`, stored in `data/bevoelkerung.json` |
 | Output, wages, pensions since 1970 | `data/langzeit.json` until 1991 (sources inside), then Eurostat and Bundesbank `BBDP1` (consumer prices) | |
@@ -29,10 +30,12 @@ Each source group has its own file. If a request fails, the old file stays onlin
 
 ## Calculations
 
-- **Income chart (`income_years`):** index, 2015 = 100, whole years, divided by consumer prices on the pages. Wages = gross wages and salaries (D11) per employee. Profits = **net** operating surplus (B2A3N) of corporations (S11 + S12) per employee. Pensions = pension value in force, West until 2022.
+- **Income chart (`income_years`):** index, 2015 = 100, whole years, divided by consumer prices on the pages. Wages = gross wages and salaries (D11) per employee. `profits_world` = **net** operating surplus (B2A3N) of corporations (S11 + S12) plus the profits of subsidiaries abroad, per employee in Germany; this is the line in the chart. `profits` = the part earned in Germany, named in the text and drawn by app 1.2.0 to 1.3.0. Pensions = pension value in force, West until 2022.
   - Why net and per employee: until 1.1.0 the chart showed the gross surplus of the whole economy (B2A3G). That contains depreciation, which rose by 68 % from 2015 to 2025, and the rent that home owners save, and it grows with every new job. It showed +39 % where the comparable figure is +5 %, before inflation.
 - **`income`** (four-quarter sums, gross surplus) only feeds the real wages tile and apps up to 1.1.0. Remove its profits when those apps are gone.
-- **Shares and profits (`boerse.json`):** index, 2015 = 100, totals and not per employee. `home` = net operating surplus of corporations, `world` = entrepreneurial income (B4N), which adds income received from others, mostly subsidiaries abroad, less interest paid.
+- **Shares and profits (`boerse.json`):** index, 2015 = 100, totals and not per employee. `home` = net operating surplus of corporations, `world` = the same plus the profits of subsidiaries abroad, `home_billion` and `abroad_billion` = both parts in billions of euros.
+  - Until 1.3.0 `world` was entrepreneurial income (B4N). That also contains interest and dividends between German companies, so it was not simply Germany plus abroad. From 2015 to 2025 it rose by 38 %, the sum used now by 31 %, both before inflation.
+  - Profits abroad are after the taxes of the country concerned, those in Germany before interest and taxes. Income from abroad covers all German investors, so also the few private owners of foreign companies.
 - **Generations (`rente.json`):** `people` = young (under 20) and old (from the age limit) per 100 of working age. `long` = index, 1970 = 100, after inflation; West Germany and Germany are joined in 1991, so the union makes no jump. `labour_share` = pay per employee times all people at work, divided by GDP at factor cost, the same as AMECO's adjusted wage share.
   - National accounts before 1999 have to be read in `CP_MNAC`. In `CP_MEUR` Eurostat converts marks at the exchange rate of each year, which made wages look 5 % higher.
   - The pages describe these series in fixed words ("close together", "about the same purchasing power as in 1990"). `test_generations_and_the_sentences_about_them` fails when new data no longer fit them.
@@ -45,6 +48,7 @@ Each source group has its own file. If a request fails, the old file stays onlin
 
 - Every chart has a short explanation below it ("Kurz erklärt", "In short"). Tests in `site.test.mjs` and `app_test.dart` fail when one is missing.
 - Axis labels get as many decimals as their steps need, and year labels stand at round years (`decimals`, `labelledYears` in `chart.js`; `decimalsOf`, `labelledYears` in `charts.dart`).
+- The area below a line is filled only if the axis starts at zero and there are at most two lines.
 - Values after the last known year are dotted (`projected`, `lastKnown`).
 
 ## How votes are read

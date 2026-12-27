@@ -276,17 +276,18 @@ void main() {
     await tab(tester, 2);
     await tapOn(tester, find.text('Löhne, Renten, Gewinne'));
     List<String> lines() => [for (final s in tester.widget<TrendChart>(find.byType(TrendChart).first).series) s.name];
-    expect(lines(), ['Löhne', 'Gewinne im Inland', 'Renten']);
+    expect(lines(), ['Löhne', 'Gewinne', 'Renten']);
+    expect(find.textContaining('nur die Gewinne im Inland'), findsOneWidget);
     await tester.tap(find.text('Mit Inflation'));
     await tester.pumpAndSettle();
-    expect(lines(), ['Löhne', 'Gewinne im Inland', 'Renten', 'Preise']);
+    expect(lines(), ['Löhne', 'Gewinne', 'Renten', 'Preise']);
     await tester.tap(find.text('Klein, groß'));
     await tester.pumpAndSettle();
     expect(lines(), ['Klein und mittel', 'Groß']);
     await tester.tap(find.text('DAX'));
     await tester.pumpAndSettle();
-    expect(lines(), ['Aktienkurse', 'Gewinne mit Ausland', 'Gewinne im Inland']);
-    expect(find.textContaining('Gewinne im Inland −'), findsOneWidget);
+    expect(lines(), ['Aktienkurse', 'Gewinne']);
+    expect(find.textContaining('im Inland und'), findsOneWidget);
     expect(find.text('Kurse sind Erwartungen'), findsOneWidget);
   });
 

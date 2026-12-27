@@ -334,7 +334,7 @@ class ChartPainter extends CustomPainter {
       ..save()
       ..clipRect(Rect.fromLTRB(0, 0, left + (width + right) * drawn, size.height));
     // With many lines the washes would mix into a murky colour.
-    final strength = chart.series.length <= 2 ? 0.26 : 0.0;
+    final strength = chart.fromZero && chart.series.length <= 2 ? 0.26 : 0.0; // an area only means something above zero
     final cut = chart.lastKnown == null ? -1 : chart.periods.indexOf(chart.lastKnown!);
     if (cut >= 0) {
       canvas.drawLine(Offset(x(cut), top), Offset(x(cut), top + height), Paint()..color = Palette.axis);

@@ -283,8 +283,8 @@ class _IncomePageState extends State<_IncomePage> {
     return [
       Text(
         real
-            ? t('Jahr 2015 = 100, nach Abzug der Inflation. So viel kann man sich davon leisten.', 'Year 2015 = 100, after inflation. This is what the money can buy.')
-            : t('Jahr 2015 = 100, ohne Rücksicht auf die Preise', 'Year 2015 = 100, regardless of prices'),
+            ? t('Jahr 2015 = 100, nach Abzug der Inflation. So viel kann man sich davon leisten. Gewinne im In- und Ausland.', 'Year 2015 = 100, after inflation. This is what the money can buy. Profits in Germany and abroad.')
+            : t('Jahr 2015 = 100, ohne Rücksicht auf die Preise. Gewinne im In- und Ausland.', 'Year 2015 = 100, regardless of prices. Profits in Germany and abroad.'),
         style: mutedText,
       ),
       const SizedBox(height: 12),
@@ -293,7 +293,7 @@ class _IncomePageState extends State<_IncomePage> {
           periods: years.periods,
           series: [
             ChartSeries(t('Löhne', 'Wages'), Palette.series[0], line('wages')),
-            ChartSeries(t('Gewinne im Inland', 'Profits in Germany'), Palette.series[1], line('profits')),
+            ChartSeries(t('Gewinne', 'Profits'), Palette.series[1], line('profits_world')),
             ChartSeries(t('Renten', 'Pensions'), Palette.series[2], line('pensions')),
             if (!real) ChartSeries(t('Preise', 'Prices'), Palette.series[3], line('prices')),
           ],
@@ -304,9 +304,9 @@ class _IncomePageState extends State<_IncomePage> {
         ),
       ),
       Explain(
-        t('Von 2015 bis ${years.periods.last}: Löhne ${change('wages')}, Renten ${change('pensions')}, Gewinne im Inland ${change('profits')}', 'From 2015 to ${years.periods.last}: wages ${change('wages')}, pensions ${change('pensions')}, profits in Germany ${change('profits')}') +
+        t('Von 2015 bis ${years.periods.last}: Löhne ${change('wages')}, Renten ${change('pensions')}, Gewinne ${change('profits_world')}', 'From 2015 to ${years.periods.last}: wages ${change('wages')}, pensions ${change('pensions')}, profits ${change('profits_world')}') +
             (real
-                ? t(', jeweils nach Abzug der Inflation. Gewinne schwanken von Jahr zu Jahr stark. Warum der DAX trotzdem steigt, steht unter „DAX“.', ', each after inflation. Profits vary a lot from year to year. Why the DAX rises all the same is explained under “DAX”.')
+                ? t(', jeweils nach Abzug der Inflation. Zählt man nur die Gewinne im Inland, sind es ${change('profits')}. Gewinne schwanken von Jahr zu Jahr stark. Warum der DAX trotzdem steigt, steht unter „DAX“.', ', each after inflation. Counting only profits in Germany, it is ${change('profits')}. Profits vary a lot from year to year. Why the DAX rises all the same is explained under “DAX”.')
                 : t('. Die Preise stiegen um ${t.percent(line('prices').last! - 100, 0)}.', '. Prices rose by ${t.percent(line('prices').last! - 100, 0)}.')),
       ),
       Details([
@@ -321,9 +321,18 @@ class _IncomePageState extends State<_IncomePage> {
               'The current pension value, that is the value of one pension point (until 2022 for western Germany). It shows the yearly adjustment, not the size of individual pensions.'),
         ),
         (
-          t('Gewinne', 'Profits'),
-          t('Nur das, was Unternehmen in Deutschland verdienen: Überschuss der Kapitalgesellschaften nach Abschreibungen, vor Zinsen und Steuern, umgerechnet je Arbeitnehmer. Nur so sind Löhne und Gewinne vergleichbar, denn es gibt heute mehr Beschäftigte als 2015. Abschreibungen sind der Verschleiß von Maschinen und Gebäuden, und der ist stark im Preis gestiegen.',
-              'Only what companies earn in Germany: surplus of corporations after depreciation, before interest and taxes, per employee. Only then can wages and profits be compared, because there are more employees today than in 2015. Depreciation is the wear of machines and buildings, and its price has risen a lot.'),
+          t('Gewinne im Inland', 'Profits in Germany'),
+          t('Überschuss der Kapitalgesellschaften in Deutschland nach Abschreibungen, vor Zinsen und Steuern. Abschreibungen sind der Verschleiß von Maschinen und Gebäuden, und der ist stark im Preis gestiegen.',
+              'Surplus of corporations in Germany after depreciation, before interest and taxes. Depreciation is the wear of machines and buildings, and its price has risen a lot.'),
+        ),
+        (
+          t('Gewinne im Ausland', 'Profits abroad'),
+          t('Was Töchter deutscher Unternehmen dort nach Steuern verdienen, auch wenn das Geld im Ausland bleibt.', 'What subsidiaries of German companies earn there after taxes, even if the money stays abroad.'),
+        ),
+        (
+          t('Je Arbeitnehmer', 'Per employee'),
+          t('Beides zusammen ist durch die Zahl der Arbeitnehmer in Deutschland geteilt. Nur so sind Löhne und Gewinne vergleichbar, denn es gibt heute mehr Beschäftigte als 2015.',
+              'The sum of both is divided by the number of employees in Germany. Only then can wages and profits be compared, because there are more employees today than in 2015.'),
         ),
         (t('Quellen', 'Sources'), t('Eurostat und Rentenwertbestimmungsverordnungen, eigene Berechnung.', 'Eurostat and the German pension value ordinances, own calculation.')),
       ]),
@@ -332,13 +341,15 @@ class _IncomePageState extends State<_IncomePage> {
 
   List<Widget> _shares(Texts t) {
     final s = widget.shares;
-    final (shares, home, world) = (s.real(s.shares), s.real(s.home), s.real(s.world));
+    final (shares, profits) = (s.real(s.shares), s.real(s.profits));
     String change(List<double> v) => t.signedPercent(v.last - 100, 0);
+    String share(int i) => t.percent(s.abroadShare(i), 0);
+    final (home, abroad) = (t.euroBillions(s.home.last), t.euroBillions(s.abroad.last));
     return [
-      Heading(t('Warum steigt der DAX, wenn die Gewinne sinken?', 'Why does the DAX rise when profits fall?')),
+      Heading(t('Warum steigt der DAX viel stärker als die Gewinne?', 'Why does the DAX rise far more than profits?')),
       const SizedBox(height: 4),
       Text(
-        t('Jahr 2015 = 100, nach Abzug der Inflation. Aktienkurse ohne Dividenden, Gewinne aller Kapitalgesellschaften zusammen.', 'Year 2015 = 100, after inflation. Share prices without dividends, profits of all corporations together.'),
+        t('Jahr 2015 = 100, nach Abzug der Inflation. Aktienkurse ohne Dividenden, Gewinne aller Kapitalgesellschaften im In- und Ausland.', 'Year 2015 = 100, after inflation. Share prices without dividends, profits of all corporations in Germany and abroad.'),
         style: mutedText,
       ),
       const SizedBox(height: 12),
@@ -347,8 +358,7 @@ class _IncomePageState extends State<_IncomePage> {
           periods: s.years,
           series: [
             ChartSeries(t('Aktienkurse', 'Share prices'), Palette.series[0], shares),
-            ChartSeries(t('Gewinne mit Ausland', 'Profits incl. abroad'), Palette.series[2], world),
-            ChartSeries(t('Gewinne im Inland', 'Profits in Germany'), Palette.series[1], home),
+            ChartSeries(t('Gewinne', 'Profits'), Palette.series[1], profits),
           ],
           format: (v) => t.number(v, 1),
           axisFormat: t.number,
@@ -357,8 +367,8 @@ class _IncomePageState extends State<_IncomePage> {
         ),
       ),
       Explain(
-        t('Von 2015 bis ${s.years.last}: Aktienkurse ${change(shares)}, Gewinne im Inland ${change(home)}, Gewinne mit Auslandsgeschäft ${change(world)}. Ohne Inflation und Dividenden sind Aktien also viel weniger gestiegen als der DAX. Und mit dem Auslandsgeschäft stehen die Gewinne besser da als im Inland allein.',
-            'From 2015 to ${s.years.last}: share prices ${change(shares)}, profits in Germany ${change(home)}, profits including business abroad ${change(world)}. So without inflation and dividends, shares rose far less than the DAX. And including business abroad, profits look better than in Germany alone.'),
+        t('Von 2015 bis ${s.years.last}: Aktienkurse ${change(shares)}, Gewinne ${change(profits)}. Ohne Inflation und Dividenden sind Aktien also viel weniger gestiegen als der DAX. ${s.years.last} verdienten die Unternehmen $home im Inland und $abroad im Ausland. Der Anteil des Auslands stieg seit 2015 von ${share(0)} auf ${share(s.years.length - 1)}.',
+            'From 2015 to ${s.years.last}: share prices ${change(shares)}, profits ${change(profits)}. So without inflation and dividends, shares rose far less than the DAX. In ${s.years.last} companies earned $home in Germany and $abroad abroad. The share from abroad has risen from ${share(0)} to ${share(s.years.length - 1)} since 2015.'),
       ),
       Heading(t('Vier Gründe', 'Four reasons')),
       const SizedBox(height: 10),
@@ -369,8 +379,8 @@ class _IncomePageState extends State<_IncomePage> {
         ),
         (t('Die Inflation steckt noch im DAX', 'The DAX still contains inflation'), t('Im Bild ist sie herausgerechnet.', 'In the chart it is taken out.')),
         (
-          t('DAX-Konzerne verdienen vor allem im Ausland', 'DAX companies earn mostly abroad'),
-          t('Unter „Kaufkraft“ zählt nur, was in Deutschland verdient wird, und zwar von allen Kapitalgesellschaften, nicht nur von 40 Konzernen.', 'Under “After inflation” only profits earned in Germany count, and those of all corporations, not only of 40 large ones.'),
+          t('Der DAX, das sind nur 40 Konzerne', 'The DAX is only 40 large companies'),
+          t('Sie verdienen vor allem im Ausland, und dort sind die Gewinne viel stärker gestiegen als hier. Das Bild zählt alle Kapitalgesellschaften in Deutschland und ihre Töchter im Ausland.', 'They earn mostly abroad, where profits have risen far more than here. The chart counts all corporations in Germany and their subsidiaries abroad.'),
         ),
         (
           t('Kurse sind Erwartungen', 'Prices are expectations'),
@@ -383,13 +393,9 @@ class _IncomePageState extends State<_IncomePage> {
           t('Kurse deutscher Aktien ohne Dividenden, Durchschnitt des Jahres. Quelle: OECD. Es ist nicht der DAX selbst.', 'Prices of German shares without dividends, average of the year. Source: OECD. This is not the DAX itself.'),
         ),
         (
-          t('Gewinne im Inland', 'Profits in Germany'),
-          t('Überschuss der Kapitalgesellschaften nach Abschreibungen, vor Zinsen und Steuern. Hier zählt die Summe. Unter „Kaufkraft“ ist sie durch die Zahl der Arbeitnehmer geteilt und fällt deshalb stärker. Quelle: Eurostat.',
-              'Surplus of corporations after depreciation, before interest and taxes. Here the total counts. Under “After inflation” it is divided by the number of employees and therefore falls more. Source: Eurostat.'),
-        ),
-        (
-          t('Gewinne mit Ausland', 'Profits incl. abroad'),
-          t('Dazu kommen Zinsen und Gewinne, die Unternehmen von anderen erhalten, vor allem von Töchtern im Ausland. Gezahlte Zinsen sind abgezogen.', 'This adds interest and profits that companies receive from others, above all from subsidiaries abroad. Interest paid is deducted.'),
+          t('Gewinne', 'Profits'),
+          t('Dieselben Gewinne wie unter „Kaufkraft“, im Inland und im Ausland. Hier zählt die Summe. Dort ist sie durch die Zahl der Arbeitnehmer geteilt und liegt deshalb niedriger. Quelle: Eurostat.',
+              'The same profits as under “After inflation”, in Germany and abroad. Here the total counts. There it is divided by the number of employees and is therefore lower. Source: Eurostat.'),
         ),
       ]),
       LinkButton(t('Auswertung von EY', 'Analysis by EY (German)'), 'https://www.ey.com/de_de/newsroom/2026/03/ey-analyse-dax40-gesamtjahr-2025'),
@@ -436,8 +442,8 @@ class _IncomePageState extends State<_IncomePage> {
         ),
         (
           t('Gewinn', 'Profit'),
-          t('Jahresergebnis vor Gewinnsteuern aus den Bilanzen, hochgerechnet von der Deutschen Bundesbank. Banken, Versicherungen, Landwirtschaft und viele freie Berufe fehlen. Die Zahlen folgen anderen Regeln als die Gewinne unter „Kaufkraft“.',
-              'Annual result before taxes on income from company accounts, extrapolated by the Deutsche Bundesbank. Banks, insurers, agriculture and many liberal professions are missing. The figures follow other rules than the profits under “After inflation”.'),
+          t('Jahresergebnis vor Gewinnsteuern aus den Bilanzen, hochgerechnet von der Deutschen Bundesbank. Banken, Versicherungen, Landwirtschaft und viele freie Berufe fehlen. Gewinne von Töchtern im Ausland zählen mit, sobald sie nach Deutschland ausgeschüttet werden. Die Zahlen folgen anderen Regeln als die Gewinne unter „Kaufkraft“.',
+              'Annual result before taxes on income from company accounts, extrapolated by the Deutsche Bundesbank. Banks, insurers, agriculture and many liberal professions are missing. Profits of subsidiaries abroad count once they are paid out to Germany. The figures follow other rules than the profits under “After inflation”.'),
         ),
         (
           t('Vorsicht beim Vergleich', 'Compare with care'),

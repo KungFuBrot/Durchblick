@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-26T10:43:00Z",
- "checked": "2026-12-26",
+ "generated_at": "2026-12-27T15:16:06Z",
+ "checked": "2026-12-27",
  "growth": [
   {
    "period": "2015-Q1",
@@ -1272,6 +1272,7 @@
    "wages": 100.0,
    "pensions": 100.0,
    "profits": 100.0,
+   "profits_world": 100.0,
    "prices": 100.0
   },
   {
@@ -1279,6 +1280,7 @@
    "wages": 102.6,
    "pensions": 103.2,
    "profits": 103.1,
+   "profits_world": 107.8,
    "prices": 100.4
   },
   {
@@ -1286,6 +1288,7 @@
    "wages": 105.4,
    "pensions": 106.3,
    "profits": 106.0,
+   "profits_world": 108.6,
    "prices": 102.1
   },
   {
@@ -1293,6 +1296,7 @@
    "wages": 108.9,
    "pensions": 109.1,
    "profits": 100.0,
+   "profits_world": 111.9,
    "prices": 104.0
   },
   {
@@ -1300,6 +1304,7 @@
    "wages": 112.3,
    "pensions": 112.6,
    "profits": 93.9,
+   "profits_world": 105.9,
    "prices": 105.5
   },
   {
@@ -1307,6 +1312,7 @@
    "wages": 112.1,
    "pensions": 116.3,
    "profits": 88.0,
+   "profits_world": 90.3,
    "prices": 105.8
   },
   {
@@ -1314,6 +1320,7 @@
    "wages": 115.8,
    "pensions": 118.3,
    "profits": 112.2,
+   "profits_world": 121.2,
    "prices": 109.2
   },
   {
@@ -1321,6 +1328,7 @@
    "wages": 120.9,
    "pensions": 121.4,
    "profits": 110.6,
+   "profits_world": 122.2,
    "prices": 118.7
   },
   {
@@ -1328,6 +1336,7 @@
    "wages": 128.8,
    "pensions": 127.3,
    "profits": 124.7,
+   "profits_world": 134.3,
    "prices": 125.9
   },
   {
@@ -1335,6 +1344,7 @@
    "wages": 135.5,
    "pensions": 133.0,
    "profits": 108.8,
+   "profits_world": 121.7,
    "prices": 129.0
   },
   {
@@ -1342,6 +1352,7 @@
    "wages": 141.4,
    "pensions": 138.6,
    "profits": 105.0,
+   "profits_world": 120.4,
    "prices": 131.9
   }
  ],
