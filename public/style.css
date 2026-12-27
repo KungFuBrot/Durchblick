@@ -306,6 +306,8 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance:
   .filters, .checks { grid-template-columns: 1fr; }
   .switch { display: flex; }
   .switch > * { flex: 1; }
+  .switch.tabs { flex-wrap: wrap; }
+  .switch.tabs > * { flex: 1 1 30%; }
   .switch :is(button, a) { padding-inline: 8px; font-size: 0.92rem; }
   .row { grid-template-columns: 1fr auto; gap: 2px 12px; }
   .row .bar { grid-column: 1 / -1; grid-row: 2; }

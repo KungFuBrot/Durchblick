@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c11">
   <title>Durchblick: Wirtschaftslage in Deutschland</title>
-  <meta name="description" content="Wachstum, Löhne, Renten, Gewinne, Preise und Arbeitsmarkt in Deutschland, nach Abzug der Inflation, seit 1970.">
+  <meta name="description" content="Wachstum, Preise, Arbeitsmarkt und wie sich Löhne und Renten in Deutschland seit 1970 entwickelt haben, nach Abzug der Inflation.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -22,72 +22,23 @@
     <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
   </div></header>
   <main id="inhalt">
-    <div class="switch tabs"><a href="wirtschaft.html" aria-current="page">Einkommen und Arbeit</a><a href="verteilung.html">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html">Rente</a></div>
+    <div class="switch tabs"><a href="wirtschaft.html" aria-current="page">Löhne und Arbeit</a><a href="unternehmen.html">Unternehmen</a><a href="verteilung.html">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html">Rente</a></div>
     <h1>Wie steht es um die Wirtschaft?</h1>
     <p class="lead">Wachstum, Einkommen und Arbeitsmarkt in Deutschland, aus amtlichen Zahlen.</p>
     <p class="card error" id="error" hidden></p>
     <div class="tiles" id="tiles"></div>
 
-    <section class="card" aria-labelledby="h-income">
-      <div class="section-head"><h2 id="h-income">So haben sich Löhne, Renten und Gewinne verändert</h2><p id="income-note"></p></div>
-      <div class="switch" id="income-mode" role="group" aria-label="Darstellung"><button type="button" value="change" aria-pressed="true">Veränderung</button><button type="button" value="euro" aria-pressed="false">In Euro</button></div>
-      <div id="income"></div>
-      <p class="reading" id="income-text"></p>
-      <details><summary>Was genau verglichen wird</summary>
-        <p><b>Nach Abzug der Inflation:</b> Die Werte sind durch die Verbraucherpreise geteilt. Über null kann man sich mehr leisten als 2015, unter null weniger. <span id="income-nominal"></span></p>
-        <p><b>Löhne:</b> Bruttolöhne und -gehälter je Arbeitnehmer, einschließlich Teilzeit und Sonderzahlungen.</p>
-        <p><b>Renten:</b> aktueller Rentenwert, also der Wert eines Rentenpunkts (bis 2022 West). Er zeigt die jährliche Rentenanpassung, nicht die Höhe einzelner Renten. Unter „In Euro“ stehen alle gesetzlichen Renten, Beamtenpensionen und Renten an Hinterbliebene zusammen. Diese Zahl erscheint ein Jahr später.</p>
-        <p><b>Umsatz:</b> was Kapitalgesellschaften in Deutschland verkaufen, je Arbeitnehmer. Davon müssen sie noch alle Kosten bezahlen.</p>
-        <p><b>Reine Gewinne im Inland:</b> Überschuss der Kapitalgesellschaften in Deutschland nach allen Kosten und Abschreibungen, vor Zinsen und Steuern. Abschreibungen sind der Verschleiß von Maschinen und Gebäuden, und der ist stark im Preis gestiegen.</p>
-        <p><b>Reine Gewinne im Ausland:</b> was Töchter deutscher Unternehmen dort nach Steuern verdienen, auch wenn das Geld im Ausland bleibt.</p>
-        <p><b>Je Arbeitnehmer:</b> Unter „Veränderung“ sind Löhne, Umsatz und Gewinne durch die Zahl der Arbeitnehmer in Deutschland geteilt, denn 2025 gibt es mehr Beschäftigte als 2015. Unter „In Euro“ steht die Summe.</p>
-      </details>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="income-table"></div></details>
-    </section>
-
-    <section class="card" aria-labelledby="h-costs">
-      <div class="section-head"><h2 id="h-costs">Was reiner Gewinn heißt</h2><p>Was Unternehmen in Deutschland einnehmen und was nach allen Kosten übrig bleibt.</p></div>
-      <div id="costs"></div>
-      <p class="reading" id="costs-text"></p>
-      <details><summary>Was genau gezählt wird</summary>
-        <p><b>Umsatz:</b> Wert aller Waren und Dienste, die Kapitalgesellschaften in Deutschland verkaufen, mit Banken und Versicherungen. Bei Händlern zählt nur die Spanne zwischen Einkauf und Verkauf. Fachleute nennen das Produktionswert.</p>
-        <p><b>Material, Energie und Dienste:</b> alles, was die Unternehmen von anderen kaufen, und Steuern auf die Produktion abzüglich der Subventionen.</p>
-        <p><b>Löhne:</b> einschließlich der Sozialbeiträge der Arbeitgeber.</p>
-        <p><b>Reiner Gewinn:</b> hier nur der Gewinn im Inland, vor Zinsen und Steuern.</p>
-      </details>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="costs-table"></div></details>
-    </section>
-
-    <section class="card" id="shares-section" aria-labelledby="h-shares">
-      <div class="section-head"><h2 id="h-shares">Warum steigt der DAX viel stärker als die Gewinne?</h2><p id="shares-note"></p></div>
-      <div class="switch" id="shares-mode" role="group" aria-label="Darstellung"><button type="button" value="real" aria-pressed="true">Ohne Inflation</button><button type="button" value="nominal" aria-pressed="false">Mit Inflation</button></div>
-      <div id="shares"></div>
-      <p class="reading" id="shares-text"></p>
-      <ul class="reasons">
-        <li><b>Der DAX zählt Dividenden mit.</b> Er tut so, als würden alle Ausschüttungen sofort wieder angelegt. Deshalb stieg er von Ende 2015 bis Ende 2025 um 128&nbsp;%, viel stärker als die Kurse selbst.</li>
-        <li><b>Die Inflation steckt noch im DAX.</b> Oben ist sie herausgerechnet.</li>
-        <li><b>Der DAX, das sind nur 40 Konzerne.</b> Sie verdienen vor allem im Ausland, und dort sind die Gewinne viel stärker gestiegen als hier. Das Bild zählt alle Kapitalgesellschaften in Deutschland und ihre Töchter im Ausland.</li>
-        <li><b>Kurse sind Erwartungen.</b> Anleger zahlen für die Gewinne, die sie in den nächsten Jahren erwarten. 2025 stieg der DAX um 23&nbsp;%, obwohl die Gewinne der Konzerne nach einer <a href="https://www.ey.com/de_de/newsroom/2026/03/ey-analyse-dax40-gesamtjahr-2025" target="_blank" rel="noopener noreferrer">Auswertung von EY</a> um 4&nbsp;% sanken.</li>
-      </ul>
-      <details><summary>Was genau verglichen wird</summary>
-        <p><b>Aktienkurse:</b> Kurse deutscher Aktien ohne Dividenden, Durchschnitt des Jahres, zusammengestellt von der OECD. Es ist nicht der DAX selbst.</p>
-        <p><b>Gewinne:</b> dieselben Gewinne wie im Bild darüber, im Inland und im Ausland. Hier zählt die Summe. Oben ist sie durch die Zahl der Arbeitnehmer geteilt und liegt deshalb niedriger.</p>
-      </details>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="shares-table"></div></details>
-    </section>
-
     <section class="card" id="long-section" aria-labelledby="h-long">
-      <div class="section-head"><h2 id="h-long">Löhne, Renten und Gewinne seit 1970</h2><p>Veränderung seit 1970 in Prozent, nach Abzug der Inflation.</p></div>
-      <div class="switch" id="long-mode" role="group" aria-label="Wirtschaftsleistung"><button type="button" value="person" aria-pressed="true">Wirtschaft je Einwohner</button><button type="button" value="worker" aria-pressed="false">Je Erwerbstätigen</button></div>
+      <div class="section-head"><h2 id="h-long">Löhne und Renten seit 1970</h2><p id="long-note"></p></div>
+      <div class="switch" id="long-mode" role="group" aria-label="Darstellung"><button type="button" value="person" aria-pressed="true">Je Einwohner</button><button type="button" value="worker" aria-pressed="false">Je Erwerbstätigen</button><button type="button" value="euro" aria-pressed="false">In Euro</button></div>
       <div id="long"></div>
       <p class="reading" id="long-text"></p>
       <details><summary>Was genau verglichen wird</summary>
         <p><b>Wirtschaftsleistung:</b> Bruttoinlandsprodukt, geteilt durch alle Einwohner oder durch alle, die arbeiten.</p>
         <p><b>Löhne:</b> Bruttolöhne je Arbeitnehmer, einschließlich Teilzeit.</p>
         <p><b>Rente:</b> Standardrente, also die Bruttorente nach 45 Jahren mit Durchschnittslohn. Seit 1991 gerechnet mit dem Rentenwert (bis 2022 West). Tatsächliche Renten sind oft niedriger, weil viele kürzer eingezahlt haben.</p>
-        <p><b>Gewinne:</b> Gewinne, Zinsen und Mieten der ganzen Wirtschaft nach Abschreibungen, je Arbeitnehmer. Dazu kommen Einkünfte aus dem Ausland, abzüglich der Zahlungen dorthin. Für 1970 gibt es keine Zahlen nur für Unternehmen, deshalb zählt hier mehr mit als im ersten Bild. Was Selbstständige für ihre eigene Arbeit bekommen, ist abgezogen.</p>
-        <p><b>West und Ost:</b> bis 1991 Westdeutschland, danach ganz Deutschland. Die Reihen sind so verbunden, dass die Einheit selbst keinen Sprung macht.</p>
-        <p><b>Inflation:</b> Löhne, Renten und Gewinne sind durch die Verbraucherpreise geteilt, die Wirtschaftsleistung durch die Preise aller Waren und Dienste.</p>
+        <p><b>West und Ost:</b> bis 1991 Westdeutschland, danach ganz Deutschland. Die Reihen in Prozent sind so verbunden, dass die Einheit selbst keinen Sprung macht. Unter „In Euro“ stehen die tatsächlichen Beträge, dort ist der Sprung zu sehen.</p>
+        <p><b>Inflation:</b> Löhne und Renten sind durch die Verbraucherpreise geteilt, die Wirtschaftsleistung durch die Preise aller Waren und Dienste.</p>
       </details>
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="long-table"></div></details>
     </section>
@@ -120,7 +71,7 @@
     </section>
   </main>
   <footer>
-    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>, <a href="https://www.bundesbank.de/de/statistiken/unternehmen-und-private-haushalte/unternehmensabschluesse">Deutsche Bundesbank</a> (Jahresabschlussstatistik), <a href="https://www.oecd.org/en/data/indicators/share-prices.html">OECD</a> (Aktienkurse). Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en">Europäische Kommission</a> (AMECO), <a href="https://www.gesetze-im-internet.de/sgb_6/anlage_1.html">Sozialgesetzbuch VI</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, Johannes Steffen: <a href="https://www.portal-sozialpolitik.de">Die Rentenanpassung</a>, <a href="https://www.bundesbank.de">Deutsche Bundesbank</a> (Verbraucherpreise), <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>. Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
     <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
     <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
   </footer>

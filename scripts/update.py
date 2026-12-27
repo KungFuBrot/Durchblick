@@ -23,12 +23,14 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "data"
 RENTENWERT = ROOT / "data" / "rentenwert.json"
 LONG_SERIES = ROOT / "data" / "langzeit.json"        # West Germany 1970 to 1991
+BIG_COMPANIES = ROOT / "data" / "konzerne.json"       # dividends and board pay, by hand once a year
 PROJECTION = ROOT / "data" / "bevoelkerung.json"     # see scripts/import_projection.py
 POLL_TEXTS = ROOT / "data" / "poll_texts.json"
 PARTIAL = ROOT / "data" / "politik.partial.json"  # progress of an interrupted first load, not in git
@@ -635,6 +637,7 @@ def build_shares(surplus: dict, abroad: dict[int, float], prices: dict[int, floa
 # ---------------------------------------------------------------- generations and pensions
 
 LINK_YEAR = 1991  # until then West Germany, from then on Germany
+MARK = 1.95583
 
 
 def yearly_prices(text: str) -> dict[int, float]:
@@ -646,10 +649,16 @@ def yearly_prices(text: str) -> dict[int, float]:
     return {year: sum(values) / 12 for year, values in months.items() if len(values) == 12}
 
 
-def update_generations(previous: dict | None) -> dict:
+def at_once(jobs: dict) -> dict:
+    with ThreadPoolExecutor(4) as pool:
+        futures = {name: pool.submit(job) for name, job in jobs.items()}
+        return {name: future.result() for name, future in futures.items()}
+
+
+@cache  # two files need it in one run
+def long_comparison() -> dict:
     since = {"sinceTimePeriod": str(LINK_YEAR)}
-    jobs = {
-        "ages": lambda: eurostat_table("demo_pjan", "age", geo="DE_TOT", sex="T", unit="NR"),  # with East Germany from the start
+    raw = at_once({
         "person": lambda: eurostat_table("nama_10_pc", "unit", na_item="B1GQ", unit="CLV20_EUR_HAB", **since)["CLV20_EUR_HAB"],
         "gdp": lambda: eurostat_table("nama_10_gdp", "unit", na_item="B1GQ", unit="CLV_I20", **since)["CLV_I20"],
         "people": lambda: eurostat_table("nama_10_pe", "na_item", unit="THS_PER", na_item=["EMP_DC", "SAL_DC"], **since),
@@ -657,13 +666,15 @@ def update_generations(previous: dict | None) -> dict:
         "accounts": lambda: eurostat_table("nama_10_gdp", "na_item", unit="CP_MNAC", na_item=["B1GQ", "D1", "D11", "D2", "D3"], **since),
         "national": lambda: eurostat_table("nasa_10_nf_tr", "na_item", unit="CP_MNAC", direct="RECV", sector="S1", na_item=["B2A3N", "B1NQ", "B5N"], **since),
         "prices": lambda: yearly_prices(fetch(BUNDESBANK_PRICES).decode("utf-8-sig")),
-    }
-    with ThreadPoolExecutor(4) as pool:
-        futures = {name: pool.submit(job) for name, job in jobs.items()}
-        raw = {name: future.result() for name, future in futures.items()}
+    })
     west = json.loads(LONG_SERIES.read_text("utf-8"))
     values = west["pension_value"] + json.loads(RENTENWERT.read_text("utf-8"))["values"]
-    return {"people": build_people(raw.pop("ages"), json.loads(PROJECTION.read_text("utf-8"))), "long": build_long(west, values, **raw)}
+    return build_long(west, values, **raw)
+
+
+def update_generations(previous: dict | None) -> dict:
+    ages = eurostat_table("demo_pjan", "age", geo="DE_TOT", sex="T", unit="NR")  # with East Germany from the start
+    return {"people": build_people(ages, json.loads(PROJECTION.read_text("utf-8"))), "long": long_comparison()}
 
 
 def build_people(ages: dict[str, dict[int, float]], projection: dict) -> dict:
@@ -697,6 +708,7 @@ def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, 
     Since 1991 the growth of Germany counts, so the union itself makes no jump.
     """
     old = {key: dict(zip(west["years"], west[key], strict=True)) for key in ("gdp_person", "gdp_worker", "wage", "prices", "labour_share", "pension", "profit")}
+    old["profit_total"] = {y: v * n for y, v, n in zip(west["years"], west["profit"], west["employees"], strict=True)}
     years = [y for y in sorted(accounts["D11"]) if all(y in s for s in (person, gdp, people["EMP_DC"], people["SAL_DC"], accounts["D1"], accounts["B1GQ"], prices))]
     if years != list(range(LINK_YEAR, years[-1] + 1)) or len(years) < 30:
         raise FormatError(f"long comparison: {years[:1]} to {years[-1:]}")
@@ -719,6 +731,12 @@ def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, 
         return (national["B2A3N"][year] - own_pay + national["B5N"][year] - national["B1NQ"][year]) / employees
 
     new["profit"] = {y: profit(y) for y in years}
+    new["profit_total"] = {y: v * people["SAL_DC"][y] for y, v in new["profit"].items()}
+    # Euros a month as they were paid: West Germany until 1990, then all of Germany, where wages were lower
+    month = {
+        "wage": {y: new["wage"][y] * 1000 / 12 if y in years else old["wage"][y] / MARK / 12 for y in west["years"][:-1] + years},
+        "pension": {y: new["pension"][y] / 2 * 45 if y in years else old["pension"][y] / MARK / 12 for y in west["years"][:-1] + years},
+    }
     share = {y: 100 * accounts["D1"][y] / people["SAL_DC"][y] * people["EMP_DC"][y] / (accounts["B1GQ"][y] - accounts["D2"][y] + accounts["D3"][y]) for y in years}
     first = west["years"][0]
 
@@ -729,8 +747,55 @@ def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, 
 
     every = [y for y in west["years"] if y < LINK_YEAR] + years
     real = lambda key, y: round(100 * growth(key, y) / (1 if key.startswith("gdp") else growth("prices", y)), 1)  # noqa: E731
-    return {"years": every, **{key: [real(key, y) for y in every] for key in ("gdp_person", "gdp_worker", "wage", "pension", "profit")},
+    return {"years": every, **{key: [real(key, y) for y in every] for key in ("gdp_person", "gdp_worker", "wage", "pension", "profit", "profit_total")},
+            "prices": [round(100 * growth("prices", y), 1) for y in every],
+            **{f"{key}_month": [round(values[y] * growth("prices", years[-1]) / growth("prices", y)) for y in every] for key, values in month.items()},
             "labour_share": [round(old["labour_share"][y] if y < LINK_YEAR else share[y], 1) for y in every]}
+
+
+# ---------------------------------------------------------------- what companies spend
+
+COSTS = {"turnover": ("P1", "RECV"), "purchases": ("P2", "PAID"), "wages": ("D1", "PAID"), "wear": ("P51C", "RECV"), "surplus": ("B2A3N", "RECV"),
+         "interest": ("D41", "PAID"), "taxes": ("D51", "PAID"), "payouts": ("D42", "PAID")}
+
+
+def update_companies(previous: dict | None) -> dict:
+    """Costs of companies without banks and insurers, dividends and board pay of the DAX companies, share prices."""
+    account = lambda item, direct: eurostat_table("nasa_10_nf_tr", "na_item", unit="CP_MNAC", direct=direct, sector="S11", na_item=item)[item]  # noqa: E731
+    raw = at_once({
+        **{name: lambda item=item, direct=direct: account(item, direct) for name, (item, direct) in COSTS.items()},
+        "shares": lambda: parse_shares(fetch(f"{OECD_SHARES}?startPeriod=1970&format=csvfile").decode("utf-8-sig")),
+    })
+    return build_companies(raw.pop("shares"), raw, long_comparison(), json.loads(BIG_COMPANIES.read_text("utf-8")))
+
+
+def build_companies(shares: dict[int, float], costs: dict, long: dict, by_hand: dict) -> dict:
+    prices = dict(zip(long["years"], long["prices"], strict=True))
+    last = long["years"][-1]
+    real = lambda value, year: value * prices[last] / prices[year]  # noqa: E731
+    years = [y for y in sorted(costs["turnover"]) if y in prices and all(y in s for s in costs.values())]
+    if len(years) < 25 or years != list(range(years[0], years[-1] + 1)):
+        raise FormatError(f"costs of companies: only {years}")
+    first = long["years"][0]
+    both = [y for y in long["years"] if y in shares]
+    if both[:1] != [first] or len(both) < 50:
+        raise FormatError(f"share prices since {both[:1]}")
+    profits = dict(zip(long["years"], long["profit_total"], strict=True))
+    paid = {int(y): v for y, v in by_hand["dividends"].items()}
+    known = [y for y in sorted(paid) if y in prices]
+    ratio = {int(y): v for y, v in by_hand["ratio"].items()}
+    pay = {int(y): v for y, v in by_hand["pay"].items()}
+    board = list(range(min(ratio), max(ratio) + 1))
+    wage = dict(zip(long["years"], long["wage"], strict=True))
+    start, end = min(pay), max(y for y in pay if y in prices)
+    return {
+        "price_year": last,
+        "costs": {"years": years, **{name: [round(real(s[y], y) / 1000, 1) for y in years] for name, s in costs.items()}},
+        "shares": {"years": both, "shares": [round(100 * shares[y] / shares[first] / prices[y] * 100, 1) for y in both], "profits": [profits[y] for y in both]},
+        "dividends": {"years": known, "billion": [round(real(paid[y], y), 1) for y in known], "latest": max(paid), "latest_billion": paid[max(paid)]},
+        "board": {"years": board, "ratio": [ratio.get(y) for y in board], "first_pay": pay[start], "pay": pay[max(pay)], "members": by_hand["members"],
+                  "growth": round((real(pay[end], end) / real(pay[start], start) - 1) * 100), "wage_growth": round((wage[end] / wage[start] - 1) * 100)},
+    }
 
 
 # ---------------------------------------------------------------- government budget
@@ -911,7 +976,7 @@ def write_if_changed(path: Path, content: dict, previous: dict | None) -> str:
 
 
 UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy),
-           ("boerse", update_shares), ("rente", update_generations), ("haushalt", update_budget), ("schulden", update_debt))
+           ("boerse", update_shares), ("rente", update_generations), ("unternehmen", update_companies), ("haushalt", update_budget), ("schulden", update_debt))
 
 
 def failed_host(error: Exception) -> str:

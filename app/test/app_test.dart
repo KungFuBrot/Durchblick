@@ -95,7 +95,7 @@ void main() {
       await scroll(tester);
       await back(tester);
       await tab(tester, 2);
-      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Inflation', 'Inflation'), t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'), t('Arm und Reich', 'Rich and poor'), t('Rente und Generationen', 'Pensions and generations'), t('Arbeitsmarkt', 'Labour market'), t('Staatshaushalt', 'State budget'), t('Wer zahlt welche Steuern?', 'Who pays which taxes?'), t('Staatsschulden', 'Government debt')]) {
+      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Inflation', 'Inflation'), t('Löhne und Renten', 'Wages and pensions'), t('Unternehmen', 'Companies'), t('Arm und Reich', 'Rich and poor'), t('Rente und Generationen', 'Pensions and generations'), t('Arbeitsmarkt', 'Labour market'), t('Staatshaushalt', 'State budget'), t('Wer zahlt welche Steuern?', 'Who pays which taxes?'), t('Staatsschulden', 'Government debt')]) {
         final list = find.descendant(of: find.byType(EconomyPage), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(find.text(name), 100, scrollable: list);
         await tapOn(tester, find.text(name));
@@ -105,7 +105,7 @@ void main() {
         }
         expect(find.text(t('Kurz erklärt', 'In short')), findsWidgets, reason: name); // every chart is explained
         await scroll(tester);
-        for (final view in [t('In Euro', 'In euros'), 'DAX', t('Unternehmen', 'Companies'), t('Ausgaben', 'Spending'), t('Einnahmen', 'Revenue'), t('Seit 1970', 'Since 1970'), t('Zwei Sichten', 'Two views'), t('Ein Land', 'One country')]) {
+        for (final view in [t('In Euro', 'In euros'), t('Dividenden', 'Dividends'), t('Vorstände', 'Boards'), 'DAX', t('Unternehmen', 'Companies'), t('Ausgaben', 'Spending'), t('Einnahmen', 'Revenue'), t('Seit 1970', 'Since 1970'), t('Zwei Sichten', 'Two views'), t('Ein Land', 'One country')]) {
           final choice = find.descendant(of: find.byWidgetPredicate((w) => w is Choice), matching: find.text(view));
           await tester.drag(find.byType(ListView).last, const Offset(0, 9000));
           await tester.pumpAndSettle();
@@ -271,35 +271,57 @@ void main() {
     expect(tester.widget<TrendChart>(find.byType(TrendChart)).series.single.values.last, 24.6);
   });
 
-  testWidgets('wages, pensions, profits: since 2015 and 1970, in euros, share prices', (tester) async {
+  testWidgets('wages and pensions: growth since 1970 and euros a month', (tester) async {
     await start(tester, size: const Size(360, 1600));
     await tab(tester, 2);
-    await tapOn(tester, find.text('Löhne, Renten, Gewinne'));
-    List<String> lines() => [for (final s in tester.widget<TrendChart>(find.byType(TrendChart).first).series) s.name];
-    expect(lines(), ['Löhne', 'Reine Gewinne', 'Renten', 'Umsatz']);
-    expect(find.textContaining('nur die Gewinne im Inland'), findsOneWidget);
+    await tapOn(tester, find.text('Löhne und Renten'));
     TrendChart chart() => tester.widget<TrendChart>(find.byType(TrendChart).first);
+    List<String> lines() => [for (final s in chart().series) s.name];
+    expect(lines(), ['Wirtschaft je Einwohner', 'Löhne', 'Renten']);
+    expect(chart().periods.first, '1970');
     expect([for (final s in chart().series) s.values.first], everyElement(0)); // starts at zero, not at 100
     expect(chart().axisFormat(0, 0), '0\u00a0%');
     expect(chart().axisFormat(10, 0), '+10\u00a0%');
-    await tester.tap(find.text('In Euro'));
-    await tester.pumpAndSettle();
-    expect(lines(), ['Löhne', 'Reine Gewinne', 'Renten']);
-    final costs = tester.widget<SplitBars>(find.byType(SplitBars, skipOffstage: false)).rows.single.$2;
-    expect(costs.reduce((a, b) => a + b), closeTo(100, 0.2));
-    expect(chart().series[0].values.last!, greaterThan(2 * chart().series[1].values.last!)); // wages are larger, and the text says so
-    expect(find.textContaining('zusammen viel größer'), findsOneWidget);
-    await tester.tap(find.text('Seit 1970'));
-    await tester.pumpAndSettle();
-    expect(lines(), ['Wirtschaft je Einwohner', 'Löhne', 'Reine Gewinne', 'Renten']);
     await tester.tap(find.text('Je Erwerbstätigen'));
     await tester.pumpAndSettle();
     expect(chart().series.first.values.last, data.generations.perWorker.last - 100);
     expect(find.textContaining('ähnlich stark gewachsen'), findsOneWidget);
-    await tester.tap(find.text('DAX'));
+    await tester.drag(find.byType(ListView).last, const Offset(0, 9000));
     await tester.pumpAndSettle();
-    expect(lines(), ['Aktienkurse', 'Reine Gewinne']);
-    expect(find.textContaining('im Inland und'), findsOneWidget);
+    await tester.tap(find.text('In Euro'));
+    await tester.pumpAndSettle();
+    expect(lines(), ['Löhne', 'Renten']);
+    expect(chart().fromZero, true);
+    expect(find.textContaining('Ostdeutschland mitzählt'), findsOneWidget);
+  });
+
+  testWidgets('companies: costs, dividends, board pay, share prices', (tester) async {
+    await start(tester, size: const Size(360, 1900));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Unternehmen'));
+    TrendChart chart() => tester.widget<TrendChart>(find.byType(TrendChart).first);
+    final costs = tester.widget<SplitBars>(find.byType(SplitBars)).rows.single.$2;
+    expect(costs.reduce((a, b) => a + b), closeTo(100, 0.01));
+    expect(costs, everyElement(greaterThan(0)));
+    expect(chart().series.map((s) => s.name), contains('An Eigentümer'));
+    expect(find.textContaining('Sie sind keine Kosten'), findsOneWidget);
+    await tapOn(tester, find.descendant(of: find.byType(ChoiceChip), matching: find.text('In Euro')));
+    expect(chart().series.first.values, data.companies.costs['purchases']);
+    Future<void> show(String view) async {
+      await tester.drag(find.byType(ListView).last, const Offset(0, 9000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is Choice), matching: find.text(view)));
+      await tester.pumpAndSettle();
+    }
+
+    await show('Dividenden');
+    expect(chart().columns, true);
+    expect(chart().series.single.values, data.companies.dividends);
+    await show('Vorstände');
+    expect(chart().series.single.values, contains(null)); // years without a figure stay empty
+    expect(find.textContaining('Millionen\u00a0€, das ${data.companies.boardRatio.last!.round()}-Fache'), findsOneWidget);
+    await show('DAX');
+    expect(chart().periods.first, '1970');
     expect(find.text('Kurse sind Erwartungen'), findsOneWidget);
   });
 
@@ -364,7 +386,7 @@ void main() {
   testWidgets('chart shows the value under the finger', (tester) async {
     await start(tester);
     await tab(tester, 2);
-    await tapOn(tester, find.text('Löhne, Renten, Gewinne'));
+    await tapOn(tester, find.text('Löhne und Renten'));
     final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.size.height == 250);
     await tester.ensureVisible(chart);
     await tester.pumpAndSettle();
@@ -372,11 +394,11 @@ void main() {
     await gesture.moveBy(const Offset(-25, 0));
     await gesture.moveBy(const Offset(-15, 0));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('2015'), findsOneWidget);
-    expect(find.textContaining('±0,0', findRichText: true), findsNWidgets(4));
+    expect(find.text('1970'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'(^|\s)0\u00a0%'), findRichText: true), findsNWidgets(3));
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(find.text('2015'), findsNothing);
+    expect(find.text('1970'), findsNothing);
   });
 
   testWidgets('benefits check: steps, errors, result, groups for "for me", clearing', (tester) async {

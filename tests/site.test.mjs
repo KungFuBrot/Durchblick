@@ -14,10 +14,10 @@ test("every page has the same menu and allows no foreign sources", () => {
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
   const tabs = (html) => [...html.match(/<div class="switch tabs">[\s\S]*?<\/div>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  for (const page of ["wirtschaft.html", "verteilung.html", "staat.html", "rente.html"]) { // the pages of "Wirtschaft"
+  for (const page of ["wirtschaft.html", "unternehmen.html", "verteilung.html", "staat.html", "rente.html"]) { // the pages of "Wirtschaft"
     const html = read(page);
     assert.deepEqual(menu(html), menu(read("wirtschaft.html")), page);
-    assert.deepEqual(tabs(html), ["wirtschaft.html", "verteilung.html", "staat.html", "rente.html"], page);
+    assert.deepEqual(tabs(html), ["wirtschaft.html", "unternehmen.html", "verteilung.html", "staat.html", "rente.html"], page);
     assert.match(html, new RegExp(`href="${page}" aria-current="page"`), page);
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
@@ -25,7 +25,7 @@ test("every page has the same menu and allows no foreign sources", () => {
 
 test("every chart has a short explanation", () => {
   const charts = {
-    "wirtschaft.html": ["income", "costs", "shares", "long", "share", "growth", "labour"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
+    "wirtschaft.html": ["long", "share", "growth", "labour"], "unternehmen.html": ["split", "costs", "dividends", "board", "shares"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
     "staat.html": ["totals", "spending", "revenue", "investment", "whale", "debt-trend", "debt-ranking", "debt-country-chart"],
   };
   for (const [page, ids] of Object.entries(charts)) {

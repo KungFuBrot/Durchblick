@@ -1,4 +1,4 @@
-/// The economy: nine figures at a glance, each with a page behind it.
+/// The economy: ten figures at a glance, each with a page behind it.
 library;
 
 import 'dart:math' as math;
@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'budget_page.dart';
 import 'charts.dart';
+import 'company_page.dart';
 import 'data.dart';
 import 'debt_page.dart';
 import 'income_page.dart';
@@ -52,11 +53,18 @@ class EconomyPage extends StatelessWidget {
           onTap: () => open(_InflationPage(e.inflation)),
         ),
         _Figure(
-          title: t('Löhne, Renten, Gewinne', 'Wages, pensions, profits'),
+          title: t('Löhne und Renten', 'Wages and pensions'),
           value: t.signedPercent(e.realWages),
           note: t('Löhne nach Abzug der Inflation, zum Vorjahr', 'wages after inflation, on the previous year'),
-          chart: Sparkline(e.realIncome('wages'), Palette.series[0]),
-          onTap: () => open(IncomePage(e, data.shares, data.generations)),
+          chart: Sparkline(data.generations.wage, Palette.series[0]),
+          onTap: () => open(IncomePage(data.generations)),
+        ),
+        _Figure(
+          title: t('Unternehmen', 'Companies'),
+          value: t.euroBillions(data.companies.dividends.last),
+          note: t('Dividenden der DAX-Konzerne, ${data.companies.dividendYears.last}', 'dividends of the DAX companies, ${data.companies.dividendYears.last}'),
+          chart: Sparkline(data.companies.dividends, Palette.series[1], columns: true),
+          onTap: () => open(CompanyPage(data.companies)),
         ),
         _Figure(
           title: t('Arm und Reich', 'Rich and poor'),

@@ -78,7 +78,7 @@ void main() {
     });
     await d.loadLocal();
     await d.refresh();
-    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'boerse', 'rente', 'verteilung', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
+    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'unternehmen', 'rente', 'verteilung', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
   });
 
   test('votes on a rejection are turned around', () async {
@@ -195,17 +195,15 @@ void main() {
   test('income: after inflation, first year 100', () async {
     final d = data((_) async => http.Response('', 404));
     await d.loadLocal();
-    final e = d.economy;
-    for (final key in ['wages', 'profits', 'profits_world', 'pensions']) {
-      expect(e.realIncome(key).first, 100);
-      expect(e.realIncome(key).last, lessThan(e.incomeYears.last(key)));
-    }
-    expect(e.grown('wages').first, 0);
-    expect(e.billions('wages').last, e.incomeBillions.last('wages')); // prices of the last year
-    expect(e.billions('wages').first!, greaterThan(e.incomeBillions.values['wages']!.first!));
-    final s = d.shares;
-    expect(s.profits.last, closeTo((s.home.last + s.abroad.last) / (s.home.first + s.abroad.first) * 100, 0.1));
-    expect(s.abroadShare(s.years.length - 1), inInclusiveRange(10, 40));
+    final g = d.generations;
+    expect([g.wage.first, g.pension.first, g.perPerson.first], everyElement(100));
+    expect(g.wageMonth.last, inInclusiveRange(3500, 6000));
+    expect(g.wageMonth.last, greaterThan(2 * g.pensionMonth.last * 0.9));
+    final c = d.companies;
+    expect(c.grown('wages').first, 0);
+    expect(c.ofTurnover('turnover'), 100);
+    expect(c.boardRatio.last, isNotNull);
+    expect([c.shares.first, c.profits.first], everyElement(100));
     expect(d.profits.small.last, inInclusiveRange(1, 15));
     expect(d.burden.taxes['vat']!.first, greaterThan(d.burden.taxes['vat']!.last));
   });

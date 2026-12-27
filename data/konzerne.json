@@ -1,0 +1,7 @@
+{
+ "note": "By hand, once a year. dividends: total paid by DAX companies in the calendar year, billion euros, special dividends excluded; Dividendenstudie of isf (FOM) and DSW, usually in April, earlier years as published by Statista from the same authors; 30 companies until 2021, 40 since. ratio: average total pay of a DAX board member as a multiple of the average staff costs per employee; 1987 to 2010 Schwalbach, Humboldt-Universität (as quoted by the university and in later dissertations), from 2012 DSW and Technische Universität München, usually in July or August. pay: average total pay of a board member in euros, same sources. members: board members of the 40 DAX companies, Odgers DAX-Vorstandsreport 2026.",
+ "dividends": {"2004": 10.8, "2005": 15.2, "2006": 21.4, "2007": 23.5, "2008": 28.3, "2009": 22.1, "2010": 20.5, "2011": 26.0, "2012": 27.4, "2013": 28.0, "2014": 27.2, "2015": 30.1, "2016": 29.7, "2017": 32.1, "2018": 36.5, "2019": 38.5, "2020": 34.2, "2021": 34.3, "2022": 50.7, "2023": 52.3, "2024": 52.9, "2025": 52.9, "2026": 55.5},
+ "ratio": {"1987": 14, "1996": 19, "2001": 25, "2006": 44, "2010": 49, "2012": 53, "2014": 54, "2015": 50, "2016": 50, "2017": 52, "2018": 52, "2020": 48, "2021": 53, "2022": 39, "2023": 40, "2024": 41, "2025": 42},
+ "pay": {"1987": 445800, "2012": 3200000, "2014": 3400000, "2015": 3340000, "2016": 3376000, "2017": 3558000, "2018": 3508000, "2020": 3400000, "2021": 3900000, "2023": 3650000, "2024": 3759000, "2025": 3909000},
+ "members": 252
+}
