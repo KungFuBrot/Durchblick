@@ -50,7 +50,7 @@ node --test "tests/*.test.mjs"                      # benefit rules
 python -m unittest discover tests                   # data
 ```
 
-Building the app, data sources, calculations and yearly maintenance: [docs/technical.md](docs/technical.md)
+Building the app, data sources, calculations and yearly maintenance: [docs/technical.md](docs/technical.md). What it is meant to be: [docs/SPEC.md](docs/SPEC.md)
 
 ## Sources
 
