@@ -100,13 +100,24 @@ class _DebtPageState extends State<DebtPage> {
             ChartSeries(t.name(widget.debt.byCode(code).name), Palette.series[slot], widget.debt.byCode(code).ratio),
         ],
         format: t.percent,
-        axisFormat: (v) => t.percent(v, 0),
+        axisFormat: t.percent,
         periodName: (p) => p,
         label: t('Liniendiagramm: Staatsschulden in Prozent der Wirtschaftsleistung', 'Line chart: government debt as a percentage of GDP'),
       ),
     ),
+    Explain(_compareText(t)),
     OutlinedButton.icon(onPressed: _pickCountries, icon: const Icon(Icons.tune, size: 19), label: Text(t('Länder wählen', 'Choose countries'))),
   ];
+
+  String _compareText(Texts t) {
+    final shown = [for (final code in _chosen.keys) widget.debt.byCode(code)]..sort((a, b) => b.ratio.last!.compareTo(a.ratio.last!));
+    String name(Country c) => '${t.name(c.name)} (${t.percent(c.ratio.last!, 0)})';
+    final year = widget.debt.years.last;
+    return t('Bei ${t.percent(100, 0)} sind die Schulden so hoch wie alles, was ein Land in einem Jahr erwirtschaftet. ', 'At ${t.percent(100, 0)}, debt is as high as everything a country produces in one year. ') +
+        (shown.length > 1
+            ? t('Von den gezeigten Ländern liegt $year ${name(shown.first)} am höchsten und ${name(shown.last)} am niedrigsten.', 'Of the countries shown, ${name(shown.first)} is highest and ${name(shown.last)} lowest in $year.')
+            : '$year: ${name(shown.first)}.');
+  }
 
   Future<void> _pickCountries() => showModalBottomSheet<void>(
     context: context,
@@ -201,19 +212,16 @@ class _DebtPageState extends State<DebtPage> {
             ChartSeries(t('Schulden', 'Debt'), Palette.series[1], amounts),
           ],
           format: amount,
-          axisFormat: (v) => t.number(v / scale, (v / scale) % 1 == 0 ? 0 : 1),
+          unit: scale,
+          axisFormat: (v, digits) => t.number(v / scale, digits),
           periodName: (p) => '$p, ${t('in', 'in')} $unit',
           label: t('Liniendiagramm: Schulden und Wirtschaftsleistung von $name in $unit', 'Line chart: debt and GDP of $name in $unit'),
         ),
       ),
-      Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 8),
-        child: Text(
-          t(
-            '$subject ${debt.years.last} Schulden von ${amount(c.debt.last!)} $unit. Das entspricht ${t.percent(share, 0)} der Wirtschaftsleistung, also dem Wert von etwa $months Monaten.',
-            '$subject debt of ${amount(c.debt.last!)} $unit in ${debt.years.last}. That is ${t.percent(share, 0)} of GDP, or the value of about $months months.',
-          ),
-          style: const TextStyle(fontSize: 15.5, height: 1.5),
+      Explain(
+        t(
+          '$subject ${debt.years.last} Schulden von ${amount(c.debt.last!)} $unit. Das entspricht ${t.percent(share, 0)} der Wirtschaftsleistung, also dem Wert von etwa $months Monaten.',
+          '$subject debt of ${amount(c.debt.last!)} $unit in ${debt.years.last}. That is ${t.percent(share, 0)} of GDP, or the value of about $months months.',
         ),
       ),
     ];
@@ -235,8 +243,7 @@ class _DebtPageState extends State<DebtPage> {
         children: [for (final m in DebtMetric.values) ChoiceChip(label: Text(m.label(t)), selected: _metric == m, onSelected: (_) => setState(() => _metric = m))],
       ),
       const SizedBox(height: 6),
-      Text(_metric.note(t, widget.debt.years.last), style: mutedText),
-      const SizedBox(height: 14),
+      Explain(_metric.note(t, widget.debt.years.last)),
       for (final row in rows)
         MergeSemantics(
           child: Padding(
@@ -281,8 +288,9 @@ enum DebtMetric {
   };
 
   String note(Texts t, String year) => switch (this) {
-    ratio => t('$year, in Prozent der Wirtschaftsleistung. Der helle Strich zeigt die Grenze von ${t.percent(60, 0)} aus den EU-Verträgen.', '$year, as a percentage of GDP. The bright line marks the ${t.percent(60, 0)} limit in the EU treaties.'),
-    _ => t('$year, in US-Dollar zum Wechselkurs des Jahres.', "$year, in US dollars at that year's exchange rate."),
+    ratio => t('Schulden $year in Prozent der Wirtschaftsleistung. So lassen sich große und kleine Länder vergleichen. Der helle Strich zeigt die Grenze von ${t.percent(60, 0)} aus den EU-Verträgen.', 'Debt in $year as a percentage of GDP. This makes large and small countries comparable. The bright line marks the ${t.percent(60, 0)} limit in the EU treaties.'),
+    person => t('Schulden $year je Einwohner, in US-Dollar zum Wechselkurs des Jahres. Reiche Länder stehen oft weit oben, weil sie auch mehr verdienen.', "Debt per person in $year, in US dollars at that year's exchange rate. Rich countries often rank high because they also earn more."),
+    total => t('Alle Schulden $year, in US-Dollar zum Wechselkurs des Jahres. Große Länder stehen fast immer oben. Für einen fairen Vergleich eignet sich „Zur Leistung“ besser.', "All debt in $year, in US dollars at that year's exchange rate. Large countries are almost always at the top. “Relative to GDP” is better for a fair comparison."),
   };
 
   double of(Country c) => switch (this) {

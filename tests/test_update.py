@@ -188,6 +188,58 @@ class IncomeYears(unittest.TestCase):
         self.assertEqual(last, {"period": "2025", "wages": 100.0, "pensions": 100.0, "profits": 100.0, "prices": 100.0})
 
 
+class Shares(unittest.TestCase):
+    CSV = ("REF_AREA,FREQ,MEASURE,TIME_PERIOD,OBS_VALUE\n" + "".join(f"DEU,A,SHARE,{y},{100 + y - 2015}\n" for y in range(2015, 2026)) + "DEU,M,SHARE,2015-01,7\n")
+
+    def test_parse_takes_only_whole_years(self):
+        self.assertEqual(u.parse_shares(self.CSV)[2025], 110.0)
+        with self.assertRaises(u.FormatError):
+            u.parse_shares(self.CSV.replace("DEU,A", "DEU,Q"))
+
+    def test_profits_of_companies_and_banks_are_added(self):
+        years = range(2015, 2026)
+        flat = {y: 100.0 for y in years}
+        rising = {y: 100.0 if y == 2015 else 300.0 for y in years}
+        data = u.build_shares({"S11": flat, "S12": rising}, {"S11": flat, "S12": flat}, flat, u.parse_shares(self.CSV))
+        self.assertEqual((data["years"][-1], data["home"][-1], data["world"][-1], data["shares"][-1]), (2025, 200.0, 100.0, 110.0))
+
+
+class GenerationsTest(unittest.TestCase):
+    def ages(self, until):
+        """100 people of every age from 0 to 99."""
+        table = {("Y_LT1" if a == 0 else f"Y{a}"): {y: 100.0 for y in range(1960, until + 1)} for a in range(100)}
+        return {"TOTAL": {y: 10000.0 for y in range(1960, until + 1)}, **table}
+
+    def projection(self, value=44.4):
+        years = list(range(2024, 2071))
+        side = {"young": [value] * len(years), "old": [77.8] * len(years), "low": 1, "high": 2}
+        return {"years": years, "65": side, "67": {**side, "young": [42.6] * len(years), "old": [70.2] * len(years)}}
+
+    def test_known_years_come_before_the_projection(self):
+        data = u.build_people(self.ages(2027), self.projection())
+        self.assertEqual((data["years"][0], data["last_known"], data["years"][-1], len(data["years"])), (1960, 2026, 2070, 111))
+        self.assertEqual((data["65"]["young"][0], data["65"]["old"][0]), (44.4, 77.8))  # 20 and 35 of 45 age groups
+
+    def test_projection_must_fit(self):
+        with self.assertRaises(u.FormatError):
+            u.build_people(self.ages(2025), self.projection(60.0))
+
+    def test_only_complete_years_of_prices(self):
+        text = "x,y,z\nunit,2020=100,\n" + "".join(f"2024-{m:02},{100 + m},\n" for m in range(1, 13)) + "2025-01,120,\n"
+        self.assertEqual(u.yearly_prices(text), {2024: 106.5})
+
+    def test_the_union_makes_no_jump(self):
+        west = {"years": [1970, 1991], **{k: [1.0, 2.0] for k in ("gdp_person", "gdp_worker", "wage", "prices", "pension")}, "labour_share": [70, 65]}
+        years = range(1991, 2026)
+        same = {y: 50.0 for y in years}
+        accounts = {"D11": same, "D1": same, "B1GQ": {y: 100.0 for y in years}, "D2": {y: 10.0 for y in years}, "D3": {y: 0.0 for y in years}}
+        data = u.build_long(west, [{"from": "1990-07-01", "euro": 20.0}], same, same, {"EMP_DC": same, "SAL_DC": same}, accounts, same)
+        self.assertEqual((data["years"][:2], data["years"][-1]), ([1970, 1991], 2025))
+        self.assertEqual((data["gdp_person"][1], data["gdp_person"][-1]), (200.0, 200.0))
+        self.assertEqual((data["wage"][-1], data["pension"][-1]), (100.0, 100.0))  # twice as much, but prices doubled too
+        self.assertEqual(data["labour_share"][-1], 55.6)
+
+
 class Debt(unittest.TestCase):
     XML = b"""<m:Data xmlns:m="x"><m:DataSet PUBLICATION_DATE="2026-10-13T02:00:00Z">
       <Series COUNTRY="DEU" INDICATOR="GGXWDG"><Obs TIME_PERIOD="2025" OBS_VALUE="2838239000000"/><Obs TIME_PERIOD="2026"/></Series>
@@ -271,6 +323,36 @@ class PublishedData(unittest.TestCase):
             for profit, turnover in zip(data[size]["profit"], data[size]["turnover"], strict=True):
                 self.assertTrue(0 < profit / turnover < 0.15)
         self.assertGreaterEqual(data["years"][-1], u.date.today().year - 3, "new Bundesbank edition: see scripts/import_profits.py")
+
+    def test_generations_and_the_sentences_about_them(self):
+        """The pages say these things in fixed words, so they have to stay true."""
+        data = self.load("rente")
+        people, long = data["people"], data["long"]
+        at = lambda values, year, years=people["years"]: values[years.index(year)]  # noqa: E731
+        total = {age: [a + b for a, b in zip(people[age]["young"], people[age]["old"], strict=True)] for age in ("65", "67")}
+        self.assertAlmostEqual(at(total["65"], 1970), 78, delta=0.5)  # as published by the statistics office
+        self.assertGreater(at(people["65"]["young"], 1970), at(people["65"]["old"], 1970))
+        self.assertGreater(people["67"]["old"][-1], people["67"]["young"][-1])
+        self.assertLess(abs(total["67"][-1] - at(total["65"], 1970)), 6)  # "similar"
+        self.assertGreater(total["65"][-1], at(total["65"], 1970) + 6)    # "clearly higher"
+        for age in ("65", "67"):
+            self.assertTrue(people[age]["low"] < total[age][-1] < people[age]["high"])
+        value = lambda key, year: at(long[key], year, long["years"])  # noqa: E731
+        last = long["years"][-1]
+        self.assertLess(abs(value("gdp_worker", last) - value("wage", last)), 15)        # "close together"
+        self.assertGreater(value("gdp_worker", 2007) - value("wage", 2007), 20)         # "fallen behind"
+        self.assertLess(abs(value("pension", last) - value("pension", 1990)), 10)        # "the same purchasing power"
+        self.assertTrue(min(long["labour_share"]) + 2 < long["labour_share"][-1] < long["labour_share"][0])
+        for key in ("gdp_person", "gdp_worker", "wage", "pension"):
+            for before, after in zip(long[key], long[key][1:]):
+                self.assertLess(abs(after / before - 1), 0.09, key)  # no breaks between sources
+
+    def test_shares_and_profits(self):
+        data = self.load("boerse")
+        real = {key: data[key][-1] / data["prices"][-1] * 100 for key in ("shares", "home", "world")}
+        self.assertEqual((data["years"][0], data["shares"][0], data["home"][0], data["world"][0]), (2015, 100, 100, 100))
+        self.assertGreater(real["world"], real["home"])
+        self.assertLess(real["shares"], 228 / data["prices"][-1] * 100)  # "far less than the DAX", which gained 128 %
 
     def test_debt(self):
         data = self.load("schulden")

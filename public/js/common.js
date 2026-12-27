@@ -52,6 +52,18 @@ export const number = (value, digits = 0) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace("-", "−");
 export const signed = (value, digits = 1) => `${value > 0 ? "+" : value < 0 ? "−" : "±"}${number(Math.abs(value), digits)}`;
 
+/** Buttons of a switch: calls back with the value of the pressed one, first at once. */
+export function onSwitch(id, change) {
+  const buttons = [...$(id).children];
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const b of buttons) b.setAttribute("aria-pressed", b === button);
+      change(button.value);
+    });
+  }
+  change(buttons[0].value);
+}
+
 export function registerApp() {
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});

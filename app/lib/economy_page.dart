@@ -1,4 +1,4 @@
-/// The economy: seven figures at a glance, each with a page behind it.
+/// The economy: eight figures at a glance, each with a page behind it.
 library;
 
 import 'dart:math' as math;
@@ -9,6 +9,7 @@ import 'budget_page.dart';
 import 'charts.dart';
 import 'data.dart';
 import 'debt_page.dart';
+import 'pension_page.dart';
 import 'tax_page.dart';
 import 'texts.dart';
 import 'ui.dart';
@@ -53,7 +54,14 @@ class EconomyPage extends StatelessWidget {
           value: t.signedPercent(e.realWages),
           note: t('Löhne nach Abzug der Inflation, zum Vorjahr', 'wages after inflation, on the previous year'),
           chart: Sparkline(e.realIncome('wages'), Palette.series[0]),
-          onTap: () => open(_IncomePage(e, data.profits)),
+          onTap: () => open(_IncomePage(e, data.profits, data.shares)),
+        ),
+        _Figure(
+          title: t('Rente und Generationen', 'Pensions and generations'),
+          value: t.number(data.generations.people(data.generations.ages[65]!.old, data.generations.lastKnown)),
+          note: t('Ältere ab 65 je 100 Menschen im Erwerbsalter, ${data.generations.lastKnown}', 'people aged 65 and over per 100 of working age, ${data.generations.lastKnown}'),
+          chart: Sparkline(data.generations.ages[65]!.old, Palette.series[1]),
+          onTap: () => open(PensionPage(data.generations)),
         ),
         _Figure(
           title: t('Arbeitsmarkt', 'Labour market'),
@@ -126,11 +134,11 @@ class _Figure extends StatelessWidget {
 
 /// A page with one chart and what is behind it.
 class ChartPage extends StatelessWidget {
-  const ChartPage({super.key, required this.title, required this.subtitle, required this.chart, this.text, this.details = const [], this.links = const []});
+  const ChartPage({super.key, required this.title, required this.subtitle, required this.chart, required this.text, this.details = const [], this.links = const []});
 
   final String title, subtitle;
   final Widget chart;
-  final String? text;
+  final String text;
   final List<(String, String)> details;
   final List<Widget> links;
 
@@ -143,7 +151,7 @@ class ChartPage extends StatelessWidget {
         Text(subtitle, style: mutedText),
         const SizedBox(height: 14),
         Panel(child: chart),
-        if (text != null) Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text(text!, style: const TextStyle(fontSize: 15.5, height: 1.5))),
+        Explain(text),
         if (details.isNotEmpty) Details(details),
         ...links,
       ],
@@ -163,8 +171,8 @@ class _GrowthPage extends StatelessWidget {
     return ChartPage(
       title: t('Wirtschaftswachstum', 'Economic growth'),
       text: t(
-        'Von 2015 bis ${years.periods.last} ist die Wirtschaft preisbereinigt um ${t.percent(years.last('total') - 100)} gewachsen, je Einwohner um ${t.percent(years.last('person') - 100)}.',
-        'From 2015 to ${years.periods.last} the economy grew by ${t.percent(years.last('total') - 100)} after inflation, and by ${t.percent(years.last('person') - 100)} per person.',
+        'Über null wächst die Wirtschaft, darunter schrumpft sie. Von 2015 bis ${years.periods.last} ist die Wirtschaft preisbereinigt um ${t.percent(years.last('total') - 100)} gewachsen, je Einwohner um ${t.percent(years.last('person') - 100)}.',
+        'Above zero the economy grows, below it shrinks. From 2015 to ${years.periods.last} the economy grew by ${t.percent(years.last('total') - 100)} after inflation, and by ${t.percent(years.last('person') - 100)} per person.',
       ),
       subtitle: t('Veränderung zum Vorquartal', 'Change on the previous quarter'),
       chart: TrendChart(
@@ -172,7 +180,7 @@ class _GrowthPage extends StatelessWidget {
         periods: growth.periods,
         series: [ChartSeries(t('zum Vorquartal', 'on previous quarter'), Palette.series[0], growth.values['value']!)],
         format: t.signedPercent,
-        axisFormat: (v) => t.percent(v, 0),
+        axisFormat: t.percent,
         periodName: t.quarterName,
         label: t('Säulendiagramm: Wirtschaftswachstum je Quartal', 'Column chart: economic growth per quarter'),
       ),
@@ -203,9 +211,13 @@ class _InflationPage extends StatelessWidget {
         periods: inflation.periods,
         series: [ChartSeries(t('Inflation', 'Inflation'), Palette.series[3], inflation.values['value']!)],
         format: t.percent,
-        axisFormat: (v) => t.percent(v, v % 1 == 0 ? 0 : 1),
+        axisFormat: t.percent,
         periodName: t.monthName,
         label: t('Liniendiagramm: Inflation je Monat', 'Line chart: inflation per month'),
+      ),
+      text: t(
+        'Bei ${t.percent(inflation.last('value'))} kostet ein Einkauf, der vor einem Jahr 100 € kostete, im Schnitt ${t.number(100 + inflation.last('value'), 2)} €. Fällt die Linie, steigen die Preise langsamer. Billiger wird es erst unter null.',
+        'At ${t.percent(inflation.last('value'))}, shopping that cost €100 a year ago costs €${t.number(100 + inflation.last('value'), 2)} on average. When the line falls, prices rise more slowly. Things only get cheaper below zero.',
       ),
       details: [
         (
@@ -218,13 +230,14 @@ class _InflationPage extends StatelessWidget {
   }
 }
 
-enum _IncomeView { real, nominal, sizes }
+enum _IncomeView { real, nominal, sizes, shares }
 
 class _IncomePage extends StatefulWidget {
-  const _IncomePage(this.economy, this.profits);
+  const _IncomePage(this.economy, this.profits, this.shares);
 
   final Economy economy;
   final SizeProfits profits;
+  final Shares shares;
 
   @override
   State<_IncomePage> createState() => _IncomePageState();
@@ -247,12 +260,17 @@ class _IncomePageState extends State<_IncomePage> {
             options: {
               _IncomeView.real: t('Kaufkraft', 'After inflation'),
               _IncomeView.nominal: t('Mit Inflation', 'In euros'),
-              _IncomeView.sizes: t('Klein und groß', 'Small and large'),
+              _IncomeView.sizes: t('Klein, groß', 'By size'),
+              _IncomeView.shares: t('DAX', 'DAX'),
             },
             onChanged: (v) => setState(() => _view = v),
           ),
           const SizedBox(height: 12),
-          ..._view == _IncomeView.sizes ? _sizes(t) : _development(t, real: _view == _IncomeView.real),
+          ...switch (_view) {
+            _IncomeView.sizes => _sizes(t),
+            _IncomeView.shares => _shares(t),
+            _ => _development(t, real: _view == _IncomeView.real),
+          },
         ],
       ),
     );
@@ -275,7 +293,7 @@ class _IncomePageState extends State<_IncomePage> {
           periods: years.periods,
           series: [
             ChartSeries(t('Löhne', 'Wages'), Palette.series[0], line('wages')),
-            ChartSeries(t('Gewinne', 'Profits'), Palette.series[1], line('profits')),
+            ChartSeries(t('Gewinne im Inland', 'Profits in Germany'), Palette.series[1], line('profits')),
             ChartSeries(t('Renten', 'Pensions'), Palette.series[2], line('pensions')),
             if (!real) ChartSeries(t('Preise', 'Prices'), Palette.series[3], line('prices')),
           ],
@@ -285,10 +303,10 @@ class _IncomePageState extends State<_IncomePage> {
           label: t('Liniendiagramm: Löhne, Gewinne und Renten, 2015 gleich 100', 'Line chart: wages, profits and pensions, 2015 equals 100'),
         ),
       ),
-      _Reading(
-        t('Von 2015 bis ${years.periods.last}: Löhne ${change('wages')}, Renten ${change('pensions')}, Gewinne ${change('profits')}', 'From 2015 to ${years.periods.last}: wages ${change('wages')}, pensions ${change('pensions')}, profits ${change('profits')}') +
+      Explain(
+        t('Von 2015 bis ${years.periods.last}: Löhne ${change('wages')}, Renten ${change('pensions')}, Gewinne im Inland ${change('profits')}', 'From 2015 to ${years.periods.last}: wages ${change('wages')}, pensions ${change('pensions')}, profits in Germany ${change('profits')}') +
             (real
-                ? t(', jeweils nach Abzug der Inflation. Gewinne schwanken von Jahr zu Jahr stark.', ', each after inflation. Profits vary a lot from year to year.')
+                ? t(', jeweils nach Abzug der Inflation. Gewinne schwanken von Jahr zu Jahr stark. Warum der DAX trotzdem steigt, steht unter „DAX“.', ', each after inflation. Profits vary a lot from year to year. Why the DAX rises all the same is explained under “DAX”.')
                 : t('. Die Preise stiegen um ${t.percent(line('prices').last! - 100, 0)}.', '. Prices rose by ${t.percent(line('prices').last! - 100, 0)}.')),
       ),
       Details([
@@ -304,11 +322,77 @@ class _IncomePageState extends State<_IncomePage> {
         ),
         (
           t('Gewinne', 'Profits'),
-          t('Überschuss der Kapitalgesellschaften nach Abschreibungen, vor Zinsen und Steuern, umgerechnet je Arbeitnehmer. Nur so sind Löhne und Gewinne vergleichbar, denn es gibt heute mehr Beschäftigte als 2015. Abschreibungen sind der Verschleiß von Maschinen und Gebäuden, und der ist stark im Preis gestiegen.',
-              'Surplus of corporations after depreciation, before interest and taxes, per employee. Only then can wages and profits be compared, because there are more employees today than in 2015. Depreciation is the wear of machines and buildings, and its price has risen a lot.'),
+          t('Nur das, was Unternehmen in Deutschland verdienen: Überschuss der Kapitalgesellschaften nach Abschreibungen, vor Zinsen und Steuern, umgerechnet je Arbeitnehmer. Nur so sind Löhne und Gewinne vergleichbar, denn es gibt heute mehr Beschäftigte als 2015. Abschreibungen sind der Verschleiß von Maschinen und Gebäuden, und der ist stark im Preis gestiegen.',
+              'Only what companies earn in Germany: surplus of corporations after depreciation, before interest and taxes, per employee. Only then can wages and profits be compared, because there are more employees today than in 2015. Depreciation is the wear of machines and buildings, and its price has risen a lot.'),
         ),
         (t('Quellen', 'Sources'), t('Eurostat und Rentenwertbestimmungsverordnungen, eigene Berechnung.', 'Eurostat and the German pension value ordinances, own calculation.')),
       ]),
+    ];
+  }
+
+  List<Widget> _shares(Texts t) {
+    final s = widget.shares;
+    final (shares, home, world) = (s.real(s.shares), s.real(s.home), s.real(s.world));
+    String change(List<double> v) => t.signedPercent(v.last - 100, 0);
+    return [
+      Heading(t('Warum steigt der DAX, wenn die Gewinne sinken?', 'Why does the DAX rise when profits fall?')),
+      const SizedBox(height: 4),
+      Text(
+        t('Jahr 2015 = 100, nach Abzug der Inflation. Aktienkurse ohne Dividenden, Gewinne aller Kapitalgesellschaften zusammen.', 'Year 2015 = 100, after inflation. Share prices without dividends, profits of all corporations together.'),
+        style: mutedText,
+      ),
+      const SizedBox(height: 12),
+      Panel(
+        child: TrendChart(
+          periods: s.years,
+          series: [
+            ChartSeries(t('Aktienkurse', 'Share prices'), Palette.series[0], shares),
+            ChartSeries(t('Gewinne mit Ausland', 'Profits incl. abroad'), Palette.series[2], world),
+            ChartSeries(t('Gewinne im Inland', 'Profits in Germany'), Palette.series[1], home),
+          ],
+          format: (v) => t.number(v, 1),
+          axisFormat: t.number,
+          periodName: (p) => p,
+          label: t('Liniendiagramm: deutsche Aktienkurse und Gewinne nach Abzug der Inflation, 2015 gleich 100', 'Line chart: German share prices and profits after inflation, 2015 equals 100'),
+        ),
+      ),
+      Explain(
+        t('Von 2015 bis ${s.years.last}: Aktienkurse ${change(shares)}, Gewinne im Inland ${change(home)}, Gewinne mit Auslandsgeschäft ${change(world)}. Ohne Inflation und Dividenden sind Aktien also viel weniger gestiegen als der DAX. Und mit dem Auslandsgeschäft stehen die Gewinne besser da als im Inland allein.',
+            'From 2015 to ${s.years.last}: share prices ${change(shares)}, profits in Germany ${change(home)}, profits including business abroad ${change(world)}. So without inflation and dividends, shares rose far less than the DAX. And including business abroad, profits look better than in Germany alone.'),
+      ),
+      Heading(t('Vier Gründe', 'Four reasons')),
+      const SizedBox(height: 10),
+      Points([
+        (
+          t('Der DAX zählt Dividenden mit', 'The DAX includes dividends'),
+          t('Er tut so, als würden alle Ausschüttungen sofort wieder angelegt. Deshalb stieg er von Ende 2015 bis Ende 2025 um 128 %, viel stärker als die Kurse selbst.', 'It assumes that every dividend is reinvested at once. That is why it rose by 128% from the end of 2015 to the end of 2025, far more than the prices themselves.'),
+        ),
+        (t('Die Inflation steckt noch im DAX', 'The DAX still contains inflation'), t('Im Bild ist sie herausgerechnet.', 'In the chart it is taken out.')),
+        (
+          t('DAX-Konzerne verdienen vor allem im Ausland', 'DAX companies earn mostly abroad'),
+          t('Unter „Kaufkraft“ zählt nur, was in Deutschland verdient wird, und zwar von allen Kapitalgesellschaften, nicht nur von 40 Konzernen.', 'Under “After inflation” only profits earned in Germany count, and those of all corporations, not only of 40 large ones.'),
+        ),
+        (
+          t('Kurse sind Erwartungen', 'Prices are expectations'),
+          t('Anleger zahlen für die Gewinne, die sie in den nächsten Jahren erwarten. 2025 stieg der DAX um 23 %, obwohl die Gewinne der Konzerne nach einer Auswertung von EY um 4 % sanken.', 'Investors pay for the profits they expect in the coming years. In 2025 the DAX rose by 23%, although the profits of its companies fell by 4% according to an analysis by EY.'),
+        ),
+      ]),
+      Details([
+        (
+          t('Aktienkurse', 'Share prices'),
+          t('Kurse deutscher Aktien ohne Dividenden, Durchschnitt des Jahres. Quelle: OECD. Es ist nicht der DAX selbst.', 'Prices of German shares without dividends, average of the year. Source: OECD. This is not the DAX itself.'),
+        ),
+        (
+          t('Gewinne im Inland', 'Profits in Germany'),
+          t('Überschuss der Kapitalgesellschaften nach Abschreibungen, vor Zinsen und Steuern. Hier zählt die Summe. Unter „Kaufkraft“ ist sie durch die Zahl der Arbeitnehmer geteilt und fällt deshalb stärker. Quelle: Eurostat.',
+              'Surplus of corporations after depreciation, before interest and taxes. Here the total counts. Under “After inflation” it is divided by the number of employees and therefore falls more. Source: Eurostat.'),
+        ),
+        (
+          t('Gewinne mit Ausland', 'Profits incl. abroad'),
+          t('Dazu kommen Zinsen und Gewinne, die Unternehmen von anderen erhalten, vor allem von Töchtern im Ausland. Gezahlte Zinsen sind abgezogen.', 'This adds interest and profits that companies receive from others, above all from subsidiaries abroad. Interest paid is deducted.'),
+        ),
+      ]),
+      LinkButton(t('Auswertung von EY', 'Analysis by EY (German)'), 'https://www.ey.com/de_de/newsroom/2026/03/ey-analyse-dax40-gesamtjahr-2025'),
     ];
   }
 
@@ -331,9 +415,9 @@ class _IncomePageState extends State<_IncomePage> {
       Heading(t('Gewinn je 100 € Umsatz', 'Profit per €100 of turnover')),
       const SizedBox(height: 10),
       chart(p.small, p.large, euros, t('Liniendiagramm: Gewinn je 100 Euro Umsatz', 'Line chart: profit per 100 euros of turnover')),
-      _Reading(
-        t('${p.years.last} blieben kleinen und mittleren Unternehmen vor Steuern ${euros(p.small.last)} von 100 € Umsatz, großen ${euros(p.large.last)}.',
-            'In ${p.years.last} small and medium companies kept ${euros(p.small.last)} of every €100 of turnover before tax, large ones ${euros(p.large.last)}.'),
+      Explain(
+        t('Höher heißt: Vom Umsatz bleibt mehr übrig. ${p.years.last} blieben kleinen und mittleren Unternehmen vor Steuern ${euros(p.small.last)} von 100 € Umsatz, großen ${euros(p.large.last)}.',
+            'Higher means that more of the turnover is left. In ${p.years.last} small and medium companies kept ${euros(p.small.last)} of every €100 of turnover before tax, large ones ${euros(p.large.last)}.'),
       ),
       const SizedBox(height: 8),
       Heading(t('Gewinne insgesamt', 'Total profits')),
@@ -341,7 +425,10 @@ class _IncomePageState extends State<_IncomePage> {
       Text(t('In Milliarden Euro, in Preisen von ${p.priceYear}', 'In billions of euros, at ${p.priceYear} prices'), style: mutedText),
       const SizedBox(height: 10),
       chart(p.smallTotal, p.largeTotal, t.euroBillions, t('Liniendiagramm: Gewinne in Milliarden Euro', 'Line chart: profits in billions of euros')),
-      const SizedBox(height: 4),
+      Explain(
+        t('${p.years.last} verdienten kleine und mittlere Unternehmen zusammen ${t.euroBillions(p.smallTotal.last)}, große ${t.euroBillions(p.largeTotal.last)}. Die Gewinne der großen schwanken stärker.',
+            'In ${p.years.last} small and medium companies together earned ${t.euroBillions(p.smallTotal.last)}, large ones ${t.euroBillions(p.largeTotal.last)}. The profits of large companies vary more.'),
+      ),
       Details([
         (
           t('Größe', 'Size'),
@@ -360,15 +447,6 @@ class _IncomePageState extends State<_IncomePage> {
       ]),
     ];
   }
-}
-
-class _Reading extends StatelessWidget {
-  const _Reading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text(text, style: const TextStyle(fontSize: 15.5, height: 1.5)));
 }
 
 class _LabourPage extends StatelessWidget {
@@ -391,9 +469,14 @@ class _LabourPage extends StatelessWidget {
           ChartSeries(t('offene Stellen', 'Vacancies'), Palette.series[2], labour.values['vacancies']!),
         ],
         format: (v) => t.number(v / 1e6, 2),
-        axisFormat: (v) => t.number(v / 1e6, 1),
+        unit: 1e6,
+        axisFormat: (v, digits) => t.number(v / 1e6, digits),
         periodName: t.monthName,
         label: t('Liniendiagramm: Arbeitslose und offene Stellen in Millionen', 'Line chart: unemployed people and vacancies in millions'),
+      ),
+      text: t(
+        'Je weiter die Linien auseinanderliegen, desto schwerer ist es, Arbeit zu finden. Zurzeit kommen auf eine gemeldete Stelle ${t.number(labour.last('unemployed') / labour.last('vacancies'), 1)} Arbeitslose.',
+        'The further apart the lines are, the harder it is to find work. At the moment there are ${t.number(labour.last('unemployed') / labour.last('vacancies'), 1)} unemployed people for every registered vacancy.',
       ),
       details: [
         (

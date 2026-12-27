@@ -18,7 +18,7 @@ const SPENDING = {
   family: ["Familien und Kinder", "Zum Beispiel Kindergeld, Elterngeld, Unterhaltsvorschuss, Krippen und Jugendhilfe."],
   safety: ["Polizei, Justiz, Feuerwehr", "Polizei, Gerichte, Gefängnisse, Feuerwehr und Katastrophenschutz."],
   defence: ["Verteidigung", "Bundeswehr und militärische Hilfe für andere Länder. Waffen zählen erst bei der Lieferung, nicht bei der Bestellung. Die Nato rechnet anders und kommt auf höhere Werte."],
-  interest: ["Zinsen", "Zinsen auf die Schulden von Bund, Ländern und Gemeinden. Das Zurückzahlen von Schulden zählt in dieser Statistik nicht als Ausgabe."],
+  interest: ["Zinsen", "Zinsen auf die Schulden von Bund, Ländern und Gemeinden, dazu Kosten der Kreditaufnahme. Das Zurückzahlen von Schulden zählt in dieser Statistik nicht als Ausgabe."],
   culture: ["Kultur, Sport, Rundfunk", "Theater, Museen, Büchereien, Sportstätten und der öffentlich-rechtliche Rundfunk."],
   environment: ["Umwelt und Wohnungsbau", "Müll und Abwasser, Naturschutz, Wohnungsbau und Stadtentwicklung."],
   social: ["Sozialverwaltung", "Verwaltung der sozialen Sicherung und Leistungen, die zu keinem anderen Bereich passen."],
@@ -59,21 +59,21 @@ const REVENUE = {
 let data;
 const METRICS = {
   real: {
-    of: (v, i) => (v / data.deflator[i]) * 100, text: (v) => `${number(v, v < 100 ? 1 : 0)}\u00a0Mrd.\u00a0€`, axis: (v) => number(v),
+    of: (v, i) => (v / data.deflator[i]) * 100, text: (v) => `${number(v, v < 100 ? 1 : 0)}\u00a0Mrd.\u00a0€`, axis: number,
     note: () => `In Milliarden Euro und Preisen von ${data.years.at(-1)}. Die Inflation ist also herausgerechnet.`,
   },
   person: {
-    of: (v, i) => ((v / data.deflator[i]) * 100 * 1000) / data.people[i], text: (v) => `${number(Math.round(v / 10) * 10)}\u00a0€`, axis: (v) => number(v),
+    of: (v, i) => ((v / data.deflator[i]) * 100 * 1000) / data.people[i], text: (v) => `${number(Math.round(v / 10) * 10)}\u00a0€`, axis: number,
     note: () => `Je Einwohner und Jahr, in Preisen von ${data.years.at(-1)}. Inflation und Bevölkerungswachstum sind herausgerechnet.`,
   },
   share: {
-    of: (v, i) => (v / data.gdp[i]) * 100, text: (v) => `${number(v, 1)}\u00a0%`, axis: (v) => `${number(v, v % 1 ? 1 : 0)}\u00a0%`,
+    of: (v, i) => (v / data.gdp[i]) * 100, text: (v) => `${number(v, 1)}\u00a0%`, axis: (v, digits) => `${number(v, digits)}\u00a0%`,
     note: () => "In Prozent der Wirtschaftsleistung des jeweiligen Jahres. So sieht man, ob der Anteil des Staates wächst.",
   },
 };
 let metric = METRICS.real;
 const convert = (values) => values.map((v, i) => (v === null ? null : metric.of(v, i)));
-const format = (v, axis) => (axis ? metric.axis(v) : metric.text(v));
+const texts = { format: (v) => metric.text(v), axis: (v, digits) => metric.axis(v, digits) };
 const rowsOf = (series) => data.years.map((y, i) => ({ period: String(y), ...Object.fromEntries(Object.entries(series).map(([k, v]) => [k, v[i]])) }));
 const same = (p) => p;
 
@@ -81,11 +81,16 @@ function renderTotals() {
   const options = {
     rows: rowsOf({ spending: convert(data.spending_total), revenue: convert(data.revenue_total) }), zero: true,
     series: [{ key: "spending", name: "Ausgaben", color: "var(--s2)" }, { key: "revenue", name: "Einnahmen", color: "var(--s1)" }],
-    format, label: same, yearOf: same, title: "Liniendiagramm: Einnahmen und Ausgaben des Staates je Jahr",
+    ...texts, label: same, yearOf: same, title: "Liniendiagramm: Einnahmen und Ausgaben des Staates je Jahr",
   };
   chart($("totals"), options);
   dataTable($("totals-table"), options);
   $("metric-note").textContent = metric.note();
+  const last = data.years.length - 1;
+  const gap = metric.of(data.spending_total[last] - data.revenue_total[last], last);
+  const deficits = data.years.filter((_, i) => data.spending_total[i] > data.revenue_total[i]).length;
+  $("totals-text").textContent = `Liegen die Ausgaben über den Einnahmen, muss der Staat neue Schulden machen. ${data.years[last]} ${gap > 0 ? "fehlten" : "blieben"} ${metric.text(Math.abs(gap))}${gap > 0 ? "" : " übrig"}. `
+    + `In ${deficits} der ${data.years.length} Jahre seit ${data.years[0]} gab er mehr aus, als er einnahm.`;
 }
 
 /** Bars by size; each opens to its explanation, its parts and its development. */
@@ -113,11 +118,25 @@ function renderGroups(host, groups, names, index) {
     box.append(body);
     const draw = () => box.open && chart(plot, {
       rows: rowsOf({ value: convert(g.values) }).slice(0, index + 1), zero: true, series: [{ key: "value", name, color: "var(--s1)" }],
-      format, label: same, yearOf: same, title: `Liniendiagramm: ${name} je Jahr`, shortNames: { value: "" },
+      ...texts, label: same, yearOf: same, title: `Liniendiagramm: ${name} je Jahr`, shortNames: { value: "" },
     });
     box.addEventListener("toggle", draw);
     return box;
   }));
+}
+
+/** The largest groups in one sentence, for the explanation below the bars. */
+function largest(groups, names, index) {
+  const total = groups.reduce((sum, g) => sum + g.values[index], 0);
+  const top = [...groups].sort((a, b) => b.values[index] - a.values[index]).slice(0, 3);
+  return { names: top.map((g) => names[g.key][0]), share: number((top.reduce((sum, g) => sum + g.values[index], 0) / total) * 100) };
+}
+
+function explainGroups() {
+  const out = largest(data.spending, SPENDING, data.years.indexOf(data.detailed_year));
+  $("spending-text").textContent = `Je länger der Balken, desto mehr Geld fließt in den Bereich. Die drei größten sind ${out.names[0]}, ${out.names[1]} sowie ${out.names[2]}. Sie machen zusammen ${out.share}\u00a0% aller Ausgaben aus.`;
+  const into = largest(data.revenue, REVENUE, data.years.length - 1);
+  $("revenue-text").textContent = `Je länger der Balken, desto mehr nimmt der Staat dort ein. Am meisten bringen ${into.names[0]}, ${into.names[1]} sowie ${into.names[2]}: zusammen ${into.share}\u00a0% aller Einnahmen.`;
 }
 
 function renderInvestment() {
@@ -125,7 +144,7 @@ function renderInvestment() {
   chart($("investment"), {
     rows: rowsOf({ built: convert(data.investment), worn: convert(data.wear) }), zero: true,
     series: [{ key: "built", name: "Investitionen", color: "var(--s1)" }, { key: "worn", name: "Verschleiß", color: "var(--s2)" }],
-    format, label: same, yearOf: same, title: "Liniendiagramm: Investitionen des Staates und Verschleiß je Jahr",
+    ...texts, label: same, yearOf: same, title: "Liniendiagramm: Investitionen des Staates und Verschleiß je Jahr",
   });
   const below = data.years.filter((_, i) => data.investment[i] < data.wear[i]);
   const net = metric.of(data.investment[last], last) - metric.of(data.wear[last], last);
@@ -164,6 +183,7 @@ function start(budget) {
   for (const node of document.querySelectorAll("[data-detailed]")) node.textContent = data.detailed_year;
   for (const node of document.querySelectorAll("[data-last]")) node.textContent = data.years[last];
   render();
+  explainGroups();
   $("stand").textContent = `Stand: ${longDate(data.generated_at)}.`;
 }
 

@@ -10,11 +10,12 @@
 
 - **Politics:** what the Bundestag is debating and how each parliamentary group voted. You can show only votes that probably concern you, each with a short neutral note
 - **Parties:** the main points of seven party programmes, by party or by topic
-- **Economy:** growth, prices and the labour market, and what wages, pensions and profits are worth after inflation
+- **Economy:** growth, prices and the labour market, and what wages, pensions and profits are worth after inflation, and why the DAX rises all the same
+- **Pensions:** how many children and older people there are for everyone of working age, now and until 2070, what became of output, wages and pensions since 1970, and two opposing views of it
 - **State and taxes:** what the state takes in and spends since 2000, what belongs to each group, who bears which tax, and government debt compared with the EU, USA, Japan and China
 - **Benefits:** a quick check of twelve social benefits you may be entitled to, with extra hints for people who already get basic income support
 
-Votes, news and figures update automatically every day.
+Every chart comes with a short explanation. Votes, news and figures update automatically every day.
 
 ## Android app
 
@@ -22,7 +23,7 @@ The same areas as a native app, in **German and English**. It works offline with
 
 <img src="docs/app-politics.jpg" alt="App: votes that concern you, each with a short note" width="240"> <img src="docs/app-economy.jpg" alt="App: debt and GDP of Germany since 2000" width="240">
 
-1. On the phone, download [Durchblick-1.2.1.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v1.2.1/Durchblick-1.2.1.apk) (Android 8 or newer).
+1. On the phone, download [Durchblick-1.3.0.apk](https://github.com/KungFuBrot/Durchblick/releases/download/v1.3.0/Durchblick-1.3.0.apk) (Android 8 or newer).
 2. Open the file. Android asks once whether your browser may install apps: allow it.
 3. If Play Protect warns about an unknown developer, choose **More details → Install anyway**. The app is not in the Play Store, so Google does not know it.
 
@@ -51,6 +52,6 @@ Building the app, data sources, calculations and yearly maintenance: [docs/techn
 
 ## Sources
 
-[abgeordnetenwatch.de](https://www.abgeordnetenwatch.de) (CC0), [German Bundestag](https://www.bundestag.de), [Eurostat](https://ec.europa.eu/eurostat), [International Monetary Fund](https://data.imf.org), [Federal Employment Agency statistics](https://statistik.arbeitsagentur.de) via [Jobmarkt](https://github.com/KungFuBrot/Jobmarkt), [gesetze-im-internet.de](https://www.gesetze-im-internet.de)
+[abgeordnetenwatch.de](https://www.abgeordnetenwatch.de) (CC0), [German Bundestag](https://www.bundestag.de), [Eurostat](https://ec.europa.eu/eurostat), [Federal Statistical Office](https://www.destatis.de), [Deutsche Bundesbank](https://www.bundesbank.de), [European Commission](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en), [OECD](https://www.oecd.org), [International Monetary Fund](https://data.imf.org), [Federal Employment Agency statistics](https://statistik.arbeitsagentur.de) via [Jobmarkt](https://github.com/KungFuBrot/Jobmarkt), [gesetze-im-internet.de](https://www.gesetze-im-internet.de)
 
 A private project with no ties to any party or authority.

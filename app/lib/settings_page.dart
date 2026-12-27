@@ -6,7 +6,7 @@ import 'texts.dart';
 import 'ui.dart';
 
 /// Must match `version` in pubspec.yaml; a test checks that.
-const appVersion = '1.2.1';
+const appVersion = '1.3.0';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.data, required this.profile});
@@ -68,6 +68,10 @@ class SettingsPage extends StatelessWidget {
           const LinkButton('abgeordnetenwatch.de (CC0)', 'https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen'),
           const LinkButton('Deutscher Bundestag', 'https://www.bundestag.de'),
           const LinkButton('Eurostat', 'https://ec.europa.eu/eurostat'),
+          LinkButton(t('Statistisches Bundesamt', 'Federal Statistical Office'), 'https://www.destatis.de'),
+          const LinkButton('Deutsche Bundesbank', 'https://www.bundesbank.de'),
+          LinkButton(t('Europäische Kommission (AMECO)', 'European Commission (AMECO)'), 'https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en'),
+          const LinkButton('OECD', 'https://www.oecd.org/en/data/indicators/share-prices.html'),
           LinkButton(t('Internationaler Währungsfonds', 'International Monetary Fund'), 'https://data.imf.org'),
           LinkButton(t('Bundesagentur für Arbeit, Statistik', 'Federal Employment Agency, statistics'), 'https://statistik.arbeitsagentur.de'),
           const LinkButton('gesetze-im-internet.de', 'https://www.gesetze-im-internet.de'),

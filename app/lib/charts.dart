@@ -25,17 +25,26 @@ class TrendChart extends StatefulWidget {
     required this.series,
     required this.format,
     required this.axisFormat,
+    this.unit = 1,
     required this.periodName,
     required this.label,
     this.fromZero = false,
     this.columns = false,
     this.height = 250,
     this.yearOf = _firstFour,
+    this.lastKnown,
+    this.projection = '',
   });
 
   final List<String> periods;
   final List<ChartSeries> series;
-  final String Function(double) format, axisFormat;
+  final String Function(double) format;
+
+  /// Label of the scale; the second value is the number of decimals its steps need.
+  final String Function(double, int) axisFormat;
+
+  /// What the scale counts in, for example 1e6 for millions.
+  final double unit;
   final String Function(String) periodName;
 
   /// Label below the axis; equal neighbours get only one.
@@ -45,6 +54,12 @@ class TrendChart extends StatefulWidget {
   /// What a screen reader says about the chart, before the latest values.
   final String label;
   final bool fromZero;
+
+  /// Period after which the values are a projection; the lines are dotted from there on.
+  final String? lastKnown;
+
+  /// The word for it, written into the chart.
+  final String projection;
 
   /// Columns around zero for the first series instead of lines.
   final bool columns;
@@ -185,6 +200,25 @@ List<double> axisTicks(double low, double high, [int count = 4]) {
   return [for (var i = first; i <= last; i++) i * step];
 }
 
+/// Decimals a step needs, so that an axis never shows 63 for 62.5.
+int decimalsOf(double step) {
+  for (var digits = 0; digits < 4; digits++) {
+    final scaled = step * math.pow(10, digits);
+    if ((scaled - scaled.round()).abs() < 1e-6) return digits;
+  }
+  return 4;
+}
+
+/// Which years get a label: all, every 2nd back from the latest, or round years (every 5th, 10th ...).
+List<bool> labelledYears(List<String> years, double room) {
+  final every = [1, 2, 5, 10, 20, 25, 50].firstWhere((n) => years.length / n <= room, orElse: () => 100);
+  final calendar = years.every((y) => RegExp(r'^\d{4}$').hasMatch(y));
+  return [
+    for (final (i, y) in years.indexed)
+      (!calendar ? i : every < 5 ? years.length - 1 - i : int.parse(y)) % every == 0,
+  ];
+}
+
 /// A smooth line through [points] that never swings beyond them (monotone cubic after
 /// Fritsch and Carlson). So the curve shows no highs or lows that are not in the data.
 Path smoothPath(List<Offset> points) {
@@ -267,6 +301,7 @@ class ChartPainter extends CustomPainter {
     final high = all.reduce(math.max);
     if (chart.fromZero || chart.columns) low = math.min(0, low);
     final ticks = axisTicks(low, high);
+    final digits = decimalsOf((ticks[1] - ticks[0]) / chart.unit);
     final width = plotWidth(size.width);
     final height = size.height - top - bottom;
     double y(double v) => top + height * (1 - (v - ticks.first) / (ticks.last - ticks.first));
@@ -276,7 +311,7 @@ class ChartPainter extends CustomPainter {
     for (final v in ticks) {
       final zero = v == 0 && ticks.first < 0;
       canvas.drawLine(Offset(left, y(v)), Offset(left + width, y(v)), Paint()..color = zero ? Palette.axis : Palette.grid);
-      final label = _text(chart.axisFormat(v));
+      final label = _text(chart.axisFormat(v, digits));
       label.paint(canvas, Offset(left - 8 - label.width, y(v) - label.height / 2));
     }
     _years(canvas, size, x);
@@ -300,8 +335,15 @@ class ChartPainter extends CustomPainter {
       ..clipRect(Rect.fromLTRB(0, 0, left + (width + right) * drawn, size.height));
     // With many lines the washes would mix into a murky colour.
     final strength = chart.series.length <= 2 ? 0.26 : 0.0;
+    final cut = chart.lastKnown == null ? -1 : chart.periods.indexOf(chart.lastKnown!);
+    if (cut >= 0) {
+      canvas.drawLine(Offset(x(cut), top), Offset(x(cut), top + height), Paint()..color = Palette.axis);
+      final label = _text(chart.projection);
+      if (x(cut) + 6 + label.width < size.width) label.paint(canvas, Offset(x(cut) + 6, top + 2));
+    }
     for (final s in chart.series) {
-      for (final run in _runs(s.values, x, y)) {
+      if (cut >= 0) _dots(canvas, smoothPath([for (var i = cut; i < n; i++) Offset(x(i), y(s.values[i]!))]), s.color);
+      for (final run in _runs(cut < 0 ? s.values : s.values.sublist(0, cut + 1), x, y)) {
         final path = smoothPath(run);
         if (strength > 0) _wash(canvas, path, run, top + height, s.color, strength);
         canvas.drawPath(
@@ -328,6 +370,19 @@ class ChartPainter extends CustomPainter {
     }
   }
 
+  void _dots(Canvas canvas, Path path, Color color) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 7) {
+        canvas.drawPath(metric.extractPath(d, d + 2), paint);
+      }
+    }
+  }
+
   /// First period of each year, thinned out until the labels fit.
   void _years(Canvas canvas, Size size, double Function(int) x) {
     final starts = [
@@ -337,9 +392,9 @@ class ChartPainter extends CustomPainter {
     final labels = [for (final i in starts) _text(chart.yearOf(chart.periods[i]))];
     final room = labels.first.width + 14;
     var free = double.negativeInfinity;
-    // Counting from the end keeps the latest year visible.
-    final every = math.max(1, (starts.length * room / plotWidth(size.width)).ceil());
-    for (var k = (starts.length - 1) % every; k < starts.length; k += every) {
+    final named = labelledYears([for (final i in starts) chart.yearOf(chart.periods[i])], plotWidth(size.width) / room);
+    for (var k = 0; k < starts.length; k++) {
+      if (!named[k]) continue;
       final position = (x(starts[k]) - labels[k].width / 2).clamp(0.0, size.width - labels[k].width);
       if (position < free) continue;
       labels[k].paint(canvas, Offset(position, size.height - labels[k].height));

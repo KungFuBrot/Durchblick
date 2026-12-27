@@ -188,6 +188,8 @@ class PollPage extends StatelessWidget {
                 ParliamentChart(poll),
                 const SizedBox(height: 14),
                 const _SideLegend(),
+                const SizedBox(height: 10),
+                Explain(t('Jeder Punkt ist ein Sitz im Bundestag, die Farbe zeigt die Stimme. Die Fraktionen sitzen nebeneinander, die Balken darunter zeigen sie einzeln.', 'Every dot is a seat in the Bundestag, the colour shows the vote. The groups sit side by side; the bars below show them one by one.')),
               ],
             ),
           ),

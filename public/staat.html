@@ -22,7 +22,7 @@
     <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
   </div></header>
   <main id="inhalt">
-    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="staat.html" aria-current="page">Staat und Steuern</a></div>
+    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="staat.html" aria-current="page">Staat und Steuern</a><a href="rente.html">Rente</a></div>
     <h1>Was macht der Staat mit dem Geld?</h1>
     <p class="lead">Einnahmen und Ausgaben von Bund, Ländern, Gemeinden und Sozialversicherungen, dazu die Steuerlast und die Schulden.</p>
     <p class="card error" id="error" hidden></p>
@@ -32,16 +32,19 @@
       <div class="section-head"><h2 id="h-totals">Einnahmen und Ausgaben</h2><p id="metric-note"></p></div>
       <div class="switch" id="metric" role="group" aria-label="Darstellung"><button type="button" value="real" aria-pressed="true">Ohne Inflation</button><button type="button" value="person" aria-pressed="false">Je Einwohner</button><button type="button" value="share" aria-pressed="false">In % vom BIP</button></div>
       <div id="totals"></div>
+      <p class="reading" id="totals-text"></p>
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="totals-table"></div></details>
 
       <div class="sub">
         <div class="sub-head"><h3>Wofür gibt der Staat Geld aus? (<span data-detailed></span>)</h3></div>
         <p class="small">Tippe auf einen Bereich: Was gehört dazu, und wie hat er sich entwickelt?</p>
         <div class="items out" id="spending"></div>
+        <p class="reading" id="spending-text"></p>
       </div>
       <div class="sub">
         <div class="sub-head"><h3>Woher kommt das Geld? (<span data-last></span>)</h3></div>
         <div class="items" id="revenue"></div>
+        <p class="reading" id="revenue-text"></p>
       </div>
       <details><summary>Was genau gezählt wird</summary>
         <p><b>Staat:</b> Bund, Länder, Gemeinden und Sozialversicherungen zusammen. Zahlungen untereinander sind herausgerechnet. Deshalb sind die Summen viel höher als der Bundeshaushalt.</p>
@@ -77,12 +80,13 @@
       <div class="section-head"><h2 id="h-debt">Staatsverschuldung</h2><p>Wie hoch sind die Schulden, gemessen an dem, was ein Land in einem Jahr erwirtschaftet?</p></div>
       <div class="chips"><span id="debt-chips"></span><select id="debt-add" aria-label="Land zum Vergleich hinzufügen"></select></div>
       <div id="debt-trend"></div>
+      <p class="reading" id="debt-trend-text"></p>
 
       <div class="sub">
         <div class="sub-head"><h3>Alle Länder im Jahr <span data-debt-year></span></h3>
           <select id="debt-metric" aria-label="Vergleichsgröße"><option value="ratio">gemessen an der Wirtschaftsleistung</option><option value="person">je Einwohner</option><option value="total">insgesamt</option></select></div>
         <ul class="ranking" id="debt-ranking"></ul>
-        <p class="small" id="debt-ranking-note"></p>
+        <p class="reading" id="debt-ranking-note"></p>
       </div>
 
       <div class="sub">

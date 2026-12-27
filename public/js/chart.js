@@ -1,5 +1,5 @@
 /* Two small SVG charts (lines, columns) with crosshair, tooltip and keyboard control. */
-import { el, svg } from "./common.js";
+import { $, el, number, svg } from "./common.js";
 
 const HEIGHT = 300;
 const PAD = { top: 14, bottom: 28, left: 44 };
@@ -14,6 +14,19 @@ function ticks(low, high, count = 5) {
   return list;
 }
 
+/** Decimals a step needs, so that an axis never shows 63 for 62.5. */
+export function decimals(step) {
+  for (let digits = 0; digits < 4; digits++) if (Math.abs(step * 10 ** digits - Math.round(step * 10 ** digits)) < 1e-6) return digits;
+  return 4;
+}
+
+/** Which years get a label: all, every 2nd back from the latest, or round years (every 5th, 10th ...). */
+export function labelledYears(years, room) {
+  const every = [1, 2, 5, 10, 20, 25, 50].find((n) => years.length / n <= room) ?? 100;
+  const calendar = years.every((y) => /^\d{4}$/.test(y));
+  return years.map((y, i) => (!calendar ? i % every : every < 5 ? (years.length - 1 - i) % every : Number(y) % every) === 0);
+}
+
 /** Move end labels apart so they never overlap; they stay in the order of their lines. */
 function spread(labels, gap, low, high) {
   labels.sort((a, b) => a.y - b.y);
@@ -26,7 +39,9 @@ function spread(labels, gap, low, high) {
 
 /**
  * options: rows [{period, ...}], series [{key, name, color}], type "line" | "column",
- *          format(value), label(period), yearOf(period), zero (axis starts at 0), title
+ *          format(value) for readouts, axis(value, decimals) for the scale, unit (what the scale counts in, such as 1e6),
+ *          label(period), yearOf(period), zero (axis starts at 0), title,
+ *          projected: last known period; lines are dashed after it
  */
 const drawn = new WeakMap(); // host -> its current options, so that a chart can be replaced
 
@@ -69,7 +84,7 @@ export function smoothPath(points) {
 let gradients = 0;
 const missing = (v) => v === null || v === undefined;
 
-function render(host, { rows, series, type = "line", format, label, yearOf, zero = false, title, shortNames = {} }) {
+function render(host, { rows, series, type = "line", format, axis = number, unit = 1, label, yearOf, zero = false, title, shortNames = {}, projected }) {
   const width = Math.max(280, host.clientWidth);
   const narrow = width < 560;
   const direct = type === "line" && !narrow;
@@ -81,6 +96,7 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
   const values = rows.flatMap((r) => series.map((s) => r[s.key]).filter((v) => !missing(v)));
   const scale = ticks(zero ? Math.min(0, ...values) : Math.min(...values), Math.max(...values));
   const [low, high] = [scale[0], scale.at(-1)];
+  const digits = decimals((scale[1] - scale[0]) / unit);
   const y = (v) => plot.y1 - ((v - low) / (high - low)) * (plot.y1 - plot.y0);
   const band = (plot.x1 - plot.x0) / rows.length;
   const x = type === "column" ? (i) => plot.x0 + band * (i + 0.5)
@@ -89,14 +105,15 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
   const root = svg("svg", { viewBox: `0 0 ${width} ${HEIGHT}`, role: "img", "aria-label": title, tabindex: 0 });
   for (const t of scale) {
     root.append(svg("line", { class: t === 0 && low < 0 ? "axis" : "grid", x1: plot.x0, x2: plot.x1, y1: y(t), y2: y(t) }),
-      svg("text", { x: plot.x0 - 9, y: y(t) + 4, "text-anchor": "end" }, format(t, true)));
+      svg("text", { x: plot.x0 - 9, y: y(t) + 4, "text-anchor": "end" }, axis(t, digits)));
   }
   // Year labels: first period of each year, thinned out until they fit
   const years = rows.map((r, i) => ({ i, year: yearOf(r.period) })).filter((r, i, all) => i === 0 || all[i - 1].year !== r.year);
-  const every = Math.ceil(years.length / Math.max(2, (plot.x1 - plot.x0) / 52));
-  years.forEach(({ i, year }, n) => {
-    const crowded = n === 0 && years[1] && x(years[1].i) - x(i) < 40; // series starting late in a year
-    if (n % every === 0 && !crowded) root.append(svg("text", { x: x(i), y: HEIGHT - 8, "text-anchor": "middle" }, year));
+  const wide = Math.max(...years.map(({ year }) => year.length)) > 2 ? 52 : 24;
+  const named = labelledYears(years.map(({ year }) => year), Math.max(2, (plot.x1 - plot.x0) / wide));
+  years.filter((_, n) => named[n]).forEach(({ i, year }, n, all) => {
+    const crowded = n === 0 && all[1] && x(all[1].i) - x(i) < wide * 0.75; // series starting late in a year
+    if (!crowded) root.append(svg("text", { x: x(i), y: HEIGHT - 8, "text-anchor": "middle" }, year));
   });
 
   const cross = svg("line", { class: "cross", y1: plot.y0, y2: plot.y1, visibility: "hidden" });
@@ -115,14 +132,22 @@ function render(host, { rows, series, type = "line", format, label, yearOf, zero
     });
     root.append(...bars);
   } else {
+    const cut = projected ? rows.findIndex((r) => r.period === projected) : rows.length;
+    if (cut < rows.length) {
+      root.append(svg("line", { class: "axis", x1: x(cut), x2: x(cut), y1: plot.y0, y2: plot.y1, "stroke-dasharray": "2 4" }),
+        svg("text", { x: x(cut) + 7, y: plot.y0 + 8 }, "Vorausberechnung"));
+    }
     const ends = [];
     for (const s of series) {
       const runs = []; // years without a value interrupt the line
-      rows.forEach((r, i) => {
+      rows.slice(0, cut + 1).forEach((r, i) => {
         if (missing(r[s.key])) return;
         if (i === 0 || missing(rows[i - 1][s.key])) runs.push([]);
         runs.at(-1).push([x(i), y(r[s.key])]);
       });
+      if (cut < rows.length - 1) {
+        root.append(svg("path", { d: smoothPath(rows.slice(cut).map((r, i) => [x(cut + i), y(r[s.key])])), fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
+      }
       const d = runs.map(smoothPath).join("");
       if (series.length <= 2) { // with many lines the washes would mix into a murky colour
         const id = `wash${++gradients}`;
@@ -202,4 +227,10 @@ export function dataTable(host, { rows, series, format, label }) {
     el("thead", {}, el("tr", {}, el("th", {}, "Zeitraum"), ...series.map((s) => el("th", {}, s.name)))),
     el("tbody", {}, ...rows.toReversed().map((r) => el("tr", {}, el("td", {}, label(r.period)),
       ...series.map((s) => el("td", {}, missing(r[s.key]) ? "–" : format(r[s.key]))))))));
+}
+
+/** Chart in #name and the same values as a table in #name-table. */
+export function panel(name, options) {
+  chart($(name), options);
+  dataTable($(`${name}-table`), options);
 }

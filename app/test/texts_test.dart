@@ -43,6 +43,20 @@ void main() {
     }
   });
 
+  test('axes: enough decimals for every step, round years', () {
+    expect([20.0, 2.5, 0.5, 0.25, 0.1, 2.5e6 / 1e6].map(decimalsOf), [0, 1, 1, 2, 1, 1]);
+    List<String> shown(int first, int last, double room) {
+      final years = [for (var y = first; y <= last; y++) '$y'];
+      final named = labelledYears(years, room);
+      return [for (final (i, y) in years.indexed) if (named[i]) y];
+    }
+
+    expect(shown(1960, 2070, 6), ['1960', '1980', '2000', '2020', '2040', '2060']);
+    expect(shown(2015, 2025, 4), ['2015', '2020', '2025']);
+    expect(shown(2015, 2025, 6), ['2015', '2017', '2019', '2021', '2023', '2025']);
+    expect(labelledYears(['1', '2', '3', '4'], 2), [true, false, true, false]);
+  });
+
   test('axis steps are round and enclose the values', () {
     expect(axisTicks(0, 205), [0, 100, 200, 300]);
     expect(axisTicks(-8.9, 8.6), [-10, -5, 0, 5, 10]);

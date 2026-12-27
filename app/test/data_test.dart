@@ -68,7 +68,7 @@ void main() {
     expect(d.politics.polls, isNotEmpty);
   });
 
-  test('only the nine fixed addresses are requested, without parameters', () async {
+  test('only the eleven fixed addresses are requested, without parameters', () async {
     final asked = <Uri>[];
     final d = data((r) async {
       asked.add(r.url);
@@ -78,7 +78,7 @@ void main() {
     });
     await d.loadLocal();
     await d.refresh();
-    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
+    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'haushalt', 'gewinne', 'steuerlast', 'boerse', 'rente', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
   });
 
   test('votes on a rejection are turned around', () async {

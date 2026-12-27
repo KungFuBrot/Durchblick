@@ -1,5 +1,5 @@
-import { $, el, loadData, longDate, number, registerApp, showError, signed } from "./common.js";
-import { chart, dataTable } from "./chart.js";
+import { $, el, loadData, longDate, number, onSwitch, registerApp, showError, signed } from "./common.js";
+import { panel } from "./chart.js";
 
 const quarter = (p) => `${p.slice(6)}. Quartal ${p.slice(0, 4)}`;
 const month = (p) => new Date(`${p}-15T12:00:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
@@ -9,28 +9,12 @@ function tile(label, value, note) {
   return el("div", { class: "card tile" }, el("div", { class: "label" }, label), el("div", { class: "value" }, value), el("div", { class: "note" }, note));
 }
 
-function panel(name, options) {
-  chart($(name), options);
-  dataTable($(`${name}-table`), options);
-}
-
-/** Buttons of a switch: calls back with the value of the pressed one, first at once. */
-function onSwitch(id, change) {
-  const buttons = [...$(id).children];
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      for (const b of buttons) b.setAttribute("aria-pressed", b === button);
-      change(button.value);
-    });
-  }
-  change(buttons[0].value);
-}
 const same = (p) => p;
 
 function incomeSection(years) {
   const last = years.at(-1);
   const LINES = [
-    { key: "wages", name: "Löhne", color: "var(--s1)" }, { key: "profits", name: "Gewinne", color: "var(--s2)" }, { key: "pensions", name: "Renten", color: "var(--s3)" },
+    { key: "wages", name: "Löhne", color: "var(--s1)" }, { key: "profits", name: "Gewinne im Inland", color: "var(--s2)" }, { key: "pensions", name: "Renten", color: "var(--s3)" },
   ];
   onSwitch("income-mode", (mode) => {
     const real = mode === "real";
@@ -39,12 +23,34 @@ function incomeSection(years) {
       rows: years.map((r) => ({ period: r.period, prices: r.prices, ...Object.fromEntries(LINES.map(({ key }) => [key, value(r, key)])) })),
       series: real ? LINES : [...LINES, { key: "prices", name: "Preise", color: "var(--s4)" }],
       title: `Liniendiagramm: Löhne, Gewinne und Renten ${real ? "nach Abzug der Inflation" : "und Preise"}, Jahr 2015 gleich 100`,
-      format: (v, axis) => number(v, axis ? 0 : 1), label: same, yearOf: same,
+      format: (v) => number(v, 1), label: same, yearOf: same, shortNames: { profits: "Gewinne" },
     });
-    const change = (key) => `${signed(value(last, key) - 100, 0)} %`;
+    const change = (key) => `${signed(value(last, key) - 100, 0)}\u00a0%`;
     $("income-note").textContent = real ? "Jahr 2015 = 100, nach Abzug der Inflation. So viel kann man sich davon leisten." : "Jahr 2015 = 100, in Euro und Cent ohne Rücksicht auf die Preise.";
-    $("income-text").textContent = `Von 2015 bis ${last.period}: Löhne ${change("wages")}, Renten ${change("pensions")}, Gewinne ${change("profits")}`
-      + (real ? ", jeweils nach Abzug der Inflation. Gewinne schwanken von Jahr zu Jahr stark." : `. Die Preise stiegen um ${number(last.prices - 100)} %.`);
+    $("income-text").textContent = `Von 2015 bis ${last.period}: Löhne ${change("wages")}, Renten ${change("pensions")}, Gewinne im Inland ${change("profits")}`
+      + (real ? ", jeweils nach Abzug der Inflation. Gewinne schwanken von Jahr zu Jahr stark. Warum der DAX trotzdem steigt, zeigt das nächste Bild." : `. Die Preise stiegen um ${number(last.prices - 100)}\u00a0%.`);
+  });
+}
+
+function sharesSection(data) {
+  const last = data.years.length - 1;
+  const LINES = [
+    { key: "shares", name: "Aktienkurse", color: "var(--s1)" }, { key: "world", name: "Gewinne mit Ausland", color: "var(--s3)" },
+    { key: "home", name: "Gewinne im Inland", color: "var(--s2)" },
+  ];
+  onSwitch("shares-mode", (mode) => {
+    const real = mode === "real";
+    const value = (key, i) => (real ? (data[key][i] / data.prices[i]) * 100 : data[key][i]);
+    panel("shares", {
+      rows: data.years.map((y, i) => ({ period: String(y), ...Object.fromEntries(LINES.map(({ key }) => [key, value(key, i)])) })), series: LINES,
+      title: `Liniendiagramm: deutsche Aktienkurse und Gewinne ${real ? "nach Abzug der Inflation" : "in Euro"}, Jahr 2015 gleich 100`,
+      format: (v) => number(v, 1), label: same, yearOf: same, shortNames: { shares: "Aktien", world: "mit Ausland", home: "Inland" },
+    });
+    const change = (key) => `${signed(value(key, last) - 100, 0)}\u00a0%`;
+    $("shares-note").textContent = `Jahr 2015 = 100, ${real ? "nach Abzug der Inflation" : "ohne Rücksicht auf die Preise"}. Aktienkurse ohne Dividenden, Gewinne aller Kapitalgesellschaften zusammen.`;
+    $("shares-text").textContent = `Von 2015 bis ${data.years[last]}: Aktienkurse ${change("shares")}, Gewinne im Inland ${change("home")}, Gewinne mit Auslandsgeschäft ${change("world")}. `
+      + (real ? "Ohne Inflation und Dividenden sind Aktien also viel weniger gestiegen als der DAX. Und mit dem Auslandsgeschäft stehen die Gewinne besser da als im Inland allein."
+        : `Die Preise stiegen um ${number(data.prices[last] - 100)}\u00a0%. Erst wenn man sie abzieht, sieht man, was wirklich dazukam.`);
   });
 }
 
@@ -58,11 +64,11 @@ function sizesSection(data) {
     panel("sizes", {
       rows: data.years.map((y, i) => ({ period: String(y), small: value("small", i), large: value("large", i) })), series: SIZES, zero: true,
       title: `Liniendiagramm: Gewinne kleiner und großer Unternehmen ${margin ? "je 100 Euro Umsatz" : "in Milliarden Euro"}`,
-      format: (v, axis) => (axis ? number(v) : text(v)), label: same, yearOf: same, shortNames: { small: "Klein" },
+      format: text, label: same, yearOf: same, shortNames: { small: "Klein" },
     });
     $("sizes-note").textContent = margin ? "So viel Euro Gewinn vor Steuern bleiben von 100 € Umsatz." : `Gewinne vor Steuern in Milliarden Euro, in Preisen von ${data.price_year}.`;
     $("sizes-text").textContent = margin
-      ? `${data.years[last]} blieben kleinen und mittleren Unternehmen ${text(value("small", last))} von 100 € Umsatz, großen ${text(value("large", last))}.`
+      ? `Höher heißt: Vom Umsatz bleibt mehr übrig. ${data.years[last]} blieben kleinen und mittleren Unternehmen ${text(value("small", last))} von 100 € Umsatz, großen ${text(value("large", last))}.`
       : `${data.years[last]} verdienten kleine und mittlere Unternehmen zusammen ${text(value("small", last))}, große ${text(value("large", last))}.`;
   });
 }
@@ -80,9 +86,9 @@ function start(data) {
   const real = ((1 + change("wages") / 100) / (1 + change("prices") / 100) - 1) * 100;
 
   $("tiles").append(
-    tile("Wirtschaftswachstum", `${signed(growth.value)} %`, `${quarter(growth.period)}, zum Vorquartal`),
-    tile("Inflation", `${number(inflation.value, 1)} %`, `${month(inflation.period)}, zum Vorjahr`),
-    tile("Löhne nach Abzug der Inflation", `${signed(real)} %`, `vier Quartale bis ${quarter(income.period)}, zum Vorjahr`),
+    tile("Wirtschaftswachstum", `${signed(growth.value)}\u00a0%`, `${quarter(growth.period)}, zum Vorquartal`),
+    tile("Inflation", `${number(inflation.value, 1)}\u00a0%`, `${month(inflation.period)}, zum Vorjahr`),
+    tile("Löhne nach Abzug der Inflation", `${signed(real)}\u00a0%`, `vier Quartale bis ${quarter(income.period)}, zum Vorjahr`),
     tile("Arbeitslose je offene Stelle", number(labour.unemployed / labour.vacancies, 1),
       `${month(labour.period)}${yearAgo ? `, vor einem Jahr ${number(yearAgo.unemployed / yearAgo.vacancies, 1)}` : ""}`));
 
@@ -91,11 +97,11 @@ function start(data) {
   panel("growth", {
     rows: data.growth, type: "column", zero: true, title: "Säulendiagramm: Wirtschaftswachstum je Quartal in Prozent",
     series: [{ key: "value", name: "zum Vorquartal", color: "var(--s1)" }],
-    format: (v, axis) => (axis ? `${number(v)} %` : `${signed(v)} %`), label: quarter, yearOf,
+    format: (v) => `${signed(v)}\u00a0%`, axis: (v, digits) => `${number(v, digits)}\u00a0%`, label: quarter, yearOf,
   });
 
   const [years, before15] = [data.gdp_years.at(-1), data.gdp_years[0].period];
-  $("growth-text").textContent = `Seit ${before15} ist die Wirtschaft bis ${years.period} preisbereinigt um ${number(years.total - 100, 1)} % gewachsen, je Einwohner um ${number(years.person - 100, 1)} %.`;
+  $("growth-text").textContent = `Über null wächst die Wirtschaft, darunter schrumpft sie. Von ${before15} bis ${years.period} ist sie preisbereinigt um ${number(years.total - 100, 1)}\u00a0% gewachsen, je Einwohner um ${number(years.person - 100, 1)}\u00a0%.`;
 
   panel("labour", {
     rows: data.labour, zero: true, title: "Liniendiagramm: Arbeitslose und gemeldete offene Stellen in Deutschland je Monat",
@@ -103,9 +109,9 @@ function start(data) {
       { key: "unemployed", name: "Arbeitslose", color: "var(--s2)" },
       { key: "vacancies", name: "Stellen", color: "var(--s3)" },
     ],
-    format: (v, axis) => number(v / 1e6, axis ? 1 : 2), label: month, yearOf,
+    format: (v) => number(v / 1e6, 2), axis: (v, digits) => number(v / 1e6, digits), unit: 1e6, label: month, yearOf,
   });
-  $("labour-text").textContent = `Im ${month(labour.period)} waren ${number(labour.unemployed)} Menschen arbeitslos gemeldet. Dem standen ${number(labour.vacancies)} gemeldete offene Stellen gegenüber.`;
+  $("labour-text").textContent = `Je weiter die Linien auseinanderliegen, desto schwerer ist es, Arbeit zu finden. Im ${month(labour.period)} waren ${number(labour.unemployed)} Menschen arbeitslos gemeldet. Dem standen ${number(labour.vacancies)} gemeldete offene Stellen gegenüber.`;
   const survey = data.all_vacancies.at(-1);
   $("labour-text").textContent += ` Viele Stellen werden nicht gemeldet: Nach einer Befragung der Betriebe waren es im ${quarter(survey.period)} insgesamt rund ${number(survey.value / 1e6, 1)} Millionen.`;
   $("stand").textContent = `Stand: ${longDate(data.generated_at)}.`;
@@ -113,4 +119,5 @@ function start(data) {
 
 registerApp();
 loadData("wirtschaft").then(start).catch(showError);
+loadData("boerse").then(sharesSection).catch((error) => { $("shares-section").hidden = true; showError(error); });
 loadData("gewinne").then(sizesSection).catch((error) => { $("sizes-section").hidden = true; showError(error); });

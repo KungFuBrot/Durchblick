@@ -75,13 +75,9 @@ class _TaxPageState extends State<TaxPage> {
           ),
           const SizedBox(height: 12),
           Panel(child: tax == null ? _layers(t) : _single(t, tax)),
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 14),
-            child: Text(
-              t('Der „Wal in der Badewanne“: Unten trifft vor allem die Mehrwertsteuer, denn kleine Einkommen werden fast ganz ausgegeben. Oben überwiegt die Einkommensteuer. Die Sozialbeiträge, der „Wal“, belasten vor allem die Mitte: Unten gibt es wenig beitragspflichtigen Lohn, oben endet die Beitragspflicht an einer Obergrenze.',
+          Explain(
+            t('Der „Wal in der Badewanne“: Unten trifft vor allem die Mehrwertsteuer, denn kleine Einkommen werden fast ganz ausgegeben. Oben überwiegt die Einkommensteuer. Die Sozialbeiträge, der „Wal“, belasten vor allem die Mitte: Unten gibt es wenig beitragspflichtigen Lohn, oben endet die Beitragspflicht an einer Obergrenze.',
                   'The “whale in the bathtub”: at the bottom VAT weighs most, because small incomes are spent almost completely. At the top income tax dominates. Social contributions, the “whale”, mainly burden the middle: at the bottom few wages are subject to them, at the top they end at a ceiling.'),
-              style: const TextStyle(fontSize: 15.5, height: 1.5),
-            ),
           ),
           Heading(t('Was wiegt für wen am meisten?', 'What weighs most for whom?')),
           const SizedBox(height: 4),
@@ -174,7 +170,7 @@ class _TaxPageState extends State<TaxPage> {
       periods: [for (var i = 0; i < 10; i++) '$i'],
       series: [ChartSeries(t(name.$1, name.$2), color, widget.burden.taxes[id]!)],
       format: t.percent,
-      axisFormat: (v) => t.percent(v, v % 1 == 0 ? 0 : 1),
+      axisFormat: t.percent,
       periodName: (p) => _group(t, int.parse(p)),
       yearOf: (p) => '${int.parse(p) + 1}',
       label: t('Säulendiagramm: ${name.$1} in Prozent des Einkommens', 'Column chart: ${name.$2} as a percentage of income'),

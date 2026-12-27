@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Rente und Generationen</title>
+  <meta name="description" content="Wie viele Ältere und Kinder auf die Menschen im Erwerbsalter kommen und wie sich Wirtschaft, Löhne und Renten seit 1970 entwickelt haben.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/rente.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <div class="switch tabs"><a href="wirtschaft.html">Einkommen und Arbeit</a><a href="staat.html">Staat und Steuern</a><a href="rente.html" aria-current="page">Rente</a></div>
+    <h1>Wer versorgt wen?</h1>
+    <p class="lead">Wie viele Kinder und Ältere auf die Menschen im Erwerbsalter kommen, und was aus Wirtschaft, Löhnen und Renten seit 1970 geworden ist.</p>
+    <p class="card error" id="error" hidden></p>
+
+    <section class="card" aria-labelledby="h-people">
+      <div class="section-head"><h2 id="h-people">Jung und Alt</h2><p id="people-note"></p></div>
+      <div class="switch" id="people-mode" role="group" aria-label="Altersgrenze"><button type="button" value="65" aria-pressed="true">Rente ab 65</button><button type="button" value="67" aria-pressed="false">Rente ab 67</button></div>
+      <div id="people"></div>
+      <p class="reading" id="people-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Erwerbsalter:</b> alle von 20 bis 64 Jahren, mit der Altersgrenze 67 von 20 bis 66. Nicht alle davon arbeiten, und manche Ältere arbeiten weiter. Das Bild zeigt also das Alter, nicht die Beschäftigung.</p>
+        <p><b>Rente ab 67:</b> Die Altersgrenze steigt schrittweise und liegt erst für Menschen ab dem Geburtsjahrgang 1964 bei 67 Jahren.</p>
+        <p><b>Vorausberechnung:</b> mittlere Annahmen des Statistischen Bundesamts zu Geburten, Lebenserwartung und Zuwanderung. <span id="people-range"></span></p>
+        <p><b>Kinder und Ältere kosten nicht dasselbe:</b> Kinder werden vor allem von ihren Eltern und über Kitas und Schulen versorgt, Ältere vor allem über Beiträge zur Renten-, Kranken- und Pflegeversicherung. Fallen Kosten an einer Stelle weg, fließt das Geld nicht von selbst an die andere.</p>
+        <p>Die Zahlen vor 1990 gelten für West- und Ostdeutschland zusammen.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="people-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-long">
+      <div class="section-head"><h2 id="h-long">Wirtschaft, Löhne und Renten seit 1970</h2><p>Jahr 1970 = 100, nach Abzug der Inflation.</p></div>
+      <div class="switch" id="long-mode" role="group" aria-label="Wirtschaftsleistung"><button type="button" value="person" aria-pressed="true">Wirtschaft je Einwohner</button><button type="button" value="worker" aria-pressed="false">Je Erwerbstätigen</button></div>
+      <div id="long"></div>
+      <p class="reading" id="long-text"></p>
+      <details><summary>Was genau verglichen wird</summary>
+        <p><b>Wirtschaftsleistung:</b> Bruttoinlandsprodukt, geteilt durch alle Einwohner oder durch alle, die arbeiten.</p>
+        <p><b>Löhne:</b> Bruttolöhne je Arbeitnehmer, einschließlich Teilzeit.</p>
+        <p><b>Rente:</b> Standardrente, also die Bruttorente nach 45 Jahren mit Durchschnittslohn. Seit 1991 gerechnet mit dem Rentenwert (bis 2022 West). Tatsächliche Renten sind oft niedriger, weil viele kürzer eingezahlt haben.</p>
+        <p><b>West und Ost:</b> bis 1991 Westdeutschland, danach ganz Deutschland. Die Reihen sind so verbunden, dass die Einheit selbst keinen Sprung macht.</p>
+        <p><b>Inflation:</b> Löhne und Renten sind durch die Verbraucherpreise geteilt, die Wirtschaftsleistung durch die Preise aller Waren und Dienste.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="long-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-share">
+      <div class="section-head"><h2 id="h-share">Welcher Teil geht an die Beschäftigten?</h2><p>Anteil der Arbeitseinkommen an der Wirtschaftsleistung in Prozent.</p></div>
+      <div id="share"></div>
+      <p class="reading" id="share-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Arbeitseinkommen:</b> Löhne einschließlich der Sozialbeiträge der Arbeitgeber. Für Selbstständige ist der Durchschnittslohn angesetzt, damit der Wandel von Selbstständigen zu Angestellten das Bild nicht verzerrt.</p>
+        <p><b>Der Rest:</b> Gewinne, Zinsen, Mieten und der Verschleiß von Maschinen und Gebäuden.</p>
+        <p><b>Bis 1990</b> Westdeutschland, danach ganz Deutschland.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="share-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-views">
+      <div class="section-head"><h2 id="h-views">Zwei Sichten auf die Rente</h2><p>Fachleute lesen dieselben Zahlen verschieden. Beide Seiten in Kürze, in unseren Worten.</p></div>
+      <div class="views">
+        <div class="view"><h3>Es liegt an der Verteilung</h3><p class="small">Maurice Höfgen und Michael Paetz, Ökonomen, November 2025</p>
+          <ul>
+            <li>Es gibt mehr Ältere, aber weniger Kinder. Mit der Rente ab 67 sei die Last 2070 etwa so hoch wie 1970.</li>
+            <li>Mehr Geburten helfen erst einmal nicht, denn auch Kinder müssen versorgt werden. Eher helfe Zuwanderung.</li>
+            <li>Die Wirtschaft sei stark gewachsen, Löhne und Renten hätten nicht Schritt gehalten.</li>
+            <li>Vorschläge: höhere Beiträge auf hohe Einkommen bei gedeckelter Rente, mehr Steuern auf Gewinne und Vermögen, ein höheres Rentenniveau.</li>
+          </ul>
+          <a href="https://www.geldfuerdiewelt.de/p/zu-viele-rentner-zu-wenig-kinder" target="_blank" rel="noopener noreferrer">Zum Beitrag</a></div>
+        <div class="view"><h3>Es liegt an der Alterung</h3><p class="small">Sachverständigenrat für Wirtschaft, Jahresgutachten 2023/24</p>
+          <ul>
+            <li>Wenn die Babyboomer in Rente gehen, altert die Bevölkerung besonders schnell.</li>
+            <li>Ohne Reform drohten ein sinkendes Rentenniveau und stark steigende Beiträge.</li>
+            <li>Mehr Zuwanderung und mehr Erwerbstätige entlasteten nur vorübergehend.</li>
+            <li>Vorschläge: das Rentenalter an die Lebenserwartung koppeln, zusätzlich am Kapitalmarkt vorsorgen und Renten langsamer erhöhen, mit Ausgleich für kleine Renten. Einzelne Mitglieder des Rats sahen das anders.</li>
+          </ul>
+          <a href="https://www.sachverstaendigenrat-wirtschaft.de/fileadmin/dateiablage/gutachten/jg202324/JG202324_Kapitel_5.pdf" target="_blank" rel="noopener noreferrer">Zum Gutachten (PDF)</a></div>
+      </div>
+      <h3>Was die Zahlen auf dieser Seite dazu sagen</h3>
+      <ul class="reasons" id="facts"></ul>
+    </section>
+  </main>
+  <footer>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Bevoelkerungsvorausberechnung/annahmen_ergebnisse_16te_kBv.html">Statistisches Bundesamt</a> (16. koordinierte Bevölkerungsvorausberechnung), <a href="https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en">Europäische Kommission</a> (AMECO), <a href="https://www.gesetze-im-internet.de/sgb_6/anlage_1.html">Sozialgesetzbuch VI</a>, <a href="https://www.bundesbank.de">Deutsche Bundesbank</a> (Verbraucherpreise), Johannes Steffen: <a href="https://www.portal-sozialpolitik.de">Die Rentenanpassung</a>. Indexwerte und Quoten sind eigene Berechnungen. <span id="stand"></span></p>
+    <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

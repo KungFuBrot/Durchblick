@@ -13,9 +13,30 @@ test("every page has the same menu and allows no foreign sources", () => {
     assert.match(html, new RegExp(`href="${page}" aria-current="page"`), page);
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
-  const second = read("staat.html"); // second page of "Wirtschaft"
-  assert.deepEqual(menu(second), menu(read("wirtschaft.html")));
-  assert.match(second, /default-src 'none'; script-src 'self'/);
+  const tabs = (html) => [...html.match(/<div class="switch tabs">[\s\S]*?<\/div>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  for (const page of ["wirtschaft.html", "staat.html", "rente.html"]) { // the three pages of "Wirtschaft"
+    const html = read(page);
+    assert.deepEqual(menu(html), menu(read("wirtschaft.html")), page);
+    assert.deepEqual(tabs(html), ["wirtschaft.html", "staat.html", "rente.html"], page);
+    assert.match(html, new RegExp(`href="${page}" aria-current="page"`), page);
+    assert.match(html, /default-src 'none'; script-src 'self'/, page);
+  }
+});
+
+test("every chart has a short explanation", () => {
+  const charts = {
+    "wirtschaft.html": ["income", "shares", "sizes", "growth", "labour"], "rente.html": ["people", "long", "share"],
+    "staat.html": ["totals", "spending", "revenue", "investment", "whale", "debt-trend", "debt-ranking", "debt-country-chart"],
+  };
+  for (const [page, ids] of Object.entries(charts)) {
+    const html = read(page);
+    for (const id of ids) {
+      const after = html.slice(html.indexOf(`id="${id}"`));
+      const next = after.search(/<\/section>|<div class="sub">/);
+      assert.match(after.slice(0, next < 0 ? undefined : next), /class="reading"/, `${page} #${id}`);
+    }
+  }
+  assert.match(read("index.html"), /class="reading"/);
 });
 
 test("offline copy contains every file of the site", () => {
@@ -30,6 +51,19 @@ test("website and app offer the same groups", () => {
   const site = [...read("js/politik.js").match(/GROUPS = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+): "([^"]+)"/g)].map((m) => [m[1], m[2]]);
   const app = readFileSync(new URL("../app/lib/profile.dart", import.meta.url), "utf8");
   assert.deepEqual(new Map(site), new Map([...app.matchAll(/Trait\('(\w+)', [\w.]+, '([^']+)'/g)].map((m) => [m[1], m[2]])));
+});
+
+test("axes: enough decimals for every step, round years", async () => {
+  globalThis.document ??= {};
+  const { decimals, labelledYears } = await import("../public/js/chart.js");
+  assert.deepEqual([20, 2.5, 0.5, 0.25, 0.1, 2.5e6 / 1e6].map(decimals), [0, 1, 1, 2, 1, 1]);
+  const years = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => String(first + i));
+  const shown = (list, room) => list.filter((_, i) => labelledYears(list, room)[i]);
+  assert.deepEqual(shown(years(1960, 2070), 6), ["1960", "1980", "2000", "2020", "2040", "2060"]);
+  assert.deepEqual(shown(years(2015, 2025), 4), ["2015", "2020", "2025"]);
+  assert.deepEqual(shown(years(2015, 2025), 6), ["2015", "2017", "2019", "2021", "2023", "2025"]);
+  assert.deepEqual(shown(years(2015, 2025), 12), years(2015, 2025));
+  assert.deepEqual(shown(["1", "2", "3", "4"], 2), ["1", "3"]);
 });
 
 test("smooth lines pass through every value and never beyond", async () => {

@@ -88,7 +88,7 @@ export function taxSection(data) {
     if (!tax) return layers();
     chart($("tax-single"), {
       rows: tax.groups.map((value, i) => ({ period: String(i), value })), type: "column", zero: true,
-      series: [{ key: "value", name: tax.name, color: tax.color }], format: (v, axis) => (axis ? `${number(v)}\u00a0%` : percent(v)),
+      series: [{ key: "value", name: tax.name, color: tax.color }], format: percent, axis: (v, digits) => `${number(v, digits)}\u00a0%`,
       label: (p) => group(Number(p)), yearOf: (p) => String(Number(p) + 1), title: `Säulendiagramm: ${tax.name} in Prozent des Einkommens je Zehntel`,
     });
   }

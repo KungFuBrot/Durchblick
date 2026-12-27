@@ -41,7 +41,7 @@ enum BudgetMetric {
     share => t.percent(v),
   };
 
-  String axis(double v, Texts t) => this == share ? t.percent(v, v % 1 == 0 ? 0 : 1) : t.number(v);
+  String axis(double v, int digits, Texts t) => this == share ? t.percent(v, digits) : t.number(v, digits);
 }
 
 enum _View { total, spending, revenue }
@@ -112,7 +112,7 @@ class _BudgetPageState extends State<BudgetPage> {
       periods: widget.budget.years,
       series: series,
       format: (v) => _metric.text(v, t),
-      axisFormat: (v) => _metric.axis(v, t),
+      axisFormat: (v, digits) => _metric.axis(v, digits, t),
       periodName: (p) => p,
       label: label,
     ),
@@ -129,10 +129,10 @@ class _BudgetPageState extends State<BudgetPage> {
         ChartSeries(t('Ausgaben', 'Spending'), Palette.series[1], _metric.all(b, b.spendingTotal)),
         ChartSeries(t('Einnahmen', 'Revenue'), Palette.series[0], _metric.all(b, b.revenueTotal)),
       ], t('Liniendiagramm: Einnahmen und Ausgaben des Staates', 'Line chart: revenue and spending of the state'), t),
-      _Reading(
+      Explain(
         t(
-          '${b.years.last} gab der Staat ${t.euroBillions(out)} aus und nahm ${t.euroBillions(into)} ein. ${out > into ? 'Es fehlten' : 'Übrig blieben'} ${t.euroBillions((out - into).abs())}.',
-          'In ${b.years.last} the state spent ${t.euroBillions(out)} and took in ${t.euroBillions(into)}. ${out > into ? 'The gap was' : 'The surplus was'} ${t.euroBillions((out - into).abs())}.',
+          'Liegen die Ausgaben über den Einnahmen, muss der Staat neue Schulden machen. ${b.years.last} gab er ${t.euroBillions(out)} aus und nahm ${t.euroBillions(into)} ein. ${out > into ? 'Es fehlten' : 'Übrig blieben'} ${t.euroBillions((out - into).abs())}.',
+          'If spending is higher than revenue, the state has to take on new debt. In ${b.years.last} it spent ${t.euroBillions(out)} and took in ${t.euroBillions(into)}. ${out > into ? 'The gap was' : 'The surplus was'} ${t.euroBillions((out - into).abs())}.',
         ),
       ),
       const SizedBox(height: 10),
@@ -147,7 +147,7 @@ class _BudgetPageState extends State<BudgetPage> {
         ChartSeries(t('Investitionen', 'Investment'), Palette.series[0], _metric.all(b, b.investment)),
         ChartSeries(t('Verschleiß', 'Wear'), Palette.series[1], _metric.all(b, b.wear)),
       ], t('Liniendiagramm: Investitionen des Staates und Verschleiß', 'Line chart: investment of the state and wear'), t),
-      _Reading(
+      Explain(
         t(
           '${b.years.last} investierte der Staat ${t.euroBillions(net.abs())} ${net < 0 ? 'weniger' : 'mehr'}, als an Wert verloren ging.${below.isEmpty ? '' : ' In ${below.length} der ${b.years.length} Jahre seit ${b.years.first} war es umgekehrt, zuletzt ${below.last}.'}',
           'In ${b.years.last} the state invested ${t.euroBillions(net.abs())} ${net < 0 ? 'less' : 'more'} than was lost in value.${below.isEmpty ? '' : ' In ${below.length} of the ${b.years.length} years since ${b.years.first} it was the other way round, most recently in ${below.last}.'}',
@@ -160,8 +160,11 @@ class _BudgetPageState extends State<BudgetPage> {
     final b = widget.budget;
     final rows = [for (final g in groups) (group: g, value: _metric.of(b, g.values[index]!, index))]..sort((x, y) => y.value.compareTo(x.value));
     final sum = rows.fold(0.0, (s, r) => s + r.value);
+    final top = [for (final r in rows.take(3)) t(texts[r.group.key]!.$1.$1, texts[r.group.key]!.$1.$2)];
+    final part = t.percent(rows.take(3).fold(0.0, (s, r) => s + r.value) / sum * 100, 0);
+    final spending = texts == spendingTexts;
     return [
-      Heading(texts == spendingTexts ? t('Wofür? (${b.years[index]})', 'What for? (${b.years[index]})') : t('Woher? (${b.years[index]})', 'Where from? (${b.years[index]})')),
+      Heading(spending ? t('Wofür? (${b.years[index]})', 'What for? (${b.years[index]})') : t('Woher? (${b.years[index]})', 'Where from? (${b.years[index]})')),
       const SizedBox(height: 4),
       Text(t('Tippe auf einen Bereich: Was gehört dazu, und wie hat er sich entwickelt?', 'Tap a group: what belongs to it, and how has it developed?'), style: mutedText),
       const SizedBox(height: 10),
@@ -174,17 +177,12 @@ class _BudgetPageState extends State<BudgetPage> {
           onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => _GroupPage(b, r.group, texts[r.group.key]!, index, _metric, r.value / sum, color))),
         ),
       const SizedBox(height: 8),
+      Explain(
+        t('Je länger der Balken, desto mehr Geld ${spending ? 'fließt in den Bereich' : 'nimmt der Staat dort ein'}. Die drei größten sind ${top[0]}, ${top[1]} sowie ${top[2]}: zusammen $part aller ${spending ? 'Ausgaben' : 'Einnahmen'}.',
+            'The longer the bar, the more money ${spending ? 'goes into it' : 'comes in there'}. The three largest are ${top[0]}, ${top[1]} as well as ${top[2]}: together $part of all ${spending ? 'spending' : 'revenue'}.'),
+      ),
     ];
   }
-}
-
-class _Reading extends StatelessWidget {
-  const _Reading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 2, bottom: 12), child: Text(text, style: const TextStyle(fontSize: 15.5, height: 1.5)));
 }
 
 class _GroupRow extends StatelessWidget {
@@ -291,12 +289,12 @@ class _GroupPage extends StatelessWidget {
               periods: b.years.sublist(0, index + 1),
               series: [ChartSeries(name, color, metric.all(b, group.values).sublist(0, index + 1))],
               format: (v) => metric.text(v, t),
-              axisFormat: (v) => metric.axis(v, t),
+              axisFormat: (v, digits) => metric.axis(v, digits, t),
               periodName: (p) => p,
               label: t('Liniendiagramm: $name', 'Line chart: $name'),
             ),
           ),
-          _Reading('${group.isSpending ? t('$part aller Ausgaben ${b.years[index]}.', '$part of all spending in ${b.years[index]}.') : t('$part aller Einnahmen ${b.years[index]}.', '$part of all revenue in ${b.years[index]}.')}$change'),
+          Explain('${group.isSpending ? t('$part aller Ausgaben ${b.years[index]}.', '$part of all spending in ${b.years[index]}.') : t('$part aller Einnahmen ${b.years[index]}.', '$part of all revenue in ${b.years[index]}.')}$change'),
           Text(metric.note(t, b.years.last), style: mutedText),
         ],
       ),

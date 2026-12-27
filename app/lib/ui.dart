@@ -202,6 +202,48 @@ class Details extends StatelessWidget {
   );
 }
 
+/// A list of short statements, each with a bold beginning.
+class Points extends StatelessWidget {
+  const Points(this.items, {super.key});
+
+  final List<(String, String)> items;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, (title, text)) in items.indexed) ...[
+          if (i > 0) const Divider(height: 25),
+          Text(title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.35)),
+          const SizedBox(height: 3),
+          Text(text, style: const TextStyle(fontSize: 14.5, height: 1.45)),
+        ],
+      ],
+    ),
+  );
+}
+
+/// The short explanation that belongs below every chart.
+class Explain extends StatelessWidget {
+  const Explain(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2, bottom: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(Texts.of(context)('Kurz erklärt', 'In short'), style: const TextStyle(color: Palette.accent, fontSize: 13.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 3),
+        Text(text, style: const TextStyle(fontSize: 15.5, height: 1.5)),
+      ],
+    ),
+  );
+}
+
 /// Heading of a section.
 class Heading extends StatelessWidget {
   const Heading(this.text, {super.key});

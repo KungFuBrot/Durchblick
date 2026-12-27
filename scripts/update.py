@@ -8,7 +8,9 @@ A single failed request is normal and only a warning: the next run is a few hour
 """
 from __future__ import annotations
 
+import csv
 import html
+import io
 import json
 import re
 import sys
@@ -26,6 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "data"
 RENTENWERT = ROOT / "data" / "rentenwert.json"
+LONG_SERIES = ROOT / "data" / "langzeit.json"        # West Germany 1970 to 1991
+PROJECTION = ROOT / "data" / "bevoelkerung.json"     # see scripts/import_projection.py
 POLL_TEXTS = ROOT / "data" / "poll_texts.json"
 PARTIAL = ROOT / "data" / "politik.partial.json"  # progress of an interrupted first load, not in git
 
@@ -37,6 +41,8 @@ AW_PAUSE = 3.0  # seconds between vote lists; the API answers 429 when asked too
 EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
 BUNDESTAG_RSS = "https://www.bundestag.de/static/appdata/includes/rss"
 IMF = "https://api.imf.org/external/sdmx/2.1/data/WEO"
+BUNDESBANK_PRICES = "https://api.statistiken.bundesbank.de/rest/data/BBDP1/M.DE.N.VPI.C.A00000.I20.A?format=csv&lang=en"
+OECD_SHARES = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/DEU.A.SHARE.IX._Z._Z._Z._Z.N"
 JOBMARKT = "https://kungfubrot.github.io/Jobmarkt/data.json"
 START_YEAR = 2015
 
@@ -548,6 +554,130 @@ def gdp_years(raw: dict) -> list[dict]:
             for y in sorted(total) if y in person]
 
 
+# ---------------------------------------------------------------- shares and profits
+
+def parse_shares(text: str) -> dict[int, float]:
+    """Yearly average of German share prices, without dividends."""
+    rows = [r for r in csv.DictReader(io.StringIO(text)) if (r["REF_AREA"], r["MEASURE"], r["FREQ"]) == ("DEU", "SHARE", "A")]
+    values = {int(r["TIME_PERIOD"]): float(r["OBS_VALUE"]) for r in rows if r["OBS_VALUE"]}
+    if len(values) != len(rows) or START_YEAR not in values:
+        raise FormatError(f"OECD shares: {len(rows)} rows for {sorted(values)}")
+    return values
+
+
+def update_shares(previous: dict | None) -> dict:
+    since = {"sinceTimePeriod": str(START_YEAR)}
+    accounts = {"unit": "CP_MEUR", "direct": "RECV", "sector": ["S11", "S12"], **since}
+    home = eurostat_table("nasa_10_nf_tr", "sector", na_item="B2A3N", **accounts)
+    # Entrepreneurial income: also what companies receive from their subsidiaries, less the interest they pay
+    world = eurostat_table("nasa_10_nf_tr", "sector", na_item="B4N", **accounts)
+    prices = income_year_jobs()["prices"]()
+    shares = parse_shares(fetch(f"{OECD_SHARES}?startPeriod={START_YEAR}&format=csvfile").decode("utf-8-sig"))
+    return build_shares(home, world, prices, shares)
+
+
+def build_shares(home: dict, world: dict, prices: dict[int, float], shares: dict[int, float]) -> dict:
+    """Index, 2015 = 100, in current prices. Profits of all corporations together, not per employee."""
+    series = {
+        "shares": shares, "prices": prices,
+        **{name: {y: v + table["S12"][y] for y, v in table["S11"].items() if y in table["S12"]} for name, table in (("home", home), ("world", world))},
+    }
+    years = [y for y in sorted(shares) if y >= START_YEAR and all(y in s for s in series.values())]
+    if years[:1] != [START_YEAR] or len(years) < 10:
+        raise FormatError(f"shares and profits: only {years}")
+    return {"years": years, **{name: [round(100 * s[y] / s[START_YEAR], 1) for y in years] for name, s in series.items()}}
+
+
+# ---------------------------------------------------------------- generations and pensions
+
+LINK_YEAR = 1991  # until then West Germany, from then on Germany
+
+
+def yearly_prices(text: str) -> dict[int, float]:
+    """Average consumer prices of complete years from the monthly CSV of the Bundesbank."""
+    months: dict[int, list[float]] = {}
+    for row in csv.reader(io.StringIO(text)):
+        if len(row) > 1 and re.fullmatch(r"\d{4}-\d\d", row[0]) and re.fullmatch(r"[\d.]+", row[1]):
+            months.setdefault(int(row[0][:4]), []).append(float(row[1]))
+    return {year: sum(values) / 12 for year, values in months.items() if len(values) == 12}
+
+
+def update_generations(previous: dict | None) -> dict:
+    since = {"sinceTimePeriod": str(LINK_YEAR)}
+    jobs = {
+        "ages": lambda: eurostat_table("demo_pjan", "age", geo="DE_TOT", sex="T", unit="NR"),  # with East Germany from the start
+        "person": lambda: eurostat_table("nama_10_pc", "unit", na_item="B1GQ", unit="CLV20_EUR_HAB", **since)["CLV20_EUR_HAB"],
+        "gdp": lambda: eurostat_table("nama_10_gdp", "unit", na_item="B1GQ", unit="CLV_I20", **since)["CLV_I20"],
+        "people": lambda: eurostat_table("nama_10_pe", "na_item", unit="THS_PER", na_item=["EMP_DC", "SAL_DC"], **since),
+        # National currency: in CP_MEUR the years before 1999 swing with the exchange rate of the mark
+        "accounts": lambda: eurostat_table("nama_10_gdp", "na_item", unit="CP_MNAC", na_item=["B1GQ", "D1", "D11", "D2", "D3"], **since),
+        "prices": lambda: yearly_prices(fetch(BUNDESBANK_PRICES).decode("utf-8-sig")),
+    }
+    with ThreadPoolExecutor(4) as pool:
+        futures = {name: pool.submit(job) for name, job in jobs.items()}
+        raw = {name: future.result() for name, future in futures.items()}
+    west = json.loads(LONG_SERIES.read_text("utf-8"))
+    values = west["pension_value"] + json.loads(RENTENWERT.read_text("utf-8"))["values"]
+    return {"people": build_people(raw.pop("ages"), json.loads(PROJECTION.read_text("utf-8"))), "long": build_long(west, values, **raw)}
+
+
+def build_people(ages: dict[str, dict[int, float]], projection: dict) -> dict:
+    """Young and old people per 100 of working age at the end of each year; later years from the projection."""
+    def quota(year: int, limit: int) -> tuple[float, float]:
+        group = lambda first, end: sum(ages[f"Y{a}" if a else "Y_LT1"][year + 1] for a in range(first, end))  # noqa: E731
+        young, work = group(0, 20), group(20, limit)
+        return round(young / work * 100, 1), round((ages["TOTAL"][year + 1] - young - work) / work * 100, 1)
+
+    known = [y - 1 for y in sorted(ages["TOTAL"]) if all(y in ages[a] for a in ("Y_LT1", "Y1", "Y19", "Y20", "Y66"))]
+    if known != list(range(1959, known[-1] + 1)) or known[-1] < projection["years"][0]:
+        raise FormatError(f"population by age: {known[:1]} to {known[-1:]}")
+    known = known[1:]
+    future = [i for i, y in enumerate(projection["years"]) if y > known[-1]]
+    result: dict = {"years": known + [projection["years"][i] for i in future], "last_known": known[-1]}
+    for age in ("65", "67"):
+        past = [quota(y, int(age)) for y in known]
+        source = projection[age]
+        for n, group in enumerate(("young", "old")):
+            step = source[group][future[0]] - past[-1][n]
+            if abs(step) > 3:
+                raise FormatError(f"projection does not fit the population: {age} {group} {step:+.1f}")
+        result[age] = {"young": [q[0] for q in past] + [source["young"][i] for i in future],
+                       "old": [q[1] for q in past] + [source["old"][i] for i in future], "low": source["low"], "high": source["high"]}
+    return result
+
+
+def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, people: dict, accounts: dict, prices: dict) -> dict:
+    """Index since 1970 = 100 after inflation, West Germany joined to Germany in 1991; labour share in percent.
+
+    Since 1991 the growth of Germany counts, so the union itself makes no jump.
+    """
+    old = {key: dict(zip(west["years"], west[key], strict=True)) for key in ("gdp_person", "gdp_worker", "wage", "prices", "labour_share", "pension")}
+    years = [y for y in sorted(accounts["D11"]) if all(y in s for s in (person, gdp, people["EMP_DC"], people["SAL_DC"], accounts["D1"], accounts["B1GQ"], prices))]
+    if years != list(range(LINK_YEAR, years[-1] + 1)) or len(years) < 30:
+        raise FormatError(f"long comparison: {years[:1]} to {years[-1:]}")
+    halves = pension_by_quarter(pension_values, [f"{y}-Q{q}" for y in years for q in (1, 3)])
+    new = {
+        "gdp_person": person,
+        "gdp_worker": {y: gdp[y] / people["EMP_DC"][y] for y in years},
+        "wage": {y: accounts["D11"][y] / people["SAL_DC"][y] for y in years},
+        "prices": prices,
+        "pension": {y: halves[f"{y}-Q1"] + halves[f"{y}-Q3"] for y in years},
+    }
+    # Pay of the self-employed counts like that of employees; output without taxes on products and production
+    share = {y: 100 * accounts["D1"][y] / people["SAL_DC"][y] * people["EMP_DC"][y] / (accounts["B1GQ"][y] - accounts["D2"][y] + accounts["D3"][y]) for y in years}
+    first = west["years"][0]
+
+    def growth(key: str, year: int) -> float:
+        if year <= LINK_YEAR:
+            return old[key][year] / old[key][first]
+        return old[key][LINK_YEAR] / old[key][first] * new[key][year] / new[key][LINK_YEAR]
+
+    every = [y for y in west["years"] if y < LINK_YEAR] + years
+    real = lambda key, y: round(100 * growth(key, y) / (1 if key.startswith("gdp") else growth("prices", y)), 1)  # noqa: E731
+    return {"years": every, **{key: [real(key, y) for y in every] for key in ("gdp_person", "gdp_worker", "wage", "pension")},
+            "labour_share": [round(old["labour_share"][y] if y < LINK_YEAR else share[y], 1) for y in every]}
+
+
 # ---------------------------------------------------------------- government budget
 
 BUDGET_START = 2000  # earlier years have no details by purpose
@@ -726,7 +856,7 @@ def write_if_changed(path: Path, content: dict, previous: dict | None) -> str:
 
 
 UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy),
-           ("haushalt", update_budget), ("schulden", update_debt))
+           ("boerse", update_shares), ("rente", update_generations), ("haushalt", update_budget), ("schulden", update_debt))
 
 
 def failed_host(error: Exception) -> str:

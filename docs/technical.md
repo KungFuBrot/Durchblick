@@ -15,9 +15,15 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | Tax burden by income | DIW Berlin, Politikberatung kompakt 114, table 4-11 | Typed in, figures for 2015; no newer study publishes this table |
 | All vacancies | Eurostat `jvs_q_nace2` | Survey, so including those not reported to the employment agency |
 | Prices | Eurostat `prc_hicp_minr` | `coicop18=TOTAL` |
+| Shares and profits | OECD `DF_FINMARK` (German share prices, yearly average, without dividends), Eurostat `nasa_10_nf_tr` | Explains why the DAX rises while profits in Germany fall |
+| Population by age | Eurostat `demo_pjan`, `DE_TOT` | With East Germany from 1960 on; 1 January counts as the end of the year before |
+| Population projection | Federal Statistical Office, 16th coordinated projection, variant 2 | By hand every three to four years with `scripts/import_projection.py`, stored in `data/bevoelkerung.json` |
+| Output, wages, pensions since 1970 | `data/langzeit.json` until 1991 (sources inside), then Eurostat and Bundesbank `BBDP1` (consumer prices) | |
 | Pension value | `data/rentenwert.json` | New years are read from `gesetze-im-internet.de/rwbestv_YEAR` |
 | Labour market | `data.json` of the Jobmarkt site | |
 | Government debt | IMF World Economic Outlook, `api.imf.org` (SDMX) | 27 EU countries, USA, Japan, China, one definition for all: general government gross debt. New edition every April and October. Forecast years are left out. The older DataMapper address refuses scripts. |
+
+Checked on 27 December 2026 against a second source: budget totals, investment, GDP, deflator, population, wages, profits and the labour share against AMECO (European Commission), growth against the Bundesbank, inflation against the ECB, unemployment against the Federal Statistical Office, debt of 28 countries against AMECO, the tax burden against the table in the study.
 
 Each source group has its own file. If a request fails, the old file stays online and the run shows a warning; only after 5 days without success, or when a format changes, the workflow fails. `checked` in the files is the date of the last success, renewed at most every 3 days.
 
@@ -26,10 +32,20 @@ Each source group has its own file. If a request fails, the old file stays onlin
 - **Income chart (`income_years`):** index, 2015 = 100, whole years, divided by consumer prices on the pages. Wages = gross wages and salaries (D11) per employee. Profits = **net** operating surplus (B2A3N) of corporations (S11 + S12) per employee. Pensions = pension value in force, West until 2022.
   - Why net and per employee: until 1.1.0 the chart showed the gross surplus of the whole economy (B2A3G). That contains depreciation, which rose by 68 % from 2015 to 2025, and the rent that home owners save, and it grows with every new job. It showed +39 % where the comparable figure is +5 %, before inflation.
 - **`income`** (four-quarter sums, gross surplus) only feeds the real wages tile and apps up to 1.1.0. Remove its profits when those apps are gone.
+- **Shares and profits (`boerse.json`):** index, 2015 = 100, totals and not per employee. `home` = net operating surplus of corporations, `world` = entrepreneurial income (B4N), which adds income received from others, mostly subsidiaries abroad, less interest paid.
+- **Generations (`rente.json`):** `people` = young (under 20) and old (from the age limit) per 100 of working age. `long` = index, 1970 = 100, after inflation; West Germany and Germany are joined in 1991, so the union makes no jump. `labour_share` = pay per employee times all people at work, divided by GDP at factor cost, the same as AMECO's adjusted wage share.
+  - National accounts before 1999 have to be read in `CP_MNAC`. In `CP_MEUR` Eurostat converts marks at the exchange rate of each year, which made wages look 5 % higher.
+  - The pages describe these series in fixed words ("close together", "about the same purchasing power as in 1990"). `test_generations_and_the_sentences_about_them` fails when new data no longer fit them.
 - **State budget:** all amounts in `haushalt.json` are in current prices. The pages convert them with the GDP deflator (last year = 100), population or GDP. The groups are in `SPENDING` and `REVENUE` in `update.py`, their names and explanations in `public/js/staat.js` and `app/lib/budget_texts.dart`; tests check that none is missing.
 - **Tax burden:** layers in the order of the original chart ("Wal in der Badewanne", Stefan Bach). A test checks that the parts add up to the published totals.
 - **Debt:** percentages and national currency come from the IMF, as does the GDP deflator for the view after inflation. Per person and total amounts are the ratio times GDP in US dollars. The EU figure is the average weighted by GDP in US dollars (2025: 82.6 %, Eurostat 81.5 %).
 - **Real wages tile:** wage index divided by price index, compared with one year earlier.
+
+## Charts
+
+- Every chart has a short explanation below it ("Kurz erklärt", "In short"). Tests in `site.test.mjs` and `app_test.dart` fail when one is missing.
+- Axis labels get as many decimals as their steps need, and year labels stand at round years (`decimals`, `labelledYears` in `chart.js`; `decimalsOf`, `labelledYears` in `charts.dart`).
+- Values after the last known year are dotted (`projected`, `lastKnown`).
 
 ## How votes are read
 

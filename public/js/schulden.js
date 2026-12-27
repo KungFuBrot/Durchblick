@@ -11,7 +11,7 @@ const CURRENCIES = {
 const PLURAL = { USA: "Die USA hatten", NLD: "Die Niederlande hatten" };
 const yearOf = (p) => p;
 const year = (p) => p;
-const percent = (v, axis) => `${number(v, axis ? 0 : 1)}\u00a0%`;
+const percent = (v, digits = 1) => `${number(v, digits)}\u00a0%`;
 
 export function debtSection(data) {
   const byCode = new Map(data.countries.map((c) => [c.code, c]));
@@ -24,9 +24,14 @@ export function debtSection(data) {
   function renderTrend() {
     const series = chosen.map(({ code, color }) => ({ key: code, name: byCode.get(code).name, color }));
     const rows = data.years.map((y, i) => ({ period: String(y), ...Object.fromEntries(chosen.map(({ code }) => [code, byCode.get(code).ratio[i]])) }));
-    const options = { rows, series, zero: true, format: percent, label: year, yearOf, title: "Liniendiagramm: Staatsschulden in Prozent der Wirtschaftsleistung je Land und Jahr" };
+    const options = { rows, series, zero: true, format: (v) => percent(v), axis: percent, label: year, yearOf, title: "Liniendiagramm: Staatsschulden in Prozent der Wirtschaftsleistung je Land und Jahr" };
     chart($("debt-trend"), options);
     dataTable($("debt-table"), options);
+
+    const now = chosen.map(({ code }) => byCode.get(code)).sort((a, b) => b.ratio[last] - a.ratio[last]);
+    const text = (c) => `${c.name} (${percent(c.ratio[last], 0)})`;
+    $("debt-trend-text").textContent = "Bei 100\u00a0% sind die Schulden so hoch wie alles, was ein Land in einem Jahr erwirtschaftet. "
+      + (now.length > 1 ? `Von den gezeigten Ländern liegt ${data.years[last]} ${text(now[0])} am höchsten und ${text(now.at(-1))} am niedrigsten.` : `${data.years[last]}: ${text(now[0])}.`);
 
     $("debt-chips").replaceChildren(...chosen.map(({ code, color }) => {
       const key = el("i", { class: "swatch line" });
@@ -55,9 +60,9 @@ export function debtSection(data) {
   /* ---------- Ranking ---------- */
 
   const METRICS = {
-    ratio: { of: (c) => c.ratio[last], text: (v) => percent(v), note: "Schulden in Prozent der jährlichen Wirtschaftsleistung. Die gestrichelte Linie zeigt die Grenze von 60\u00a0% aus den EU-Verträgen.", limit: 60 },
-    person: { of: (c) => (c.ratio[last] / 100) * c.gdp_usd[last] * 1000 / c.people[last], text: (v) => `${number(Math.round(v / 100) * 100)}\u00a0$`, note: "Schulden je Einwohner in US-Dollar, umgerechnet zum Wechselkurs des Jahres." },
-    total: { of: (c) => (c.ratio[last] / 100) * c.gdp_usd[last], text: (v) => (v >= 1000 ? `${number(v / 1000, 1)}\u00a0Bio.\u00a0$` : `${number(v)}\u00a0Mrd.\u00a0$`), note: "Schulden insgesamt in US-Dollar, umgerechnet zum Wechselkurs des Jahres." },
+    ratio: { of: (c) => c.ratio[last], text: (v) => percent(v), note: "Schulden in Prozent der jährlichen Wirtschaftsleistung. So lassen sich große und kleine Länder vergleichen. Die gestrichelte Linie zeigt die Grenze von 60\u00a0% aus den EU-Verträgen.", limit: 60 },
+    person: { of: (c) => (c.ratio[last] / 100) * c.gdp_usd[last] * 1000 / c.people[last], text: (v) => `${number(Math.round(v / 100) * 100)}\u00a0$`, note: "Schulden je Einwohner in US-Dollar, umgerechnet zum Wechselkurs des Jahres. Reiche Länder stehen hier oft weit oben, weil sie auch mehr verdienen." },
+    total: { of: (c) => (c.ratio[last] / 100) * c.gdp_usd[last], text: (v) => (v >= 1000 ? `${number(v / 1000, 1)}\u00a0Bio.\u00a0$` : `${number(v)}\u00a0Mrd.\u00a0$`), note: "Schulden insgesamt in US-Dollar, umgerechnet zum Wechselkurs des Jahres. Große Länder stehen hier fast immer oben. Für einen fairen Vergleich eignet sich der Prozentwert besser." },
   };
 
   function renderRanking() {
@@ -92,7 +97,7 @@ export function debtSection(data) {
       rows: data.years.map((y, i) => ({ period: String(y), debt: debt[i], gdp: gdp[i] })),
       series: [{ key: "gdp", name: "Wirtschaftsleistung", color: "var(--s1)" }, { key: "debt", name: "Schulden", color: "var(--s2)" }],
       zero: true, shortNames: { gdp: "Leistung" },
-      format: (v, axis) => (axis ? number(v / scale, v / scale % 1 ? 1 : 0) : amount(v)), label: year, yearOf,
+      format: amount, axis: (v, digits) => number(v / scale, digits), unit: scale, label: year, yearOf,
       title: `Liniendiagramm: Schulden und Wirtschaftsleistung von ${c.name} in ${unit}`,
     });
     $("debt-country-unit").textContent = `In ${unit}, ${real ? `in Preisen von ${data.years[last]}. Die Inflation ist also herausgerechnet` : "in den Preisen des jeweiligen Jahres"}.`;

@@ -285,6 +285,64 @@ class Economy {
 List<double?> _doubles(Object? list) => [for (final v in list! as List) (v as num?)?.toDouble()];
 List<double> _all(Object? list) => [for (final v in list! as List) (v as num).toDouble()];
 
+/// Share prices and profits of all corporations, 2015 = 100, in current prices.
+class Shares {
+  Shares.fromJson(Json j) : years = [for (final y in j['years'] as List) '$y'], shares = _all(j['shares']), home = _all(j['home']), world = _all(j['world']), prices = _all(j['prices']) {
+    if ([shares, home, world, prices].any((v) => v.length != years.length)) throw const FormatException('shares: lengths differ');
+  }
+
+  final List<String> years;
+
+  /// Without dividends; profits earned in Germany; profits including income from abroad; consumer prices.
+  final List<double> shares, home, world, prices;
+
+  List<double> real(List<double> values) => [for (final (i, v) in values.indexed) v / prices[i] * 100];
+}
+
+/// Children and older people per 100 of working age, for one age limit.
+class AgeGroups {
+  AgeGroups.fromJson(Json j) : young = _all(j['young']), old = _all(j['old']), low = (j['low'] as num).toDouble(), high = (j['high'] as num).toDouble();
+
+  final List<double> young, old;
+
+  /// Range of the total in the last year, depending on the assumptions.
+  final double low, high;
+
+  List<double> get total => [for (final (i, v) in young.indexed) v + old[i]];
+}
+
+/// Age groups since 1960 with a projection, and output, wages and pensions since 1970.
+class Generations {
+  Generations.fromJson(Json j) : this._(j['people'] as Json, j['long'] as Json);
+
+  Generations._(Json people, Json long)
+    : peopleYears = [for (final y in people['years'] as List) '$y'],
+      lastKnown = '${people['last_known']}',
+      ages = {for (final limit in [65, 67]) limit: AgeGroups.fromJson(people['$limit'] as Json)},
+      years = [for (final y in long['years'] as List) '$y'],
+      perPerson = _all(long['gdp_person']),
+      perWorker = _all(long['gdp_worker']),
+      wage = _all(long['wage']),
+      pension = _all(long['pension']),
+      labourShare = _all(long['labour_share']) {
+    if (ages.values.any((a) => a.young.length != peopleYears.length || a.old.length != peopleYears.length) ||
+        [perPerson, perWorker, wage, pension, labourShare].any((v) => v.length != years.length) ||
+        !peopleYears.contains(lastKnown)) {
+      throw const FormatException('generations: lengths differ');
+    }
+  }
+
+  final List<String> peopleYears, years;
+  final String lastKnown;
+  final Map<int, AgeGroups> ages;
+
+  /// After inflation, 1970 = 100. The last one is the share of labour in output, in percent.
+  final List<double> perPerson, perWorker, wage, pension, labourShare;
+
+  double people(List<double> values, String year) => values[peopleYears.indexOf(year)];
+  double at(List<double> values, String year) => values[years.indexOf(year)];
+}
+
 /// What the state spends on one purpose or takes in from one source, in billions of euros.
 class BudgetGroup {
   BudgetGroup.fromJson(Json j, {required this.isSpending})
@@ -513,9 +571,11 @@ class AppData extends ChangeNotifier {
   final _budget = _File('haushalt', Budget.fromJson);
   final _profits = _File('gewinne', SizeProfits.fromJson);
   final _burden = _File('steuerlast', TaxBurden.fromJson);
+  final _shares = _File('boerse', Shares.fromJson);
+  final _generations = _File('rente', Generations.fromJson);
   final _parties = _File('parteien', Parties.fromJson);
   final _rules = _File('leistungen', (j) => BenefitRules(j['params'] as Json)..check(const BenefitInput(age: 40, coldRent: 500)));
-  late final List<_File<Object>> _files = [_politics, _current, _economy, _budget, _profits, _burden, _debt, _parties, _rules];
+  late final List<_File<Object>> _files = [_politics, _current, _economy, _budget, _profits, _burden, _shares, _generations, _debt, _parties, _rules];
 
   Politics get politics => _politics.value!;
   Current get current => _current.value!;
@@ -524,6 +584,8 @@ class AppData extends ChangeNotifier {
   Budget get budget => _budget.value!;
   SizeProfits get profits => _profits.value!;
   TaxBurden get burden => _burden.value!;
+  Shares get shares => _shares.value!;
+  Generations get generations => _generations.value!;
   Parties get parties => _parties.value!;
   BenefitRules get rules => _rules.value!;
   String get politicsDate => _politics.date;
