@@ -19,7 +19,7 @@ Neutral, traceable information for citizens: what does the Bundestag decide, how
 | --- | --- |
 | Politics | What is being debated, how each group voted, a filter "For me" with neutral notes on the effect |
 | Parties | Main points of seven programmes for the 2025 election, by party or by topic, same length for all |
-| Economy | Growth, prices, labour market, wages and pensions since 1970 |
+| Economy | Growth, prices, labour market with what is known about jobs and AI, wages and pensions since 1970 |
 | Companies | Costs since 1995, dividends, pay of DAX board members, DAX and profits |
 | Rich and poor | What the richest 1 % and the poorer half own and earn, share of the largest companies |
 | Pensions | Young and old until 2070, output, wages and pensions since 1970, two opposing views |
@@ -39,6 +39,7 @@ Neutral, traceable information for citizens: what does the Bundestag decide, how
 - Charts show the change in percent, starting at zero, not an index of 100. A view in euros is offered.
 - Company profits are always shown for Germany and abroad together. The part from Germany alone is only named in the text.
 - Wages and pensions since 1970 stand without a line for profits.
+- Jobs replaced by AI: there is no reliable figure for Germany, and the page says so first. Then it separates what is measured, what companies expect, and what is announced in the USA.
 - New votes get their neutral text by hand.
 
 ## Not planned

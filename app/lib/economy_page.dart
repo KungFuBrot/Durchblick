@@ -247,6 +247,63 @@ class _InflationPage extends StatelessWidget {
   }
 }
 
+/// There is no figure for Germany, so the page says that first and then what is known instead.
+List<Widget> _artificialIntelligence(Texts t) => [
+  Heading(t('Wie viele Jobs hat KI schon ersetzt?', 'How many jobs has AI already replaced?')),
+  const SizedBox(height: 8),
+  Explain(
+    t('Eine verlässliche Zahl für Deutschland gibt es nicht. Die Statistik zählt, wie viele Menschen arbeitslos sind, aber nicht, ob KI der Grund ist. Daten bis Ende 2025 zeigen keinen allgemeinen Einbruch in Berufen mit viel KI. Bei jungen Beschäftigten gibt es in einigen Bereichen aber erste Warnzeichen.',
+        'There is no reliable figure for Germany. The statistics count how many people are unemployed, but not whether AI is the reason. Data up to the end of 2025 show no general slump in occupations with a lot of AI. For young employees, however, there are first warning signs in some areas.'),
+  ),
+  Points([
+    (
+      t('Gemessen', 'Measured'),
+      t('In Berufen, in denen KI viele Aufgaben übernehmen kann, gab es 2025 rund 1\u00a0% mehr Vollzeitbeschäftigte als 2022. In den übrigen Berufen waren es gut 3\u00a0% weniger. (IAB, Oktober 2026)',
+          'In occupations where AI can take over many tasks, there were about 1% more full-time employees in 2025 than in 2022. In the other occupations there were a good 3% fewer. (IAB, October 2026)'),
+    ),
+    (
+      t('Junge Beschäftigte', 'Young employees'),
+      t('Bei den 20- bis 29-Jährigen ist es umgekehrt: 3,8\u00a0% weniger in Berufen mit viel KI, 2,6\u00a0% weniger in den übrigen. Das IAB hält die schwache Wirtschaft für den wichtigeren Grund. In der Industrie und in Berufen ohne Studium sieht es ein mögliches Warnsignal.',
+          'Among people aged 20 to 29 it is the other way round: 3.8% fewer in occupations with a lot of AI, 2.6% fewer in the others. The IAB considers the weak economy the more important reason. In manufacturing and in occupations without a degree it sees a possible warning sign.'),
+    ),
+    (
+      t('Erwartet', 'Expected'),
+      t('27\u00a0% der Unternehmen rechneten 2025 damit, dass KI in den nächsten fünf Jahren Stellen kostet. 5\u00a0% rechneten mit zusätzlichen Stellen, zwei Drittel mit keiner Änderung. (ifo, Juni 2025)',
+          'In 2025, 27% of companies expected AI to cost jobs within the next five years. 5% expected additional jobs, two thirds no change. (ifo, June 2025)'),
+    ),
+    (
+      t('Angekündigt in den USA', 'Announced in the USA'),
+      t('Dort zählt eine Beratungsfirma, welche Gründe Unternehmen selbst für Entlassungen nennen. Von Januar bis November 2026 war es bei 142.393 geplanten Entlassungen KI, das sind 21\u00a0% aller angekündigten Entlassungen. Ein Jahr zuvor waren es 54.694. (Challenger, November 2026)',
+          'There a consulting firm counts the reasons companies themselves give for layoffs. From January to November 2026 it was AI for 142,393 planned layoffs, 21% of all announced layoffs. A year earlier it was 54,694. (Challenger, November 2026)'),
+    ),
+    (
+      t('Auf lange Sicht', 'In the long run'),
+      t('In einem Szenario des IAB gibt es in 15 Jahren etwa gleich viele Arbeitsplätze wie ohne mehr KI. Rund 1,6 Millionen Stellen entstehen dabei neu oder fallen weg. (IAB, 2025)',
+          'In a scenario of the IAB there are about as many jobs in 15 years as without more AI. About 1.6 million jobs are created or lost along the way. (IAB, 2025)'),
+    ),
+  ]),
+  Details(title: t('Warum es keine genaue Zahl gibt', 'Why there is no exact figure'), [
+    (
+      t('Schwer zu trennen', 'Hard to separate'),
+      t('Oft kommt vieles zusammen: schwache Wirtschaft, weniger Aufträge, neue Technik. Manche Stelle wird auch nur nicht neu besetzt. Die Bundesregierung schrieb im August 2026, KI führe bislang nicht zu einem systematischen Abbau von Beschäftigung. Die Folgen seien aber schwer von anderen Ursachen zu trennen.',
+          'Often many things come together: a weak economy, fewer orders, new technology. Some jobs are simply not filled again. The federal government wrote in August 2026 that AI has not led to a systematic loss of employment so far, but that its effects are hard to separate from other causes.'),
+    ),
+    (
+      t('Was das IAB misst', 'What the IAB measures'),
+      t('Wie viele Aufgaben eines Berufs KI übernehmen könnte, nicht ob ein Betrieb sie wirklich einsetzt. Die Zahlen zeigen einen Zusammenhang, keinen Beweis. Das IAB ist das Forschungsinstitut der Bundesagentur für Arbeit.',
+          'How many tasks of an occupation AI could take over, not whether a company really uses it. The figures show a connection, not proof. The IAB is the research institute of the Federal Employment Agency.'),
+    ),
+    (
+      t('Wie verbreitet KI ist', 'How common AI is'),
+      t('2026 nutzten 37\u00a0% der Unternehmen ab 10 Beschäftigten KI, 2025 waren es 26\u00a0%. Quelle: Statistisches Bundesamt.', 'In 2026, 37% of companies with at least 10 employees used AI, in 2025 it was 26%. Source: Federal Statistical Office.'),
+    ),
+  ]),
+  LinkButton(t('Studie des IAB', 'Study by the IAB (German)'), 'https://www.iab-forum.de/ki-als-jobkiller-fuer-berufseinsteiger-entwarnung-mit-vorbehalt'),
+  LinkButton(t('Umfrage des ifo Instituts', 'Survey by the ifo Institute (German)'), 'https://www.ifo.de/pressemitteilung/2025-06-05/ein-viertel-der-unternehmen-rechnet-mit-stellenabbau-durch-kuenstliche'),
+  LinkButton(t('Bericht von Challenger (Englisch)', 'Report by Challenger'), 'https://www.challengergray.com/wp-content/uploads/2026/12/Challenger-Report-November-2026.pdf'),
+  LinkButton(t('Antwort der Bundesregierung', 'Answer of the federal government (German)'), 'https://dserver.bundestag.de/btd/21/076/2107620.pdf'),
+];
+
 class _LabourPage extends StatelessWidget {
   const _LabourPage(this.economy);
 
@@ -283,7 +340,11 @@ class _LabourPage extends StatelessWidget {
               'Only vacancies that employers report to the Federal Employment Agency are counted. According to a survey of companies there were about ${t.number(all.last('value') / 1e6, 1)} million in total in ${t.quarterName(all.periods.last)}.'),
         ),
       ],
-      links: [LinkButton(t('Mehr zum Arbeitsmarkt', 'More on the labour market (German)'), 'https://kungfubrot.github.io/Jobmarkt/')],
+      links: [
+        LinkButton(t('Mehr zum Arbeitsmarkt', 'More on the labour market (German)'), 'https://kungfubrot.github.io/Jobmarkt/'),
+        const SizedBox(height: 14),
+        ..._artificialIntelligence(t),
+      ],
     );
   }
 }

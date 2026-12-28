@@ -1,6 +1,6 @@
 /* Makes the site installable and usable offline: network first, last copy as fallback.
    Only GET requests to this site are touched. The benefits check sends no data at all. */
-const CACHE = "durchblick-v9";
+const CACHE = "durchblick-v10";
 const PAGES = ["./", "index.html", "parteien.html", "wirtschaft.html", "staat.html", "rente.html", "verteilung.html", "unternehmen.html", "leistungen.html", "style.css", "icon.svg",
   "js/common.js", "js/chart.js", "js/politik.js", "js/parteien.js", "js/wirtschaft.js", "js/leistungen.js", "js/rules.js", "js/schulden.js", "js/staat.js", "js/steuerlast.js", "js/rente.js", "js/verteilung.js", "js/unternehmen.js",
   "data/politik.json", "data/aktuell.json", "data/parteien.json", "data/wirtschaft.json", "data/gewinne.json", "data/boerse.json", "data/rente.json", "data/verteilung.json", "data/unternehmen.json", "data/haushalt.json", "data/schulden.json", "data/steuerlast.json"];

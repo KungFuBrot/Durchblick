@@ -37,6 +37,8 @@ test("every chart has a short explanation", () => {
     }
   }
   assert.match(read("index.html"), /class="reading"/);
+  const ai = read("wirtschaft.html").split('id="h-ai"')[1].replace(/<[^>]+>/g, " "); // the answer comes first, before any figure
+  assert.match(ai.slice(0, ai.search(/\d/)), /Eine verlässliche Zahl für Deutschland gibt es nicht/);
 });
 
 test("offline copy contains every file of the site", () => {

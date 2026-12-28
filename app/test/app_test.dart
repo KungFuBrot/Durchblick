@@ -295,6 +295,17 @@ void main() {
     expect(find.textContaining('Ostdeutschland mitzählt'), findsOneWidget);
   });
 
+  testWidgets('labour market: no figure for jobs replaced by AI, and what is known instead', (tester) async {
+    await start(tester, size: const Size(360, 2600));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Arbeitsmarkt'));
+    expect(find.text('Wie viele Jobs hat KI schon ersetzt?'), findsOneWidget);
+    expect(find.textContaining('Eine verlässliche Zahl für Deutschland gibt es nicht'), findsOneWidget);
+    expect(find.textContaining('IAB, Oktober 2026'), findsOneWidget);
+    await scroll(tester);
+    expect(find.text('Antwort der Bundesregierung'), findsOneWidget);
+  });
+
   testWidgets('companies: costs, dividends, board pay, share prices', (tester) async {
     await start(tester, size: const Size(360, 1900));
     await tab(tester, 2);

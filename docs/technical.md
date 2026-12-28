@@ -27,6 +27,7 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | Output, wages, pensions since 1970 | `data/langzeit.json` until 1991 (sources inside), then Eurostat and Bundesbank `BBDP1` (consumer prices) | |
 | Pension value | `data/rentenwert.json` | New years are read from `gesetze-im-internet.de/rwbestv_YEAR` |
 | Labour market | `data.json` of the Jobmarkt site | |
+| Jobs and AI | IAB (October 2026 and research report 25/2025), ifo (June 2025), Challenger (November 2026), federal government (printed paper 21/7620), Federal Statistical Office (use of AI in companies) | Fixed texts in `wirtschaft.html` and `economy_page.dart`. Check once a year, best in December, when all of them have new figures |
 | Government debt | IMF World Economic Outlook, `api.imf.org` (SDMX) | 27 EU countries, USA, Japan, China, one definition for all: general government gross debt. New edition every April and October. Forecast years are left out. The older DataMapper address refuses scripts. |
 
 Checked on 27 December 2026 against a second source: budget totals, investment, GDP, deflator, population, wages, profits and the labour share against AMECO (European Commission), growth against the Bundesbank, inflation against the ECB, unemployment against the Federal Statistical Office, debt of 28 countries against AMECO, the tax burden against the table in the study.
