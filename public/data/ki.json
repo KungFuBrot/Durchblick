@@ -1,0 +1,608 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-28T21:32:57Z",
+ "checked": "2026-12-28",
+ "tests": [
+  {
+   "period": "2022-11",
+   "science": null,
+   "math": null
+  },
+  {
+   "period": "2022-12",
+   "science": null,
+   "math": null
+  },
+  {
+   "period": "2023-01",
+   "science": null,
+   "math": null
+  },
+  {
+   "period": "2023-02",
+   "science": null,
+   "math": null
+  },
+  {
+   "period": "2023-03",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-04",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-05",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-06",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-07",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-08",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-09",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-10",
+   "science": 35.7,
+   "math": null
+  },
+  {
+   "period": "2023-11",
+   "science": 42.4,
+   "math": null
+  },
+  {
+   "period": "2023-12",
+   "science": 42.4,
+   "math": null
+  },
+  {
+   "period": "2024-01",
+   "science": 42.4,
+   "math": 0.0
+  },
+  {
+   "period": "2024-02",
+   "science": 47.2,
+   "math": 0.0
+  },
+  {
+   "period": "2024-03",
+   "science": 47.2,
+   "math": 0.0
+  },
+  {
+   "period": "2024-04",
+   "science": 47.2,
+   "math": 0.7
+  },
+  {
+   "period": "2024-05",
+   "science": 48.9,
+   "math": 0.7
+  },
+  {
+   "period": "2024-06",
+   "science": 54.0,
+   "math": 0.7
+  },
+  {
+   "period": "2024-07",
+   "science": 54.0,
+   "math": 0.7
+  },
+  {
+   "period": "2024-08",
+   "science": 54.0,
+   "math": 0.7
+  },
+  {
+   "period": "2024-09",
+   "science": 62.4,
+   "math": 0.7
+  },
+  {
+   "period": "2024-10",
+   "science": 62.4,
+   "math": 0.7
+  },
+  {
+   "period": "2024-11",
+   "science": 62.4,
+   "math": 0.7
+  },
+  {
+   "period": "2024-12",
+   "science": 76.8,
+   "math": 14.7
+  },
+  {
+   "period": "2025-01",
+   "science": 77.0,
+   "math": 18.6
+  },
+  {
+   "period": "2025-02",
+   "science": 78.5,
+   "math": 18.6
+  },
+  {
+   "period": "2025-03",
+   "science": 83.8,
+   "math": 18.6
+  },
+  {
+   "period": "2025-04",
+   "science": 83.8,
+   "math": 36.1
+  },
+  {
+   "period": "2025-05",
+   "science": 83.8,
+   "math": 36.1
+  },
+  {
+   "period": "2025-06",
+   "science": 85.3,
+   "math": 36.1
+  },
+  {
+   "period": "2025-07",
+   "science": 87.0,
+   "math": 36.1
+  },
+  {
+   "period": "2025-08",
+   "science": 87.0,
+   "math": 55.4
+  },
+  {
+   "period": "2025-09",
+   "science": 87.0,
+   "math": 55.4
+  },
+  {
+   "period": "2025-10",
+   "science": 87.0,
+   "math": 55.8
+  },
+  {
+   "period": "2025-11",
+   "science": 92.6,
+   "math": 55.8
+  },
+  {
+   "period": "2025-12",
+   "science": 92.6,
+   "math": 74.0
+  },
+  {
+   "period": "2026-01",
+   "science": 92.6,
+   "math": 74.0
+  },
+  {
+   "period": "2026-02",
+   "science": 94.4,
+   "math": 74.0
+  },
+  {
+   "period": "2026-03",
+   "science": 94.6,
+   "math": 82.5
+  },
+  {
+   "period": "2026-04",
+   "science": 94.6,
+   "math": 87.7
+  },
+  {
+   "period": "2026-05",
+   "science": 94.6,
+   "math": 87.7
+  },
+  {
+   "period": "2026-06",
+   "science": 94.6,
+   "math": 87.7
+  },
+  {
+   "period": "2026-07",
+   "science": 94.6,
+   "math": 89.1
+  },
+  {
+   "period": "2026-08",
+   "science": 94.8,
+   "math": 89.1
+  },
+  {
+   "period": "2026-09",
+   "science": 95.8,
+   "math": 93.7
+  },
+  {
+   "period": "2026-10",
+   "science": 96.4,
+   "math": 93.7
+  },
+  {
+   "period": "2026-11",
+   "science": 96.8,
+   "math": 95.1
+  },
+  {
+   "period": "2026-12",
+   "science": 96.8,
+   "math": 95.1
+  }
+ ],
+ "experts": 69.7,
+ "tasks": [
+  {
+   "period": "2019-02",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-03",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-04",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-05",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-06",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-07",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-08",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-09",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-10",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-11",
+   "hours": 0.0009
+  },
+  {
+   "period": "2019-12",
+   "hours": 0.0009
+  },
+  {
+   "period": "2020-01",
+   "hours": 0.0009
+  },
+  {
+   "period": "2020-02",
+   "hours": 0.0009
+  },
+  {
+   "period": "2020-03",
+   "hours": 0.0009
+  },
+  {
+   "period": "2020-04",
+   "hours": 0.0009
+  },
+  {
+   "period": "2020-05",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-06",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-07",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-08",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-09",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-10",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-11",
+   "hours": 0.0024
+  },
+  {
+   "period": "2020-12",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-01",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-02",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-03",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-04",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-05",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-06",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-07",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-08",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-09",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-10",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-11",
+   "hours": 0.0024
+  },
+  {
+   "period": "2021-12",
+   "hours": 0.0024
+  },
+  {
+   "period": "2022-01",
+   "hours": 0.0024
+  },
+  {
+   "period": "2022-02",
+   "hours": 0.0024
+  },
+  {
+   "period": "2022-03",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-04",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-05",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-06",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-07",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-08",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-09",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-10",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-11",
+   "hours": 0.01
+  },
+  {
+   "period": "2022-12",
+   "hours": 0.01
+  },
+  {
+   "period": "2023-01",
+   "hours": 0.01
+  },
+  {
+   "period": "2023-02",
+   "hours": 0.01
+  },
+  {
+   "period": "2023-03",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-04",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-05",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-06",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-07",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-08",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-09",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-10",
+   "hours": 0.0664
+  },
+  {
+   "period": "2023-11",
+   "hours": 0.0674
+  },
+  {
+   "period": "2023-12",
+   "hours": 0.0674
+  },
+  {
+   "period": "2024-01",
+   "hours": 0.0674
+  },
+  {
+   "period": "2024-02",
+   "hours": 0.0674
+  },
+  {
+   "period": "2024-03",
+   "hours": 0.0674
+  },
+  {
+   "period": "2024-04",
+   "hours": 0.0674
+  },
+  {
+   "period": "2024-05",
+   "hours": 0.1165
+  },
+  {
+   "period": "2024-06",
+   "hours": 0.1899
+  },
+  {
+   "period": "2024-07",
+   "hours": 0.1899
+  },
+  {
+   "period": "2024-08",
+   "hours": 0.1899
+  },
+  {
+   "period": "2024-09",
+   "hours": 0.3388
+  },
+  {
+   "period": "2024-10",
+   "hours": 0.3421
+  },
+  {
+   "period": "2024-11",
+   "hours": 0.3421
+  },
+  {
+   "period": "2024-12",
+   "hours": 0.6472
+  },
+  {
+   "period": "2025-01",
+   "hours": 0.6472
+  },
+  {
+   "period": "2025-02",
+   "hours": 1.0065
+  },
+  {
+   "period": "2025-03",
+   "hours": 1.0065
+  },
+  {
+   "period": "2025-04",
+   "hours": 1.9956
+  },
+  {
+   "period": "2025-05",
+   "hours": 1.9956
+  },
+  {
+   "period": "2025-06",
+   "hours": 1.9956
+  },
+  {
+   "period": "2025-07",
+   "hours": 1.9956
+  },
+  {
+   "period": "2025-08",
+   "hours": 3.3836
+  },
+  {
+   "period": "2025-09",
+   "hours": 3.3836
+  },
+  {
+   "period": "2025-10",
+   "hours": 3.3836
+  },
+  {
+   "period": "2025-11",
+   "hours": 4.8833
+  },
+  {
+   "period": "2025-12",
+   "hours": 5.8708
+  },
+  {
+   "period": "2026-01",
+   "hours": 5.8708
+  },
+  {
+   "period": "2026-02",
+   "hours": 11.9801
+  },
+  {
+   "period": "2026-03",
+   "hours": 11.9801
+  },
+  {
+   "period": "2026-04",
+   "hours": 17.413
+  }
+ ]
+}

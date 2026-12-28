@@ -13,11 +13,13 @@ import html
 import io
 import json
 import re
+import statistics
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -26,12 +28,16 @@ from email.utils import parsedate_to_datetime
 from functools import cache
 from pathlib import Path
 
+from import_profits import sheet_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "data"
 RENTENWERT = ROOT / "data" / "rentenwert.json"
 LONG_SERIES = ROOT / "data" / "langzeit.json"        # West Germany 1970 to 1991
 BIG_COMPANIES = ROOT / "data" / "konzerne.json"       # dividends and board pay, by hand once a year
 PROJECTION = ROOT / "data" / "bevoelkerung.json"     # see scripts/import_projection.py
+AI_TASKS = ROOT / "data" / "ki_aufgaben.json"         # METR, series ended in September 2026
+AUTOMATION = ROOT / "data" / "automatisierbar.json"   # IAB, a new edition every three years or so
 POLL_TEXTS = ROOT / "data" / "poll_texts.json"
 PARTIAL = ROOT / "data" / "politik.partial.json"  # progress of an interrupted first load, not in git
 
@@ -45,7 +51,12 @@ BUNDESTAG_RSS = "https://www.bundestag.de/static/appdata/includes/rss"
 IMF = "https://api.imf.org/external/sdmx/2.1/data/WEO"
 BUNDESBANK_PRICES = "https://api.statistiken.bundesbank.de/rest/data/BBDP1/M.DE.N.VPI.C.A00000.I20.A?format=csv&lang=en"
 OECD_SHARES = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/DEU.A.SHARE.IX._Z._Z._Z._Z.N"
-JOBMARKT = "https://kungfubrot.github.io/Jobmarkt/data.json"
+BUNDESBANK_LABOUR = "https://api.statistiken.bundesbank.de/rest/data/BBDL1/Q.DE.Y.{}.D00.0.ABA.A?format=csv&lang=en"  # per quarter, seasonally adjusted
+AGENCY = "https://statistik-dr.arbeitsagentur.de/bifrontend/bids-api/ct/v1/tableFetch/csv/"  # Federal Employment Agency
+OCCUPATIONS = ("https://statistik.arbeitsagentur.de/Statistikdaten/Detail/{0}/iiia4/berufe-heft-kldb2010/"
+               "berufe-heft-kldb2010-dwol-0-{0}-xlsx.xlsx?__blob=publicationFile&v=1")  # month as 202611
+INDEED = "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/"  # CC BY 4.0
+AI_TEST_RESULTS = "https://epoch.ai/data/benchmark_data.zip"  # Epoch AI, CC BY 4.0
 START_YEAR = 2015
 
 
@@ -471,7 +482,7 @@ def update_economy(previous: dict | None) -> dict:
         "employees": lambda: eurostat("namq_10_pe", unit="THS_PER", s_adj="NSA", na_item="SAL_DC", sinceTimePeriod=since_q),
         "prices": lambda: eurostat("prc_hicp_minr", unit="I25", coicop18="TOTAL", sinceTimePeriod=since_m),
         "inflation": lambda: eurostat("prc_hicp_minr", unit="RCH_A", coicop18="TOTAL", sinceTimePeriod=since_m),
-        "labour": lambda: fetch_json(JOBMARKT),
+        "labour": agency_months,
         # Survey of companies: all vacancies, also those the employment agency never hears of
         "all_vacancies": lambda: eurostat("jvs_q_nace2", s_adj="NSA", nace_r2="A-S", sizeclas="TOTAL", indic_em="JOBVAC", sinceTimePeriod=since_q),
         **{f"year_{name}": job for name, job in income_year_jobs().items()},
@@ -499,11 +510,6 @@ def update_economy(previous: dict | None) -> dict:
         "prices": index_to({q: prices[q] for q in quarters}, base),
     }
 
-    labour = raw["labour"]
-    if labour.get("schema_version") != 1:
-        raise FormatError("Jobmarkt data.json has a new schema")
-    months = labour["series"]["total"]["months"]
-
     return {
         "growth": [{"period": k, "value": v} for k, v in raw["growth"].items()],
         "gdp_index": [{"period": k, "value": v} for k, v in index_to(raw["gdp"], f"{START_YEAR}-Q1").items()],
@@ -514,7 +520,7 @@ def update_economy(previous: dict | None) -> dict:
         "turnover_split": turnover_split({k[5:]: v for k, v in raw.items() if k.startswith("year_")}),
         "gdp_years": gdp_years(raw["year_gdp"]),
         "pension_value": pension_file["values"],
-        "labour": [{"period": m["month"], "unemployed": m["unemployed"], "vacancies": m["vacancies"]} for m in months],
+        "labour": [row for row in raw["labour"] if row["period"] >= since_m],
         "all_vacancies": [{"period": k, "value": v} for k, v in raw["all_vacancies"].items()],
     }
 
@@ -753,6 +759,296 @@ def build_long(west: dict, pension_values: list[dict], person: dict, gdp: dict, 
             "labour_share": [round(old["labour_share"][y] if y < LINK_YEAR else share[y], 1) for y in every]}
 
 
+# ---------------------------------------------------------------- work
+
+GERMAN_MONTHS = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
+OCCUPATION_GROUPS = {  # area -> group -> two-digit occupations of ISCO-08; names on the pages
+    "office": {"office": "11 12 24 33 41 43 44", "technology": "13 21 31", "it": "25 35"},
+    "service": {"sales": "14 42 51 52 94", "health": "22 32 53", "education": "23", "social": "26 34", "cleaning": "91 96", "security": "54 01 02 03"},
+    "craft": {"craft": "71 72 73 74 75", "industry": "81 82 83 93"},
+    "farming": {"farming": "61 62 92"},
+}
+PROJECTIONS = {"none": "NMIGR", "middle": "BSL", "high": "HMIGR"}  # Eurostat, EUROPOP2025: without, medium and high net migration
+OUTLOOK_END = 2050
+MARKET_START = "2000-Q1"  # earlier vacancies are not in the adjusted series
+SOFTWARE = ("434", "Softwareentwicklung und Programmierung")  # occupation group of KldB 2010
+SOFTWARE_START = "2023-11"
+SOFTWARE_LAG = 3  # months; when the latest table is older, its address has probably changed
+
+
+def next_month(month: str) -> str:
+    year, number = int(month[:4]), int(month[5:])
+    return f"{year + number // 12}-{number % 12 + 1:02d}"
+
+
+def parse_agency(text: str, column: str) -> dict[str, int]:
+    """One column of a monthly table of the employment agency: {2026-11: value}."""
+    rows = list(csv.reader(io.StringIO(text), delimiter=";"))
+    head = next((i for i, r in enumerate(rows) if r and r[0] == "Berichtsmonat"), None)
+    if head is None or column not in rows[head] or not any(r[:1] == ["Region:"] and r[1].strip() == "Deutschland" for r in rows[:head]):
+        raise FormatError(f"employment agency: no column {column!r} for Germany")
+    values = {}
+    for row in rows[head + 1:]:
+        name = row[0].split() if row else []
+        if len(name) != 2 or name[0] not in GERMAN_MONTHS:
+            break  # end of the table
+        values[f"{name[1]}-{GERMAN_MONTHS.index(name[0]) + 1:02d}"] = int(row[rows[head].index(column)])
+    if len(values) < 200:
+        raise FormatError(f"employment agency: only {len(values)} months of {column}")
+    return dict(sorted(values.items()))
+
+
+@cache  # three files need it in one run
+def agency_table(name: str, column: str) -> dict[str, int]:
+    return parse_agency(fetch(AGENCY + name).decode("utf-8-sig"), column)
+
+
+def agency_months() -> list[dict]:
+    """Unemployed people and registered vacancies per month since 2007, unadjusted."""
+    unemployed, vacancies = agency_table("EckwerteZeitreiheALOD", "Arbeitslose"), agency_table("EckwerteZeitreiheSTEAD", "Bestand Arbeitsstellen")
+    return [{"period": m, "unemployed": v, "vacancies": vacancies[m]} for m, v in unemployed.items() if m in vacancies]
+
+
+def parse_quarters(text: str) -> dict[str, float]:
+    """Quarterly CSV of the Bundesbank: {1991-Q1: persons}."""
+    rows = [r for r in csv.reader(io.StringIO(text)) if len(r) > 1]
+    unit = next((r[1] for r in rows if r[0] == "unit multiplier"), "").lower()
+    factor = {"one": 1, "thousands": 1000}.get(unit)
+    values = {r[0]: float(r[1]) for r in rows if re.fullmatch(r"\d{4}-Q[1-4]", r[0]) and r[1] not in ("", ".")}
+    if not factor or len(values) < 100:
+        raise FormatError(f"Bundesbank labour market: unit {unit!r}, {len(values)} quarters")
+    return {q: v * factor for q, v in values.items()}
+
+
+def update_work(previous: dict | None) -> dict:
+    year = {"unit": "PC", "sex": "T"}
+    raw = at_once({
+        "employed": lambda: eurostat("namq_10_pe", unit="THS_PER", s_adj="SCA", na_item="EMP_DC"),
+        "unemployed": lambda: parse_quarters(fetch(BUNDESBANK_LABOUR.format("UNE.UBA000.A0000.A01")).decode("utf-8-sig")),
+        "vacancies": lambda: parse_quarters(fetch(BUNDESBANK_LABOUR.format("VAC.VBA000.A0000.A00")).decode("utf-8-sig")),
+        "months": agency_months,
+        "insured": lambda: agency_table("EckwerteZeitreiheBSTD", "Sozialversicherungspflichtig Beschäftigte"),
+        "survey": lambda: eurostat("jvs_q_nace2", s_adj="NSA", nace_r2="A-S", sizeclas="TOTAL", indic_em="JOBVAC", sinceTimePeriod=f"{START_YEAR}-Q1"),
+        # Hours a year per person, all the hours of a year, and the usual week of people aged 20 to 64
+        "hours": lambda: eurostat_table("nama_10_a10_e", "unit", nace_r2="TOTAL", na_item="EMP_DC", unit=["THS_PER", "THS_HW"], sinceTimePeriod=str(LINK_YEAR)),
+        "week_old": lambda: eurostat_table("lfsa_ewhuna", "worktime", nace_r1="TOTAL", wstatus="EMP", age="Y20-64", sex="T", worktime=["FT", "PT"]),
+        "week": lambda: eurostat_table("lfsa_ewhun2", "worktime", nace_r2="TOTAL", wstatus="EMP", age="Y20-64", sex="T", worktime=["FT", "PT"]),
+        "part_time": lambda: eurostat_table("lfsa_eppga", "sex", age="Y15-64", **year)["T"],
+        "occupations": lambda: eurostat_table("lfsa_egai2d", "isco08", sex="T", age="Y_GE15", unit="THS_PER", sinceTimePeriod="2021"),
+        "rates": lambda: eurostat_table("lfsa_ergan", "age", citizen="TOTAL", sinceTimePeriod=str(START_YEAR), **year),
+        "migration": lambda: eurostat_table("demo_gind", "indic_de", indic_de="CNMIGRAT", sinceTimePeriod=str(START_YEAR))["CNMIGRAT"],
+        **{f"people_{name}": lambda code=code: eurostat_table("proj_25np", "age", sex="T", unit="PER", projection=code, untilTimePeriod=str(OUTLOOK_END + 1))
+           for name, code in PROJECTIONS.items()},
+    })
+    west = json.loads(LONG_SERIES.read_text("utf-8"))
+    return {
+        "market": build_market(raw["employed"], raw["unemployed"], raw["vacancies"]),
+        "latest": build_latest(raw["months"], raw["insured"], raw["survey"]),
+        "hours": build_hours(west["hours"], raw["hours"], raw["week_old"], raw["week"], raw["part_time"]),
+        "occupations": build_occupations(raw["occupations"], json.loads(AUTOMATION.read_text("utf-8"))),
+        "outlook": build_outlook(raw["hours"]["THS_PER"], raw["rates"], {name: raw[f"people_{name}"] for name in PROJECTIONS}, raw["migration"]),
+    }
+
+
+def build_market(employed: dict, unemployed: dict, vacancies: dict) -> list[dict]:
+    """Everyone at work, unemployed and registered vacancies per quarter, seasonally adjusted."""
+    quarters = [q for q in sorted(employed) if q >= MARKET_START and q in unemployed and q in vacancies]
+    numbers = [int(q[:4]) * 4 + int(q[-1]) for q in quarters]
+    if quarters[:1] != [MARKET_START] or numbers != list(range(numbers[0], numbers[0] + len(numbers))):
+        raise FormatError(f"labour market: gaps between {quarters[:1]} and {quarters[-1:]}")
+    rows = [{"period": q, "employed": round(employed[q] * 1000), "unemployed": round(unemployed[q]), "vacancies": round(vacancies[q])} for q in quarters]
+    for row in rows:
+        if not 35e6 < row["employed"] < 55e6 or not 1.5e6 < row["unemployed"] < 6e6 or not 1e5 < row["vacancies"] < 2e6:
+            raise FormatError(f"labour market: implausible {row}")
+    return rows
+
+
+def build_latest(months: list[dict], insured: dict[str, int], survey: dict[str, float]) -> dict:
+    now, before = months[-1], months[-13]
+    month, quarter = max(insured), max(survey)
+    return {**now, "year_ago": {k: before[k] for k in ("unemployed", "vacancies")}, "insured": {"period": month, "value": insured[month]},
+            "all_vacancies": {"period": quarter, "value": survey[quarter]}}
+
+
+def build_hours(west: list[float], volume: dict, week_old: dict, week: dict, part_time: dict[int, float]) -> dict:
+    """Hours a year per person at work: West Germany from 1970, all of Germany from 1991."""
+    people, hours = volume["THS_PER"], volume["THS_HW"]
+    years = [y for y in sorted(hours) if y in people]
+    first = LINK_YEAR - len(west)
+    if first != 1970 or years != list(range(LINK_YEAR, years[-1] + 1)):
+        raise FormatError(f"working hours: {years[:1]} to {years[-1:]}")
+    week = {kind: {**week_old[kind], **week[kind]} for kind in ("FT", "PT")}  # the newer classification counts from 2008 on
+    weeks = [y for y in sorted(week["FT"]) if y in week["PT"] and y in part_time]
+    if weeks != list(range(weeks[0], weeks[-1] + 1)) or weeks[0] > 1995:
+        raise FormatError(f"hours a week: {weeks}")
+    return {"years": list(range(first, LINK_YEAR)) + years, "person": [round(h) for h in west] + [round(hours[y] / people[y]) for y in years],
+            "total": {"years": years, "billion": [round(hours[y] / 1e6, 1) for y in years]},
+            "week": {"years": weeks, "full": [week["FT"][y] for y in weeks], "part": [week["PT"][y] for y in weeks], "share": [part_time[y] for y in weeks]}}
+
+
+def build_occupations(table: dict[str, dict[int, float]], automation: dict) -> dict:
+    """People at work by what they do, in thousands; those without an answer are left out.
+
+    `automatable`: share of tasks that machines or programs could do, the average of the occupations in a group
+    weighted by the people who work in them.
+    """
+    year = max(table["TOTAL"])
+    value = lambda code: table.get(f"OC{code}", {}).get(year, 0)  # noqa: E731
+    segments = automation["segments"]
+    share = lambda code: statistics.mean(segments[s] for s in automation["occupations"][code])  # noqa: E731
+
+    def average(codes: list[str]) -> float:
+        return round(sum(value(c) * share(c) for c in codes) / sum(map(value, codes)), 1)
+
+    areas = [{"key": area, "groups": [{"key": key, "value": round(sum(map(value, codes.split()))), "automatable": average(codes.split())} for key, codes in groups.items()]}
+             for area, groups in OCCUPATION_GROUPS.items()]
+    total = sum(g["value"] for a in areas for g in a["groups"])
+    known = table["TOTAL"][year] - table.get("NRP", {}).get(year, 0)
+    if abs(total / known - 1) > 0.005:  # a new or missing occupation
+        raise FormatError(f"occupations {year}: groups add up to {total} of {known}")
+    return {"year": year, "total": total, "automation_year": automation["year"], "areas": areas}
+
+
+AGE_GROUPS = [(a, a + 4) for a in range(15, 75, 5)]
+
+
+def build_outlook(employed: dict[int, float], rates: dict[str, dict[int, float]], people: dict[str, dict], migration: dict[int, float]) -> dict:
+    """An estimate: how many would be at work if each age group worked as much as today.
+
+    Population of the projections by age times today's employment rate of that age; the result moves the
+    actual number of the last year. `later` is the gain if the rise among those aged 60 to 69 went on half as fast for ten years.
+    """
+    last = max(y for y in employed if all(y in rates[f"Y{a}-{b}"] for a, b in AGE_GROUPS))
+    count = lambda name, year, a, b: sum((people[name][f"Y{n}"][year] + people[name][f"Y{n}"][year + 1]) / 2 for n in range(a, b + 1))  # noqa: E731
+    workers = lambda name, year, year_of_rates=last: sum(rates[f"Y{a}-{b}"][year_of_rates] / 100 * count(name, year, a, b) for a, b in AGE_GROUPS)  # noqa: E731
+    years = list(range(last, OUTLOOK_END + 1))
+    at_work = {name: [round(employed[last] * workers(name, y) / workers(name, last)) for y in years] for name in PROJECTIONS}
+    turning = lambda age: sum(people["none"][f"Y{age}"][y] for y in range(last + 1, last + 11))  # noqa: E731
+    older = sum((rates[f"Y{a}-{b}"][last] - rates[f"Y{a}-{b}"][last - 10]) / 200 * count("middle", last + 10, a, b) for a, b in ((60, 64), (65, 69)))
+    past = [y for y in sorted(employed) if y <= last]
+    return {"last_known": last, "past": {"years": past, "values": [round(employed[y]) for y in past]}, "years": years, **at_work,
+            "leaving": round(turning(66) / 1000), "entering": round(turning(19) / 1000), "later": round(older / 1000),
+            "migration": {"year": max(migration), "value": round(migration[max(migration)])}}
+
+
+def parse_occupations(file: bytes, month: str, total: dict[str, int]) -> dict:
+    """Unemployed people and vacancies for software development from the monthly Excel table (sheet 1.1, Germany)."""
+    with zipfile.ZipFile(io.BytesIO(file)) as book:
+        rows = sheet_rows(book, "1.1")
+    month_of = lambda cell: (date(1899, 12, 30) + timedelta(days=int(cell))).isoformat()[:7] if cell and cell.isdigit() else None  # noqa: E731  Excel counts days
+    head = next((i for i, r in enumerate(rows[:30]) if r.get("D") == "Arbeitslose" and r.get("L") == "Gemeldete Arbeitsstellen"), None)
+    if head is None or not any(r.get("A") == "Deutschland" for r in rows[:head]) or (rows[head + 1].get("D"), rows[head + 1].get("L")) != ("Bestand", "Bestand"):
+        raise FormatError(f"occupations {month}: unexpected columns")
+    if (month_of(rows[head + 2].get("D")), month_of(rows[head + 2].get("L"))) != (month, month):
+        raise FormatError(f"occupations {month}: table is for another month")
+
+    def values(*name: str) -> dict[str, int]:
+        found = [r for r in rows if (r.get("A"), r.get("B"))[:len(name)] == name and r.get("C") == "Gesamt"]
+        if len(found) != 1:
+            raise FormatError(f"occupations {month}: {len(found)} rows {name}")
+        return {"unemployed": int(found[0]["D"]), "vacancies": int(found[0]["L"])}
+
+    everyone, software = values("Insgesamt"), values(*SOFTWARE)
+    for key, low, high in (("unemployed", 1_000, 200_000), ("vacancies", 100, 100_000)):
+        if abs(everyone[key] / total[key] - 1) > 0.005 or not low < software[key] < high:
+            raise FormatError(f"occupations {month}: {key} {everyone[key]} instead of {total[key]}, software {software[key]}")
+    return {"period": month, **software}
+
+
+def monthly_means(days: dict[str, float]) -> dict[str, float]:
+    """Averages of complete months from daily values."""
+    months: dict[str, list[float]] = {}
+    for day, value in days.items():
+        months.setdefault(day[:7], []).append(value)
+    complete = lambda m: (date.fromisoformat(f"{next_month(m)}-01") - timedelta(days=1)).isoformat() in days  # noqa: E731
+    return {m: round(sum(v) / len(v), 1) for m, v in sorted(months.items()) if len(v) >= 25 and complete(m)}
+
+
+def parse_indeed(text: str, column: str, sector: str | None = None) -> dict[str, float]:
+    rows = csv.DictReader(io.StringIO(text))
+    if not {"date", "variable", column} <= set(rows.fieldnames or ()):
+        raise FormatError(f"Indeed: columns {rows.fieldnames}")
+    return monthly_means({r["date"]: float(r[column]) for r in rows if r["variable"] == "total postings" and (not sector or r["display_name"] == sector)})
+
+
+def update_software(previous: dict | None) -> dict:
+    """Months already published are kept; each new one is a file of about 5 MB."""
+    total = {row["period"]: row for row in agency_months()}
+    months = list((previous or {}).get("months", []))
+    month = next_month(months[-1]["period"]) if months else SOFTWARE_START
+    while month <= max(total):
+        try:
+            months.append(parse_occupations(fetch(OCCUPATIONS.format(month.replace("-", ""))), month, total[month]))
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            break  # not published yet
+        month = next_month(month)
+        time.sleep(5)  # the server of the agency slows down quick requests
+    lag = (date.today().year - int(months[-1]["period"][:4])) * 12 + date.today().month - int(months[-1]["period"][5:]) if months else 99
+    if lag > SOFTWARE_LAG:
+        raise FormatError(f"occupations: latest table is {lag} months old, see OCCUPATIONS")
+    files = at_once({f"{country}_{kind}": lambda path=f"{country.upper()}/{file}_{country.upper()}.csv": fetch(INDEED + path).decode("utf-8-sig")
+                     for country in ("de", "us") for kind, file in (("software", "job_postings_by_sector"), ("total", "aggregate_job_postings"))})
+    postings = {name: parse_indeed(text, "indeed_job_postings_index", "Software Development") if name.endswith("software") else parse_indeed(text, "indeed_job_postings_index_SA")
+                for name, text in files.items()}
+    everyone = [{**row, "all_unemployed": total[row["period"]]["unemployed"], "all_vacancies": total[row["period"]]["vacancies"]} for row in months]
+    return {"months": everyone, "postings": build_postings(postings)}
+
+
+def build_postings(series: dict[str, dict[str, float]]) -> list[dict]:
+    """Job postings on Indeed per month, 1 February 2020 = 100, seasonally adjusted."""
+    periods = sorted(set.intersection(*(set(s) for s in series.values())))
+    if len(periods) < 24 or any(next_month(a) != b for a, b in zip(periods, periods[1:])):
+        raise FormatError(f"Indeed: {len(periods)} months from {periods[:1]} to {periods[-1:]}")
+    if not all(5 < s[p] < 400 for s in series.values() for p in periods):
+        raise FormatError("Indeed: implausible values")
+    return [{"period": p, **{name: s[p] for name, s in series.items()}} for p in periods]
+
+
+# ---------------------------------------------------------------- how good AI systems are
+
+AI_TESTS = {"science": "gpqa_diamond.csv", "math": "frontiermath_tiers_1_3_v2.csv"}
+AI_START = "2022-11"  # ChatGPT
+SCIENCE_EXPERTS = 69.7  # people with a doctorate in the subject on GPQA Diamond, measured by OpenAI, named by Epoch AI
+
+
+def best_so_far(results: list[tuple[str, float]], months: list[str]) -> list[float | None]:
+    """The best result of all systems released until each month; results are (date, value)."""
+    return [max((v for d, v in results if d[:7] <= month), default=None) for month in months]
+
+
+def months_between(first: str, last: str) -> list[str]:
+    months = [first]
+    while months[-1] < last:
+        months.append(next_month(months[-1]))
+    return months
+
+
+def update_ai(previous: dict | None) -> dict:
+    with zipfile.ZipFile(io.BytesIO(fetch(AI_TEST_RESULTS))) as archive:
+        tables = {name: list(csv.DictReader(io.StringIO(archive.read(file).decode("utf-8")))) for name, file in AI_TESTS.items()}
+    return build_ai(tables, json.loads(AI_TASKS.read_text("utf-8"))["best"])
+
+
+def build_ai(tables: dict[str, list[dict]], tasks: list[dict]) -> dict:
+    """Tests: share of tasks solved by the best system so far, in percent. Tasks: their length in hours."""
+    results = {}
+    for name, rows in tables.items():
+        results[name] = [(r["Release date"], float(r["mean_score"]) * 100) for r in rows if r["Release date"] and r["mean_score"]]
+        if len(results[name]) < 50 or not all(0 <= v <= 100 and re.fullmatch(r"\d{4}-\d\d-\d\d", d) for d, v in results[name]):
+            raise FormatError(f"AI tests: {len(results[name])} results of {name}")
+    months = months_between(AI_START, max(d for r in results.values() for d, _ in r)[:7])
+    best = {name: best_so_far(r, months) for name, r in results.items()}
+    lengths = [(t["date"], t["minutes"] / 60) for t in tasks]
+    spans = months_between(lengths[0][0][:7], lengths[-1][0][:7])
+    return {
+        "tests": [{"period": m, **{name: None if v[i] is None else round(v[i], 1) for name, v in best.items()}} for i, m in enumerate(months)],
+        "experts": SCIENCE_EXPERTS,
+        "tasks": [{"period": m, "hours": round(v, 4)} for m, v in zip(spans, best_so_far(lengths, spans), strict=True)],
+    }
+
+
 # ---------------------------------------------------------------- what companies spend
 
 COSTS = {"turnover": ("P1", "RECV"), "purchases": ("P2", "PAID"), "wages": ("D1", "PAID"), "wear": ("P51C", "RECV"), "surplus": ("B2A3N", "RECV"),
@@ -976,7 +1272,7 @@ def write_if_changed(path: Path, content: dict, previous: dict | None) -> str:
 
 
 UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy),
-           ("boerse", update_shares), ("rente", update_generations), ("unternehmen", update_companies), ("haushalt", update_budget), ("schulden", update_debt))
+           ("boerse", update_shares), ("rente", update_generations), ("arbeit", update_work), ("software", update_software), ("ki", update_ai), ("unternehmen", update_companies), ("haushalt", update_budget), ("schulden", update_debt))
 
 
 def failed_host(error: Exception) -> str:

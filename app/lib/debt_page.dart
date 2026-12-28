@@ -94,6 +94,7 @@ class _DebtPageState extends State<DebtPage> {
       child: TrendChart(
         fromZero: true,
         height: 280,
+        events: const [ChartEvent.finance, ChartEvent.corona],
         periods: widget.debt.years,
         series: [
           for (final MapEntry(key: code, value: slot) in _chosen.entries)
@@ -206,6 +207,7 @@ class _DebtPageState extends State<DebtPage> {
       Panel(
         child: TrendChart(
           fromZero: true,
+          events: c.code == 'DEU' ? ChartEvent.usual : const [ChartEvent.finance, ChartEvent.corona],
           periods: debt.years,
           series: [
             ChartSeries(t('Wirtschaftsleistung', 'GDP'), Palette.series[0], gdp),

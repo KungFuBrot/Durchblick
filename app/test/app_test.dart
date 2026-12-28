@@ -10,6 +10,7 @@ import 'package:durchblick/profile.dart';
 import 'package:durchblick/settings_page.dart';
 import 'package:durchblick/texts.dart';
 import 'package:durchblick/ui.dart';
+import 'package:durchblick/work_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -95,7 +96,7 @@ void main() {
       await scroll(tester);
       await back(tester);
       await tab(tester, 2);
-      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Inflation', 'Inflation'), t('Löhne und Renten', 'Wages and pensions'), t('Unternehmen', 'Companies'), t('Arm und Reich', 'Rich and poor'), t('Rente und Generationen', 'Pensions and generations'), t('Arbeitsmarkt', 'Labour market'), t('Staatshaushalt', 'State budget'), t('Wer zahlt welche Steuern?', 'Who pays which taxes?'), t('Staatsschulden', 'Government debt')]) {
+      for (final name in [t('Wirtschaftswachstum', 'Economic growth'), t('Inflation', 'Inflation'), t('Löhne und Renten', 'Wages and pensions'), t('Unternehmen', 'Companies'), t('Arm und Reich', 'Rich and poor'), t('Rente und Generationen', 'Pensions and generations'), t('Arbeit', 'Work'), t('Staatshaushalt', 'State budget'), t('Wer zahlt welche Steuern?', 'Who pays which taxes?'), t('Staatsschulden', 'Government debt')]) {
         final list = find.descendant(of: find.byType(EconomyPage), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(find.text(name), 100, scrollable: list);
         await tapOn(tester, find.text(name));
@@ -105,7 +106,7 @@ void main() {
         }
         expect(find.text(t('Kurz erklärt', 'In short')), findsWidgets, reason: name); // every chart is explained
         await scroll(tester);
-        for (final view in [t('In Euro', 'In euros'), t('Dividenden', 'Dividends'), t('Vorstände', 'Boards'), 'DAX', t('Unternehmen', 'Companies'), t('Ausgaben', 'Spending'), t('Einnahmen', 'Revenue'), t('Seit 1970', 'Since 1970'), t('Zwei Sichten', 'Two views'), t('Ein Land', 'One country')]) {
+        for (final view in [t('In Euro', 'In euros'), t('Dividenden', 'Dividends'), t('Vorstände', 'Boards'), 'DAX', t('Unternehmen', 'Companies'), t('Ausgaben', 'Spending'), t('Einnahmen', 'Revenue'), t('Seit 1970', 'Since 1970'), t('Zwei Sichten', 'Two views'), t('Ein Land', 'One country'), t('Zeit', 'Hours'), t('Berufe', 'Jobs'), t('Zukunft', 'Future'), 'IT', t('KI', 'AI')]) {
           final choice = find.descendant(of: find.byWidgetPredicate((w) => w is Choice), matching: find.text(view));
           await tester.drag(find.byType(ListView).last, const Offset(0, 9000));
           await tester.pumpAndSettle();
@@ -295,10 +296,83 @@ void main() {
     expect(find.textContaining('Ostdeutschland mitzählt'), findsOneWidget);
   });
 
-  testWidgets('labour market: no figure for jobs replaced by AI, and what is known instead', (tester) async {
+  testWidgets('work: all views show the values of the data', (tester) async {
+    await start(tester, size: const Size(360, 3000));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Arbeit'));
+    TrendChart chart([int n = 0]) => tester.widget<TrendChart>(find.byType(TrendChart).at(n));
+    List<String> lines([int n = 0]) => [for (final s in chart(n).series) s.name];
+    Future<void> show(String view) async {
+      await tester.drag(find.byType(ListView).last, const Offset(0, 9000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is Choice), matching: find.text(view)));
+      await tester.pumpAndSettle();
+    }
+
+    expect(lines(), ['Beschäftigte', 'Arbeitslose', 'Offene Stellen']);
+    await tapOn(tester, find.text('Ohne Beschäftigte'));
+    expect(lines(), ['Arbeitslose', 'Offene Stellen']);
+    await tapOn(tester, find.text('In Prozent'));
+    expect([for (final s in chart().series) s.values.first], everyElement(0));
+
+    await show('Zeit');
+    expect((chart().periods.first, chart().series.single.values.last), ('1970', data.work.hours.last));
+    await tapOn(tester, find.text('Teilzeit'));
+    expect(chart().series.single.values, data.work.partTimeShare);
+
+    await show('Berufe');
+    final parts = tester.widget<SplitBars>(find.byType(SplitBars)).rows.single.$2;
+    expect(parts.reduce((a, b) => a + b), closeTo(100, 0.01));
+    for (final group in jobGroups.values) {
+      expect(find.text(group.$1), findsWidgets); // "IT" is a view as well
+    }
+    expect(data.work.automatable.keys.toSet(), jobGroups.keys.toSet());
+    expect(find.textContaining(RegExp('^Automatisierbar  etwa'), findRichText: true), findsNWidgets(jobGroups.length));
+    await tester.scrollUntilVisible(find.textContaining('Das heißt nicht, dass diese Stellen wegfallen'), 300, scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
+
+    await show('Zukunft');
+    expect(chart().series.length, 4);
+    expect(chart().series.first.values.last, null); // what is known ends where the estimates begin
+    expect(find.textContaining('sinkt in allen drei Rechnungen'), findsOneWidget);
+    expect(find.textContaining('Bisher'), findsNothing); // no empty readout for 2050
+
+    await show('IT');
+    expect(chart().series.first.values, data.software.months.values['unemployed']);
+    await tapOn(tester, find.text('Arbeitslose je Stelle'));
+    expect(lines(), ['Softwareentwicklung', 'Alle Berufe']);
+    expect(lines(1).length, 4);
+
+    await show('KI');
+    expect(chart().series.first.values, data.ai.tests.values['science']);
+    expect(chart().series.last.values, everyElement(data.ai.experts));
+    await tapOn(tester, find.widgetWithText(ChoiceChip, 'Länge der Aufgaben'));
+    expect(find.textContaining('17,4 Std.', findRichText: true), findsWidgets);
+    expect(find.textContaining('rund 36 Sekunden'), findsOneWidget);
+  });
+
+  testWidgets('events are named in the charts, but not where they say nothing', (tester) async {
     await start(tester, size: const Size(360, 2600));
     await tab(tester, 2);
-    await tapOn(tester, find.text('Arbeitsmarkt'));
+    String spoken() => tester.widgetList<Semantics>(find.descendant(of: find.byType(TrendChart).first, matching: find.byType(Semantics))).map((s) => s.properties.label ?? '').firstWhere((l) => l.contains('diagramm'));
+    await tapOn(tester, find.text('Löhne und Renten'));
+    expect(spoken(), contains('Eingezeichnet: Agenda 2010, Finanzkrise, Corona.'));
+    await back(tester);
+    await tapOn(tester, find.text('Wirtschaftswachstum'));
+    expect(spoken(), contains('Eingezeichnet: Corona.')); // the series begins in 2015
+    await back(tester);
+    await tapOn(tester, find.text('Rente und Generationen'));
+    expect(spoken(), isNot(contains('Eingezeichnet')));
+    await back(tester);
+    await tapOn(tester, find.text('Staatsschulden'));
+    expect(spoken(), contains('Eingezeichnet: Finanzkrise, Corona.')); // other countries had no Agenda 2010
+  });
+
+  testWidgets('work: no figure for jobs replaced by AI, and what is known instead', (tester) async {
+    await start(tester, size: const Size(360, 2600));
+    await tab(tester, 2);
+    await tapOn(tester, find.text('Arbeit'));
+    await tester.tap(find.text('KI'));
+    await tester.pumpAndSettle();
     expect(find.text('Wie viele Jobs hat KI schon ersetzt?'), findsOneWidget);
     expect(find.textContaining('Eine verlässliche Zahl für Deutschland gibt es nicht'), findsOneWidget);
     expect(find.textContaining('IAB, Oktober 2026'), findsOneWidget);
@@ -398,7 +472,7 @@ void main() {
     await start(tester);
     await tab(tester, 2);
     await tapOn(tester, find.text('Löhne und Renten'));
-    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.size.height == 250);
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter).first;
     await tester.ensureVisible(chart);
     await tester.pumpAndSettle();
     final gesture = await tester.startGesture(tester.getTopLeft(chart) + const Offset(70, 100));

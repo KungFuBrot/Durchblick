@@ -1,0 +1,842 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-28T20:45:04Z",
+ "checked": "2026-12-28",
+ "months": [
+  {
+   "period": "2023-11",
+   "unemployed": 10701,
+   "vacancies": 3526,
+   "all_unemployed": 2605730,
+   "all_vacancies": 732970
+  },
+  {
+   "period": "2023-12",
+   "unemployed": 10962,
+   "vacancies": 3433,
+   "all_unemployed": 2636730,
+   "all_vacancies": 712950
+  },
+  {
+   "period": "2024-01",
+   "unemployed": 11715,
+   "vacancies": 3292,
+   "all_unemployed": 2805380,
+   "all_vacancies": 698570
+  },
+  {
+   "period": "2024-02",
+   "unemployed": 12252,
+   "vacancies": 3186,
+   "all_unemployed": 2813810,
+   "all_vacancies": 706200
+  },
+  {
+   "period": "2024-03",
+   "unemployed": 12338,
+   "vacancies": 3140,
+   "all_unemployed": 2769280,
+   "all_vacancies": 706660
+  },
+  {
+   "period": "2024-04",
+   "unemployed": 12534,
+   "vacancies": 2959,
+   "all_unemployed": 2749580,
+   "all_vacancies": 701370
+  },
+  {
+   "period": "2024-05",
+   "unemployed": 12884,
+   "vacancies": 2891,
+   "all_unemployed": 2722550,
+   "all_vacancies": 701870
+  },
+  {
+   "period": "2024-06",
+   "unemployed": 13428,
+   "vacancies": 2840,
+   "all_unemployed": 2726570,
+   "all_vacancies": 700750
+  },
+  {
+   "period": "2024-07",
+   "unemployed": 14565,
+   "vacancies": 2774,
+   "all_unemployed": 2808720,
+   "all_vacancies": 703120
+  },
+  {
+   "period": "2024-08",
+   "unemployed": 15147,
+   "vacancies": 2680,
+   "all_unemployed": 2871910,
+   "all_vacancies": 698870
+  },
+  {
+   "period": "2024-09",
+   "unemployed": 15019,
+   "vacancies": 2563,
+   "all_unemployed": 2806360,
+   "all_vacancies": 696010
+  },
+  {
+   "period": "2024-10",
+   "unemployed": 14931,
+   "vacancies": 2481,
+   "all_unemployed": 2790530,
+   "all_vacancies": 688740
+  },
+  {
+   "period": "2024-11",
+   "unemployed": 14798,
+   "vacancies": 2385,
+   "all_unemployed": 2774030,
+   "all_vacancies": 667710
+  },
+  {
+   "period": "2024-12",
+   "unemployed": 15188,
+   "vacancies": 2379,
+   "all_unemployed": 2806630,
+   "all_vacancies": 654250
+  },
+  {
+   "period": "2025-01",
+   "unemployed": 16184,
+   "vacancies": 2268,
+   "all_unemployed": 2992660,
+   "all_vacancies": 632330
+  },
+  {
+   "period": "2025-02",
+   "unemployed": 16564,
+   "vacancies": 2283,
+   "all_unemployed": 2989220,
+   "all_vacancies": 638950
+  },
+  {
+   "period": "2025-03",
+   "unemployed": 16828,
+   "vacancies": 2277,
+   "all_unemployed": 2967080,
+   "all_vacancies": 642540
+  },
+  {
+   "period": "2025-04",
+   "unemployed": 17131,
+   "vacancies": 2241,
+   "all_unemployed": 2931550,
+   "all_vacancies": 646070
+  },
+  {
+   "period": "2025-05",
+   "unemployed": 17294,
+   "vacancies": 2147,
+   "all_unemployed": 2919140,
+   "all_vacancies": 634470
+  },
+  {
+   "period": "2025-06",
+   "unemployed": 17690,
+   "vacancies": 2113,
+   "all_unemployed": 2914260,
+   "all_vacancies": 632180
+  },
+  {
+   "period": "2025-07",
+   "unemployed": 19119,
+   "vacancies": 2016,
+   "all_unemployed": 2979490,
+   "all_vacancies": 628060
+  },
+  {
+   "period": "2025-08",
+   "unemployed": 19474,
+   "vacancies": 2014,
+   "all_unemployed": 3025140,
+   "all_vacancies": 631060
+  },
+  {
+   "period": "2025-09",
+   "unemployed": 19284,
+   "vacancies": 1902,
+   "all_unemployed": 2954750,
+   "all_vacancies": 629640
+  },
+  {
+   "period": "2025-10",
+   "unemployed": 19076,
+   "vacancies": 1859,
+   "all_unemployed": 2910750,
+   "all_vacancies": 623200
+  },
+  {
+   "period": "2025-11",
+   "unemployed": 18842,
+   "vacancies": 1856,
+   "all_unemployed": 2885090,
+   "all_vacancies": 623930
+  },
+  {
+   "period": "2025-12",
+   "unemployed": 18847,
+   "vacancies": 1849,
+   "all_unemployed": 2907990,
+   "all_vacancies": 619350
+  },
+  {
+   "period": "2026-01",
+   "unemployed": 19897,
+   "vacancies": 1803,
+   "all_unemployed": 3084610,
+   "all_vacancies": 598110
+  },
+  {
+   "period": "2026-02",
+   "unemployed": 20391,
+   "vacancies": 1899,
+   "all_unemployed": 3069940,
+   "all_vacancies": 637560
+  },
+  {
+   "period": "2026-03",
+   "unemployed": 20261,
+   "vacancies": 1949,
+   "all_unemployed": 3021230,
+   "all_vacancies": 637640
+  },
+  {
+   "period": "2026-04",
+   "unemployed": 20423,
+   "vacancies": 2029,
+   "all_unemployed": 3008160,
+   "all_vacancies": 641210
+  },
+  {
+   "period": "2026-05",
+   "unemployed": 20175,
+   "vacancies": 2072,
+   "all_unemployed": 2950460,
+   "all_vacancies": 642810
+  },
+  {
+   "period": "2026-06",
+   "unemployed": 20335,
+   "vacancies": 2037,
+   "all_unemployed": 2935850,
+   "all_vacancies": 648240
+  },
+  {
+   "period": "2026-07",
+   "unemployed": 21789,
+   "vacancies": 2069,
+   "all_unemployed": 3007200,
+   "all_vacancies": 653330
+  },
+  {
+   "period": "2026-08",
+   "unemployed": 22131,
+   "vacancies": 2002,
+   "all_unemployed": 3061400,
+   "all_vacancies": 656480
+  },
+  {
+   "period": "2026-09",
+   "unemployed": 21518,
+   "vacancies": 2085,
+   "all_unemployed": 2994420,
+   "all_vacancies": 659690
+  },
+  {
+   "period": "2026-10",
+   "unemployed": 21144,
+   "vacancies": 1790,
+   "all_unemployed": 2954600,
+   "all_vacancies": 653990
+  },
+  {
+   "period": "2026-11",
+   "unemployed": 20723,
+   "vacancies": 1769,
+   "all_unemployed": 2936030,
+   "all_vacancies": 646490
+  }
+ ],
+ "postings": [
+  {
+   "period": "2020-02",
+   "de_software": 100.0,
+   "de_total": 100.3,
+   "us_software": 99.6,
+   "us_total": 100.0
+  },
+  {
+   "period": "2020-03",
+   "de_software": 99.0,
+   "de_total": 99.8,
+   "us_software": 98.2,
+   "us_total": 94.5
+  },
+  {
+   "period": "2020-04",
+   "de_software": 86.4,
+   "de_total": 89.5,
+   "us_software": 77.4,
+   "us_total": 68.2
+  },
+  {
+   "period": "2020-05",
+   "de_software": 82.6,
+   "de_total": 86.5,
+   "us_software": 66.6,
+   "us_total": 62.9
+  },
+  {
+   "period": "2020-06",
+   "de_software": 84.2,
+   "de_total": 86.4,
+   "us_software": 65.2,
+   "us_total": 70.1
+  },
+  {
+   "period": "2020-07",
+   "de_software": 83.9,
+   "de_total": 81.9,
+   "us_software": 67.3,
+   "us_total": 78.3
+  },
+  {
+   "period": "2020-08",
+   "de_software": 84.3,
+   "de_total": 84.1,
+   "us_software": 70.1,
+   "us_total": 83.0
+  },
+  {
+   "period": "2020-09",
+   "de_software": 83.5,
+   "de_total": 87.0,
+   "us_software": 72.9,
+   "us_total": 86.3
+  },
+  {
+   "period": "2020-10",
+   "de_software": 85.4,
+   "de_total": 91.4,
+   "us_software": 77.8,
+   "us_total": 90.5
+  },
+  {
+   "period": "2020-11",
+   "de_software": 88.4,
+   "de_total": 92.1,
+   "us_software": 83.6,
+   "us_total": 93.5
+  },
+  {
+   "period": "2020-12",
+   "de_software": 92.1,
+   "de_total": 93.1,
+   "us_software": 90.0,
+   "us_total": 94.8
+  },
+  {
+   "period": "2021-01",
+   "de_software": 95.7,
+   "de_total": 94.9,
+   "us_software": 93.4,
+   "us_total": 97.7
+  },
+  {
+   "period": "2021-02",
+   "de_software": 98.7,
+   "de_total": 95.8,
+   "us_software": 102.6,
+   "us_total": 103.2
+  },
+  {
+   "period": "2021-03",
+   "de_software": 105.1,
+   "de_total": 100.6,
+   "us_software": 112.2,
+   "us_total": 110.6
+  },
+  {
+   "period": "2021-04",
+   "de_software": 109.7,
+   "de_total": 107.2,
+   "us_software": 120.4,
+   "us_total": 122.0
+  },
+  {
+   "period": "2021-05",
+   "de_software": 115.2,
+   "de_total": 112.2,
+   "us_software": 131.3,
+   "us_total": 128.7
+  },
+  {
+   "period": "2021-06",
+   "de_software": 119.8,
+   "de_total": 118.5,
+   "us_software": 137.5,
+   "us_total": 133.4
+  },
+  {
+   "period": "2021-07",
+   "de_software": 125.7,
+   "de_total": 121.6,
+   "us_software": 145.7,
+   "us_total": 137.4
+  },
+  {
+   "period": "2021-08",
+   "de_software": 132.7,
+   "de_total": 129.1,
+   "us_software": 158.2,
+   "us_total": 139.1
+  },
+  {
+   "period": "2021-09",
+   "de_software": 136.4,
+   "de_total": 135.9,
+   "us_software": 173.6,
+   "us_total": 143.1
+  },
+  {
+   "period": "2021-10",
+   "de_software": 141.2,
+   "de_total": 142.5,
+   "us_software": 186.3,
+   "us_total": 147.0
+  },
+  {
+   "period": "2021-11",
+   "de_software": 145.4,
+   "de_total": 146.1,
+   "us_software": 202.5,
+   "us_total": 152.9
+  },
+  {
+   "period": "2021-12",
+   "de_software": 148.2,
+   "de_total": 147.1,
+   "us_software": 213.8,
+   "us_total": 157.2
+  },
+  {
+   "period": "2022-01",
+   "de_software": 148.9,
+   "de_total": 148.2,
+   "us_software": 216.1,
+   "us_total": 156.5
+  },
+  {
+   "period": "2022-02",
+   "de_software": 154.2,
+   "de_total": 154.2,
+   "us_software": 229.2,
+   "us_total": 159.2
+  },
+  {
+   "period": "2022-03",
+   "de_software": 159.0,
+   "de_total": 160.5,
+   "us_software": 228.7,
+   "us_total": 160.4
+  },
+  {
+   "period": "2022-04",
+   "de_software": 164.7,
+   "de_total": 166.8,
+   "us_software": 224.8,
+   "us_total": 159.8
+  },
+  {
+   "period": "2022-05",
+   "de_software": 167.9,
+   "de_total": 171.2,
+   "us_software": 226.7,
+   "us_total": 160.4
+  },
+  {
+   "period": "2022-06",
+   "de_software": 167.5,
+   "de_total": 169.9,
+   "us_software": 217.9,
+   "us_total": 158.6
+  },
+  {
+   "period": "2022-07",
+   "de_software": 163.2,
+   "de_total": 166.7,
+   "us_software": 202.0,
+   "us_total": 155.7
+  },
+  {
+   "period": "2022-08",
+   "de_software": 158.8,
+   "de_total": 166.8,
+   "us_software": 187.4,
+   "us_total": 153.4
+  },
+  {
+   "period": "2022-09",
+   "de_software": 154.3,
+   "de_total": 167.2,
+   "us_software": 173.9,
+   "us_total": 150.6
+  },
+  {
+   "period": "2022-10",
+   "de_software": 150.2,
+   "de_total": 167.2,
+   "us_software": 160.7,
+   "us_total": 148.5
+  },
+  {
+   "period": "2022-11",
+   "de_software": 149.8,
+   "de_total": 169.8,
+   "us_software": 147.1,
+   "us_total": 147.7
+  },
+  {
+   "period": "2022-12",
+   "de_software": 145.2,
+   "de_total": 168.8,
+   "us_software": 135.3,
+   "us_total": 144.4
+  },
+  {
+   "period": "2023-01",
+   "de_software": 138.2,
+   "de_total": 166.9,
+   "us_software": 126.3,
+   "us_total": 140.6
+  },
+  {
+   "period": "2023-02",
+   "de_software": 140.7,
+   "de_total": 166.0,
+   "us_software": 114.1,
+   "us_total": 136.6
+  },
+  {
+   "period": "2023-03",
+   "de_software": 139.1,
+   "de_total": 166.1,
+   "us_software": 102.5,
+   "us_total": 135.0
+  },
+  {
+   "period": "2023-04",
+   "de_software": 134.4,
+   "de_total": 168.0,
+   "us_software": 98.2,
+   "us_total": 136.0
+  },
+  {
+   "period": "2023-05",
+   "de_software": 127.6,
+   "de_total": 165.0,
+   "us_software": 97.3,
+   "us_total": 134.7
+  },
+  {
+   "period": "2023-06",
+   "de_software": 124.6,
+   "de_total": 163.2,
+   "us_software": 86.9,
+   "us_total": 131.8
+  },
+  {
+   "period": "2023-07",
+   "de_software": 121.3,
+   "de_total": 161.6,
+   "us_software": 83.5,
+   "us_total": 129.4
+  },
+  {
+   "period": "2023-08",
+   "de_software": 117.0,
+   "de_total": 161.3,
+   "us_software": 79.4,
+   "us_total": 128.5
+  },
+  {
+   "period": "2023-09",
+   "de_software": 111.0,
+   "de_total": 158.8,
+   "us_software": 77.3,
+   "us_total": 127.0
+  },
+  {
+   "period": "2023-10",
+   "de_software": 109.3,
+   "de_total": 156.9,
+   "us_software": 75.1,
+   "us_total": 124.9
+  },
+  {
+   "period": "2023-11",
+   "de_software": 105.8,
+   "de_total": 154.3,
+   "us_software": 73.0,
+   "us_total": 123.3
+  },
+  {
+   "period": "2023-12",
+   "de_software": 102.1,
+   "de_total": 153.1,
+   "us_software": 72.5,
+   "us_total": 121.3
+  },
+  {
+   "period": "2024-01",
+   "de_software": 101.0,
+   "de_total": 150.8,
+   "us_software": 71.8,
+   "us_total": 119.4
+  },
+  {
+   "period": "2024-02",
+   "de_software": 97.1,
+   "de_total": 148.4,
+   "us_software": 71.1,
+   "us_total": 118.2
+  },
+  {
+   "period": "2024-03",
+   "de_software": 93.2,
+   "de_total": 148.1,
+   "us_software": 70.8,
+   "us_total": 118.6
+  },
+  {
+   "period": "2024-04",
+   "de_software": 90.3,
+   "de_total": 148.5,
+   "us_software": 70.4,
+   "us_total": 118.5
+  },
+  {
+   "period": "2024-05",
+   "de_software": 87.4,
+   "de_total": 147.0,
+   "us_software": 69.1,
+   "us_total": 115.9
+  },
+  {
+   "period": "2024-06",
+   "de_software": 84.0,
+   "de_total": 143.1,
+   "us_software": 69.9,
+   "us_total": 114.2
+  },
+  {
+   "period": "2024-07",
+   "de_software": 80.4,
+   "de_total": 138.0,
+   "us_software": 70.1,
+   "us_total": 113.7
+  },
+  {
+   "period": "2024-08",
+   "de_software": 77.5,
+   "de_total": 135.3,
+   "us_software": 68.4,
+   "us_total": 113.4
+  },
+  {
+   "period": "2024-09",
+   "de_software": 72.6,
+   "de_total": 133.0,
+   "us_software": 69.4,
+   "us_total": 112.4
+  },
+  {
+   "period": "2024-10",
+   "de_software": 70.9,
+   "de_total": 130.9,
+   "us_software": 68.7,
+   "us_total": 110.1
+  },
+  {
+   "period": "2024-11",
+   "de_software": 69.4,
+   "de_total": 129.2,
+   "us_software": 67.3,
+   "us_total": 109.5
+  },
+  {
+   "period": "2024-12",
+   "de_software": 69.4,
+   "de_total": 129.4,
+   "us_software": 67.4,
+   "us_total": 110.3
+  },
+  {
+   "period": "2025-01",
+   "de_software": 69.4,
+   "de_total": 129.0,
+   "us_software": 67.5,
+   "us_total": 110.2
+  },
+  {
+   "period": "2025-02",
+   "de_software": 66.0,
+   "de_total": 126.1,
+   "us_software": 64.9,
+   "us_total": 109.3
+  },
+  {
+   "period": "2025-03",
+   "de_software": 65.3,
+   "de_total": 123.8,
+   "us_software": 62.3,
+   "us_total": 107.8
+  },
+  {
+   "period": "2025-04",
+   "de_software": 64.2,
+   "de_total": 123.3,
+   "us_software": 63.5,
+   "us_total": 106.8
+  },
+  {
+   "period": "2025-05",
+   "de_software": 63.0,
+   "de_total": 122.4,
+   "us_software": 62.7,
+   "us_total": 105.9
+  },
+  {
+   "period": "2025-06",
+   "de_software": 62.2,
+   "de_total": 120.5,
+   "us_software": 65.4,
+   "us_total": 105.3
+  },
+  {
+   "period": "2025-07",
+   "de_software": 59.3,
+   "de_total": 116.0,
+   "us_software": 65.4,
+   "us_total": 104.3
+  },
+  {
+   "period": "2025-08",
+   "de_software": 58.6,
+   "de_total": 114.6,
+   "us_software": 66.1,
+   "us_total": 104.8
+  },
+  {
+   "period": "2025-09",
+   "de_software": 57.3,
+   "de_total": 116.1,
+   "us_software": 64.7,
+   "us_total": 102.8
+  },
+  {
+   "period": "2025-10",
+   "de_software": 56.8,
+   "de_total": 116.0,
+   "us_software": 64.9,
+   "us_total": 101.0
+  },
+  {
+   "period": "2025-11",
+   "de_software": 56.9,
+   "de_total": 115.6,
+   "us_software": 66.2,
+   "us_total": 101.3
+  },
+  {
+   "period": "2025-12",
+   "de_software": 56.1,
+   "de_total": 114.6,
+   "us_software": 66.9,
+   "us_total": 102.9
+  },
+  {
+   "period": "2026-01",
+   "de_software": 57.6,
+   "de_total": 114.3,
+   "us_software": 68.2,
+   "us_total": 103.4
+  },
+  {
+   "period": "2026-02",
+   "de_software": 57.7,
+   "de_total": 113.5,
+   "us_software": 70.3,
+   "us_total": 104.6
+  },
+  {
+   "period": "2026-03",
+   "de_software": 56.6,
+   "de_total": 112.0,
+   "us_software": 71.7,
+   "us_total": 104.6
+  },
+  {
+   "period": "2026-04",
+   "de_software": 54.4,
+   "de_total": 110.4,
+   "us_software": 73.2,
+   "us_total": 104.8
+  },
+  {
+   "period": "2026-05",
+   "de_software": 53.7,
+   "de_total": 109.8,
+   "us_software": 74.5,
+   "us_total": 104.0
+  },
+  {
+   "period": "2026-06",
+   "de_software": 51.6,
+   "de_total": 108.2,
+   "us_software": 73.4,
+   "us_total": 102.7
+  },
+  {
+   "period": "2026-07",
+   "de_software": 50.9,
+   "de_total": 105.2,
+   "us_software": 75.3,
+   "us_total": 103.6
+  },
+  {
+   "period": "2026-08",
+   "de_software": 49.8,
+   "de_total": 105.1,
+   "us_software": 74.7,
+   "us_total": 103.8
+  },
+  {
+   "period": "2026-09",
+   "de_software": 48.6,
+   "de_total": 106.0,
+   "us_software": 77.5,
+   "us_total": 105.5
+  },
+  {
+   "period": "2026-10",
+   "de_software": 48.0,
+   "de_total": 105.0,
+   "us_software": 79.8,
+   "us_total": 106.2
+  },
+  {
+   "period": "2026-11",
+   "de_software": 47.8,
+   "de_total": 104.6,
+   "us_software": 82.0,
+   "us_total": 107.3
+  }
+ ]
+}

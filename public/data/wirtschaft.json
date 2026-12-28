@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-27T16:03:38Z",
- "checked": "2026-12-27",
+ "generated_at": "2026-12-28T20:41:49Z",
+ "checked": "2026-12-28",
  "growth": [
   {
    "period": "2015-Q1",
@@ -1566,6 +1566,536 @@
   }
  ],
  "labour": [
+  {
+   "period": "2015-01",
+   "unemployed": 3031600,
+   "vacancies": 485170
+  },
+  {
+   "period": "2015-02",
+   "unemployed": 3017000,
+   "vacancies": 518890
+  },
+  {
+   "period": "2015-03",
+   "unemployed": 2931510,
+   "vacancies": 542050
+  },
+  {
+   "period": "2015-04",
+   "unemployed": 2842840,
+   "vacancies": 551600
+  },
+  {
+   "period": "2015-05",
+   "unemployed": 2761700,
+   "vacancies": 556780
+  },
+  {
+   "period": "2015-06",
+   "unemployed": 2711190,
+   "vacancies": 572200
+  },
+  {
+   "period": "2015-07",
+   "unemployed": 2772640,
+   "vacancies": 588680
+  },
+  {
+   "period": "2015-08",
+   "unemployed": 2795600,
+   "vacancies": 596540
+  },
+  {
+   "period": "2015-09",
+   "unemployed": 2708040,
+   "vacancies": 599570
+  },
+  {
+   "period": "2015-10",
+   "unemployed": 2649280,
+   "vacancies": 612240
+  },
+  {
+   "period": "2015-11",
+   "unemployed": 2633160,
+   "vacancies": 610290
+  },
+  {
+   "period": "2015-12",
+   "unemployed": 2681420,
+   "vacancies": 590910
+  },
+  {
+   "period": "2016-01",
+   "unemployed": 2920420,
+   "vacancies": 580840
+  },
+  {
+   "period": "2016-02",
+   "unemployed": 2911170,
+   "vacancies": 613890
+  },
+  {
+   "period": "2016-03",
+   "unemployed": 2844890,
+   "vacancies": 634520
+  },
+  {
+   "period": "2016-04",
+   "unemployed": 2743860,
+   "vacancies": 640130
+  },
+  {
+   "period": "2016-05",
+   "unemployed": 2664010,
+   "vacancies": 654790
+  },
+  {
+   "period": "2016-06",
+   "unemployed": 2614220,
+   "vacancies": 664870
+  },
+  {
+   "period": "2016-07",
+   "unemployed": 2661040,
+   "vacancies": 673890
+  },
+  {
+   "period": "2016-08",
+   "unemployed": 2684290,
+   "vacancies": 685240
+  },
+  {
+   "period": "2016-09",
+   "unemployed": 2607610,
+   "vacancies": 686800
+  },
+  {
+   "period": "2016-10",
+   "unemployed": 2539940,
+   "vacancies": 691370
+  },
+  {
+   "period": "2016-11",
+   "unemployed": 2531980,
+   "vacancies": 681110
+  },
+  {
+   "period": "2016-12",
+   "unemployed": 2568270,
+   "vacancies": 658440
+  },
+  {
+   "period": "2017-01",
+   "unemployed": 2777390,
+   "vacancies": 646990
+  },
+  {
+   "period": "2017-02",
+   "unemployed": 2762100,
+   "vacancies": 674660
+  },
+  {
+   "period": "2017-03",
+   "unemployed": 2662110,
+   "vacancies": 691920
+  },
+  {
+   "period": "2017-04",
+   "unemployed": 2568610,
+   "vacancies": 705950
+  },
+  {
+   "period": "2017-05",
+   "unemployed": 2497720,
+   "vacancies": 714400
+  },
+  {
+   "period": "2017-06",
+   "unemployed": 2472640,
+   "vacancies": 730800
+  },
+  {
+   "period": "2017-07",
+   "unemployed": 2517650,
+   "vacancies": 750350
+  },
+  {
+   "period": "2017-08",
+   "unemployed": 2544850,
+   "vacancies": 765280
+  },
+  {
+   "period": "2017-09",
+   "unemployed": 2448910,
+   "vacancies": 773110
+  },
+  {
+   "period": "2017-10",
+   "unemployed": 2388710,
+   "vacancies": 779710
+  },
+  {
+   "period": "2017-11",
+   "unemployed": 2368410,
+   "vacancies": 772210
+  },
+  {
+   "period": "2017-12",
+   "unemployed": 2384960,
+   "vacancies": 761240
+  },
+  {
+   "period": "2018-01",
+   "unemployed": 2570310,
+   "vacancies": 736230
+  },
+  {
+   "period": "2018-02",
+   "unemployed": 2545940,
+   "vacancies": 764250
+  },
+  {
+   "period": "2018-03",
+   "unemployed": 2458110,
+   "vacancies": 778160
+  },
+  {
+   "period": "2018-04",
+   "unemployed": 2383750,
+   "vacancies": 784210
+  },
+  {
+   "period": "2018-05",
+   "unemployed": 2315490,
+   "vacancies": 792640
+  },
+  {
+   "period": "2018-06",
+   "unemployed": 2275790,
+   "vacancies": 805210
+  },
+  {
+   "period": "2018-07",
+   "unemployed": 2324750,
+   "vacancies": 822580
+  },
+  {
+   "period": "2018-08",
+   "unemployed": 2350880,
+   "vacancies": 827760
+  },
+  {
+   "period": "2018-09",
+   "unemployed": 2256470,
+   "vacancies": 833840
+  },
+  {
+   "period": "2018-10",
+   "unemployed": 2203850,
+   "vacancies": 823900
+  },
+  {
+   "period": "2018-11",
+   "unemployed": 2186110,
+   "vacancies": 807030
+  },
+  {
+   "period": "2018-12",
+   "unemployed": 2209550,
+   "vacancies": 781330
+  },
+  {
+   "period": "2019-01",
+   "unemployed": 2405590,
+   "vacancies": 757710
+  },
+  {
+   "period": "2019-02",
+   "unemployed": 2372700,
+   "vacancies": 783960
+  },
+  {
+   "period": "2019-03",
+   "unemployed": 2301120,
+   "vacancies": 797460
+  },
+  {
+   "period": "2019-04",
+   "unemployed": 2228880,
+   "vacancies": 795550
+  },
+  {
+   "period": "2019-05",
+   "unemployed": 2235970,
+   "vacancies": 791690
+  },
+  {
+   "period": "2019-06",
+   "unemployed": 2216240,
+   "vacancies": 797620
+  },
+  {
+   "period": "2019-07",
+   "unemployed": 2275460,
+   "vacancies": 799080
+  },
+  {
+   "period": "2019-08",
+   "unemployed": 2319410,
+   "vacancies": 794920
+  },
+  {
+   "period": "2019-09",
+   "unemployed": 2234030,
+   "vacancies": 787270
+  },
+  {
+   "period": "2019-10",
+   "unemployed": 2204090,
+   "vacancies": 764000
+  },
+  {
+   "period": "2019-11",
+   "unemployed": 2180000,
+   "vacancies": 736320
+  },
+  {
+   "period": "2019-12",
+   "unemployed": 2227160,
+   "vacancies": 686550
+  },
+  {
+   "period": "2020-01",
+   "unemployed": 2425520,
+   "vacancies": 668060
+  },
+  {
+   "period": "2020-02",
+   "unemployed": 2395600,
+   "vacancies": 689590
+  },
+  {
+   "period": "2020-03",
+   "unemployed": 2335370,
+   "vacancies": 691140
+  },
+  {
+   "period": "2020-04",
+   "unemployed": 2643740,
+   "vacancies": 626420
+  },
+  {
+   "period": "2020-05",
+   "unemployed": 2812990,
+   "vacancies": 583620
+  },
+  {
+   "period": "2020-06",
+   "unemployed": 2853310,
+   "vacancies": 570350
+  },
+  {
+   "period": "2020-07",
+   "unemployed": 2910010,
+   "vacancies": 573160
+  },
+  {
+   "period": "2020-08",
+   "unemployed": 2955490,
+   "vacancies": 584220
+  },
+  {
+   "period": "2020-09",
+   "unemployed": 2847150,
+   "vacancies": 590730
+  },
+  {
+   "period": "2020-10",
+   "unemployed": 2759780,
+   "vacancies": 602320
+  },
+  {
+   "period": "2020-11",
+   "unemployed": 2699130,
+   "vacancies": 600500
+  },
+  {
+   "period": "2020-12",
+   "unemployed": 2707240,
+   "vacancies": 581230
+  },
+  {
+   "period": "2021-01",
+   "unemployed": 2900660,
+   "vacancies": 566330
+  },
+  {
+   "period": "2021-02",
+   "unemployed": 2904410,
+   "vacancies": 582930
+  },
+  {
+   "period": "2021-03",
+   "unemployed": 2827450,
+   "vacancies": 609150
+  },
+  {
+   "period": "2021-04",
+   "unemployed": 2771230,
+   "vacancies": 628560
+  },
+  {
+   "period": "2021-05",
+   "unemployed": 2687190,
+   "vacancies": 653580
+  },
+  {
+   "period": "2021-06",
+   "unemployed": 2613830,
+   "vacancies": 693320
+  },
+  {
+   "period": "2021-07",
+   "unemployed": 2590310,
+   "vacancies": 744400
+  },
+  {
+   "period": "2021-08",
+   "unemployed": 2578470,
+   "vacancies": 778970
+  },
+  {
+   "period": "2021-09",
+   "unemployed": 2464790,
+   "vacancies": 799250
+  },
+  {
+   "period": "2021-10",
+   "unemployed": 2376930,
+   "vacancies": 808630
+  },
+  {
+   "period": "2021-11",
+   "unemployed": 2317070,
+   "vacancies": 808400
+  },
+  {
+   "period": "2021-12",
+   "unemployed": 2329530,
+   "vacancies": 793760
+  },
+  {
+   "period": "2022-01",
+   "unemployed": 2462160,
+   "vacancies": 791560
+  },
+  {
+   "period": "2022-02",
+   "unemployed": 2427960,
+   "vacancies": 822470
+  },
+  {
+   "period": "2022-03",
+   "unemployed": 2362160,
+   "vacancies": 838530
+  },
+  {
+   "period": "2022-04",
+   "unemployed": 2309210,
+   "vacancies": 851560
+  },
+  {
+   "period": "2022-05",
+   "unemployed": 2259650,
+   "vacancies": 864880
+  },
+  {
+   "period": "2022-06",
+   "unemployed": 2362890,
+   "vacancies": 877040
+  },
+  {
+   "period": "2022-07",
+   "unemployed": 2470240,
+   "vacancies": 880540
+  },
+  {
+   "period": "2022-08",
+   "unemployed": 2547340,
+   "vacancies": 886720
+  },
+  {
+   "period": "2022-09",
+   "unemployed": 2485740,
+   "vacancies": 873360
+  },
+  {
+   "period": "2022-10",
+   "unemployed": 2442350,
+   "vacancies": 846480
+  },
+  {
+   "period": "2022-11",
+   "unemployed": 2434020,
+   "vacancies": 823310
+  },
+  {
+   "period": "2022-12",
+   "unemployed": 2453880,
+   "vacancies": 781090
+  },
+  {
+   "period": "2023-01",
+   "unemployed": 2616020,
+   "vacancies": 764330
+  },
+  {
+   "period": "2023-02",
+   "unemployed": 2620170,
+   "vacancies": 778000
+  },
+  {
+   "period": "2023-03",
+   "unemployed": 2593770,
+   "vacancies": 777030
+  },
+  {
+   "period": "2023-04",
+   "unemployed": 2585680,
+   "vacancies": 772980
+  },
+  {
+   "period": "2023-05",
+   "unemployed": 2543740,
+   "vacancies": 766600
+  },
+  {
+   "period": "2023-06",
+   "unemployed": 2554980,
+   "vacancies": 769490
+  },
+  {
+   "period": "2023-07",
+   "unemployed": 2617190,
+   "vacancies": 772360
+  },
+  {
+   "period": "2023-08",
+   "unemployed": 2695830,
+   "vacancies": 771150
+  },
+  {
+   "period": "2023-09",
+   "unemployed": 2627100,
+   "vacancies": 760760
+  },
+  {
+   "period": "2023-10",
+   "unemployed": 2607120,
+   "vacancies": 748670
+  },
   {
    "period": "2023-11",
    "unemployed": 2605730,

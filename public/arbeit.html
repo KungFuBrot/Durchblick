@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <title>Durchblick: Arbeit in Deutschland</title>
+  <meta name="description" content="Beschäftigte, Arbeitslose und offene Stellen, Arbeitszeit seit 1970, Berufe, eine Schätzung bis 2050 und der Arbeitsmarkt für Softwareentwicklung.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/arbeit.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1e27"/><path d="M4 16s4.5-7.5 12-7.5S28 16 28 16s-4.5 7.5-12 7.5S4 16 4 16z" fill="none" stroke="#8b9dff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.8" fill="#eef0f6"/></svg>Durchblick</a>
+    <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
+  </div></header>
+  <main id="inhalt">
+    <div class="switch tabs"><a href="wirtschaft.html">Lage und Löhne</a><a href="arbeit.html" aria-current="page">Arbeit</a><a href="unternehmen.html">Unternehmen</a><a href="verteilung.html">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html">Rente</a></div>
+    <h1>Wer arbeitet, was und wie viel?</h1>
+    <p class="lead">Beschäftigte, Arbeitslose und offene Stellen, Arbeitszeit und Berufe in Deutschland, und eine Schätzung, wie es weitergeht.</p>
+    <p class="card error" id="error" hidden></p>
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" aria-labelledby="h-market">
+      <div class="section-head"><h2 id="h-market">Beschäftigte, Arbeitslose und offene Stellen</h2><p id="market-note"></p></div>
+      <div class="switch" id="market-mode" role="group" aria-label="Darstellung"><button type="button" value="all" aria-pressed="true">Alle drei</button><button type="button" value="pair" aria-pressed="false">Arbeitslose und Stellen</button><button type="button" value="change" aria-pressed="false">In Prozent</button></div>
+      <div id="market"></div>
+      <p class="reading" id="market-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Beschäftigte:</b> alle, die in Deutschland arbeiten: Angestellte, Beamte, Minijobber und Selbstständige. <span id="insured"></span></p>
+        <p><b>Arbeitslose:</b> wer sich bei der Arbeitsagentur oder beim Jobcenter arbeitslos gemeldet hat. Wer gerade eine Weiterbildung macht oder krankgeschrieben ist, zählt nicht mit. Anfang 2005 stieg die Zahl auch, weil seitdem frühere Sozialhilfeempfänger mitzählen.</p>
+        <p><b>Offene Stellen:</b> Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. <span id="survey"></span></p>
+        <p>Die Linien sind um übliche Schwankungen der Jahreszeiten bereinigt, die Zahlen in den Kästen oben nicht.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="market-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-hours">
+      <div class="section-head"><h2 id="h-hours">Wie lange wird gearbeitet?</h2><p id="hours-note"></p></div>
+      <div class="switch" id="hours-mode" role="group" aria-label="Darstellung"><button type="button" value="year" aria-pressed="true">Im Jahr</button><button type="button" value="week" aria-pressed="false">In der Woche</button><button type="button" value="share" aria-pressed="false">Teilzeit</button></div>
+      <div id="hours"></div>
+      <p class="reading" id="hours-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Im Jahr:</b> tatsächlich gearbeitete Stunden je Beschäftigten, mit Überstunden, ohne Urlaub, Feiertage und Krankheit. Vollzeit, Teilzeit, Minijobs und Selbstständige zusammen. Bis 1990 Westdeutschland, danach ganz Deutschland.</p>
+        <p><b>In der Woche:</b> gewöhnliche Wochenstunden im Hauptberuf, nach Angaben der Befragten von 20 bis 64 Jahren.</p>
+        <p><b>Teilzeit:</b> Anteil an allen Beschäftigten von 15 bis 64 Jahren, nach eigener Einschätzung der Befragten.</p>
+        <p>Die Befragung wurde mehrmals umgestellt, zuletzt 2020 und 2021. Kleine Sprünge in diesen Jahren können daran liegen.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="hours-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-jobs">
+      <div class="section-head"><h2 id="h-jobs">Was arbeiten die Menschen?</h2><p id="jobs-note"></p></div>
+      <div id="jobs"></div>
+      <ul class="jobs" id="jobs-list"></ul>
+      <p class="reading" id="jobs-text"></p>
+      <p class="more-reading" id="jobs-auto-text"></p>
+      <details><summary>Wie automatisierbar berechnet ist</summary>
+        <p><b>Quelle:</b> das <a href="https://doku.iab.de/kurzber/2024/kb2024-05.pdf" target="_blank" rel="noopener noreferrer">IAB</a>, das Forschungsinstitut der Bundesagentur für Arbeit. Es prüft für rund 9.000 Tätigkeiten, ob ein Computer oder eine computergesteuerte Maschine sie vollständig übernehmen könnte.</p>
+        <p><b>Stand:</b> Technik von 2022, veröffentlicht 2024. Das ist die neueste Berechnung. Weil KI seitdem viel besser geworden ist, dürften die Werte heute höher liegen, vor allem bei Büro und IT.</p>
+        <p><b>Eigene Zuordnung:</b> Das IAB teilt Berufe anders ein als die Gruppen hier. Jeder Beruf hat den Wert des IAB-Bereichs bekommen, der am besten passt, danach ist der Durchschnitt gebildet. Die Zahlen sind deshalb nur ungefähr. Bei „Handwerk und Facharbeit“ stecken sehr verschiedene Werte dahinter: 43&nbsp;% bei Bauberufen, 75 bis 88&nbsp;% bei Metall- und Elektroberufen. Rechtsberufe stehen hier bei Soziales und Kultur, obwohl das IAB sie höher einstuft.</p>
+        <p><b>Im Überblick:</b> 38&nbsp;% der sozialversicherungspflichtig Beschäftigten arbeiteten 2022 in Berufen, in denen mindestens 70&nbsp;% der Tätigkeiten automatisierbar wären.</p>
+      </details>
+      <details><summary>Wie die Berufe eingeteilt sind</summary>
+        <p><b>Gezählt wird die Tätigkeit, nicht die Branche.</b> Wer in einem Autowerk die Buchhaltung macht, steht unter Büro. Eine Köchin im Krankenhaus steht unter Gastronomie.</p>
+        <p><b>Handwerk und Facharbeit:</b> Berufe, für die man ein Handwerk oder einen technischen Beruf gelernt hat, auch in der Industrie. Es sind also nicht nur Beschäftigte in Handwerksbetrieben.</p>
+        <p><b>Grundlage:</b> eine große Haushaltsbefragung, eingeteilt nach der internationalen Liste der Berufe (ISCO-08). Die zwölf Gruppen sind eine eigene Zusammenfassung. Die Befragung kommt auf weniger Beschäftigte als die Statistik oben, unter anderem weil manche Minijobs dort nicht genannt werden.</p>
+        <p>Ein Vergleich mit früher fehlt, weil viele Berufe 2020 anders zugeordnet wurden.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="jobs-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-outlook">
+      <div class="section-head"><h2 id="h-outlook">Wie viele Beschäftigte gibt es in Zukunft?</h2><p>Eigene Schätzung in Millionen, je nach Zuwanderung (Zuzüge minus Fortzüge). Die Skala beginnt nicht bei null.</p></div>
+      <div id="outlook"></div>
+      <p class="reading" id="outlook-text"></p>
+      <details><summary>Wie geschätzt wurde</summary>
+        <p><b>Rechnung:</b> Für jedes Alter von 15 bis 74 Jahren wird die künftige Bevölkerung mit dem Anteil multipliziert, der in diesem Alter heute arbeitet. Die Bevölkerung stammt aus der Vorausberechnung von Eurostat (EUROPOP2025). Mit der Vorausberechnung des Statistischen Bundesamts kommt fast dasselbe heraus.</p>
+        <p><b>Geburten und Sterbefälle</b> sind eingerechnet. Geburten wirken aber erst spät: Gezählt wird ab 15 Jahren. Wer heute geboren wird, kann also erst Anfang der 2040er-Jahre zu den Beschäftigten zählen.</p>
+        <p><b>Zuwanderung:</b> alle, die kommen, abzüglich aller, die gehen. Angenommen ist, dass Zugewanderte genauso oft arbeiten wie andere im gleichen Alter. In den ersten Jahren ist das meist seltener der Fall, dann wären es weniger Beschäftigte.</p>
+        <p><b>Länger arbeiten:</b> <span id="outlook-later"></span></p>
+        <p><b>Was fehlt:</b> Wie viele Stellen es gibt, hängt auch von Wirtschaft und Technik ab. Die Schätzung zeigt nur, wie viele Menschen zum Arbeiten da wären.</p>
+        <p><b>Zum Vergleich:</b> Das <a href="https://doku.iab.de/kurzber/2021/kb2021-25.pdf" target="_blank" rel="noopener noreferrer">IAB</a> rechnete 2021 ähnlich: Nur wenn jedes Jahr 400.000 Menschen mehr kommen als gehen und zugleich mehr Frauen und Ältere arbeiten, bleibt die Zahl der Arbeitskräfte bis 2035 etwa gleich.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="outlook-table"></div></details>
+    </section>
+
+    <section class="card" id="software-section" aria-labelledby="h-software">
+      <div class="section-head"><h2 id="h-software">Softwareentwicklung: Arbeitslose und offene Stellen</h2><p id="software-note"></p></div>
+      <div class="switch" id="software-mode" role="group" aria-label="Darstellung"><button type="button" value="count" aria-pressed="true">Anzahl</button><button type="button" value="ratio" aria-pressed="false">Arbeitslose je Stelle</button></div>
+      <div id="software"></div>
+      <p class="reading" id="software-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Softwareentwicklung und Programmierung</b> ist eine Berufsgruppe der Bundesagentur für Arbeit (Nummer 434). Andere IT-Berufe wie Administration oder Beratung gehören nicht dazu.</p>
+        <p><b>Arbeitslose</b> zählen nach dem Beruf, den sie suchen, nicht nach dem, den sie hatten.</p>
+        <p><b>Offene Stellen</b> sind nur die, die Arbeitgeber der Bundesagentur melden. Gerade in der IT ist das nur ein Teil. Die Zahlen sind nicht um Jahreszeiten bereinigt.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="software-table"></div></details>
+    </section>
+
+    <section class="card" id="postings-section" aria-labelledby="h-postings">
+      <div class="section-head"><h2 id="h-postings">Stellenanzeigen für Softwareentwicklung, hier und in den USA</h2><p>Veränderung seit Februar 2020 in Prozent.</p></div>
+      <div id="postings"></div>
+      <p class="reading" id="postings-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p>Die Zahl der Anzeigen auf der Jobseite Indeed, um Jahreszeiten bereinigt, im Durchschnitt des Monats. Sie zeigt, wie sich die Nachfrage verändert, nicht wie viele Stellen es gibt.</p>
+        <p>Indeed ordnet Anzeigen nach ihrem Titel dem Bereich „Software Development“ zu. Der Bereich ist nicht genau derselbe wie die Berufsgruppe im Bild darüber.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="postings-table"></div></details>
+    </section>
+
+    <section class="card" id="progress-section" aria-labelledby="h-progress">
+      <div class="section-head"><h2 id="h-progress">Wie schnell wird KI besser?</h2><p id="progress-note"></p></div>
+      <div class="switch" id="progress-mode" role="group" aria-label="Darstellung"><button type="button" value="tests" aria-pressed="true">Prüfungen</button><button type="button" value="tasks" aria-pressed="false">Länge der Aufgaben</button></div>
+      <div id="progress"></div>
+      <p class="reading" id="progress-text"></p>
+      <details><summary>Was genau gemessen wird</summary>
+        <p><b>Welche Systeme:</b> Es zählt immer das beste Ergebnis aller bis dahin veröffentlichten Systeme, egal von welchem Hersteller. Getestet hat das Forschungsinstitut Epoch AI.</p>
+        <p><b>Wissenschaftsfragen:</b> 198 schwere Fragen aus Biologie, Chemie und Physik mit vier Antworten zur Auswahl (GPQA Diamond). Wer nur rät, kommt auf 25&nbsp;%. Den Wert der Fachleute hat OpenAI gemessen. Die Fragen sind öffentlich, Systeme könnten einige aus dem Training kennen. 16 Fragen enthalten nach einer <a href="https://epoch.ai/benchmarks/gpqa-diamond/review" target="_blank" rel="noopener noreferrer">Prüfung</a> möglicherweise Fehler.</p>
+        <p><b>Schwere Mathematik:</b> unveröffentlichte Aufgaben vom Studium bis zur Forschung (FrontierMath, Stufen 1 bis 3). OpenAI hat viele davon <a href="https://epoch.ai/frontiermath/tiers-1-4/about" target="_blank" rel="noopener noreferrer">in Auftrag gegeben</a> und kennt einen großen Teil.</p>
+        <p><b>Länge der Aufgaben:</b> über hundert abgeschlossene Aufgaben mit klarem Ziel, vor allem Programmieren (<a href="https://metr.org/time-horizons/" target="_blank" rel="noopener noreferrer">METR</a>). METR führt die Reihe seit September 2026 nicht weiter. Für die neuesten Systeme sind die Aufgaben zu kurz, deshalb sind Werte über 16 Stunden unsicher.</p>
+        <p><b>Was das nicht zeigt:</b> Im Beruf fehlt oft eine klare Rückmeldung, ob etwas richtig ist. Bei solchen Aufgaben urteilten KI-Systeme im <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener noreferrer">November 2026</a> noch schlechter als Fachleute.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="progress-table"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-ai">
+      <div class="section-head"><h2 id="h-ai">Wie viele Jobs hat KI schon ersetzt?</h2></div>
+      <p class="reading">Eine verlässliche Zahl für Deutschland gibt es nicht. Die Statistik zählt, wie viele Menschen arbeitslos sind, aber nicht, ob KI der Grund ist. Daten bis Ende 2025 zeigen keinen allgemeinen Einbruch in Berufen mit viel KI. Bei jungen Beschäftigten gibt es in einigen Bereichen aber erste Warnzeichen.</p>
+      <ul class="reasons">
+        <li><b>Gemessen:</b> In Berufen, in denen KI viele Aufgaben übernehmen kann, gab es 2025 rund 1&nbsp;% mehr Vollzeitbeschäftigte als 2022. In den übrigen Berufen waren es gut 3&nbsp;% weniger (<a href="https://www.iab-forum.de/ki-als-jobkiller-fuer-berufseinsteiger-entwarnung-mit-vorbehalt" target="_blank" rel="noopener noreferrer">IAB, Oktober 2026</a>).</li>
+        <li><b>Junge Beschäftigte:</b> Bei den 20- bis 29-Jährigen ist es umgekehrt: 3,8&nbsp;% weniger in Berufen mit viel KI, 2,6&nbsp;% weniger in den übrigen. Das IAB hält die schwache Wirtschaft für den wichtigeren Grund. In der Industrie und in Berufen ohne Studium sieht es ein mögliches Warnsignal.</li>
+        <li><b>Erwartet:</b> 27&nbsp;% der Unternehmen rechneten 2025 damit, dass KI in den nächsten fünf Jahren Stellen kostet. 5&nbsp;% rechneten mit zusätzlichen Stellen, zwei Drittel mit keiner Änderung (<a href="https://www.ifo.de/pressemitteilung/2025-06-05/ein-viertel-der-unternehmen-rechnet-mit-stellenabbau-durch-kuenstliche" target="_blank" rel="noopener noreferrer">ifo, Juni 2025</a>).</li>
+        <li><b>Angekündigt in den USA:</b> Dort zählt eine Beratungsfirma, welche Gründe Unternehmen selbst für Entlassungen nennen. Von Januar bis November 2026 war es bei 142.393 geplanten Entlassungen KI, das sind 21&nbsp;% aller angekündigten Entlassungen. Ein Jahr zuvor waren es 54.694 (<a href="https://www.challengergray.com/wp-content/uploads/2026/12/Challenger-Report-November-2026.pdf" target="_blank" rel="noopener noreferrer">Challenger, November 2026</a>).</li>
+        <li><b>Auf lange Sicht:</b> In einem Szenario des IAB gibt es in 15 Jahren etwa gleich viele Arbeitsplätze wie ohne mehr KI. Rund 1,6 Millionen Stellen entstehen dabei neu oder fallen weg (<a href="https://doku.iab.de/forschungsbericht/2025/fb2325.pdf" target="_blank" rel="noopener noreferrer">IAB, 2025</a>).</li>
+      </ul>
+      <details><summary>Warum es keine genaue Zahl gibt</summary>
+        <p><b>Schwer zu trennen:</b> Oft kommt vieles zusammen: schwache Wirtschaft, weniger Aufträge, neue Technik. Manche Stelle wird auch nur nicht neu besetzt. Die Bundesregierung schrieb im August 2026, KI führe <a href="https://dserver.bundestag.de/btd/21/076/2107620.pdf" target="_blank" rel="noopener noreferrer">bislang nicht zu einem systematischen Abbau von Beschäftigung</a>. Die Folgen seien aber schwer von anderen Ursachen zu trennen.</p>
+        <p><b>Was das IAB misst:</b> wie viele Aufgaben eines Berufs KI übernehmen könnte, nicht ob ein Betrieb sie wirklich einsetzt. Die Zahlen zeigen einen Zusammenhang, keinen Beweis.</p>
+        <p><b>Wie verbreitet KI ist:</b> 2026 nutzten 37&nbsp;% der Unternehmen ab 10 Beschäftigten KI, 2025 waren es 26&nbsp;% (<a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/11/PD26_408_52911.html" target="_blank" rel="noopener noreferrer">Statistisches Bundesamt</a>).</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <p>Gestrichelte Linien in den Diagrammen: Agenda 2010 (Reformen am Arbeitsmarkt, angekündigt im März 2003, Hartz IV ab 2005), Finanzkrise (Pleite der Bank Lehman Brothers im September 2008), Corona (März 2020 bis Ende 2022) und ChatGPT (veröffentlicht am 30. November 2022). Sie zeigen nur den Zeitpunkt, nicht, ob das Ereignis der Grund für eine Veränderung war.</p>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a> (Beschäftigte, Arbeitszeit, Berufe, Bevölkerung), <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a> (Arbeitslose, gemeldete Stellen, Softwareentwicklung), <a href="https://doku.iab.de/kurzber/2024/kb2024-05.pdf">IAB</a> (Automatisierbarkeit), <a href="https://www.bundesbank.de">Deutsche Bundesbank</a> (Arbeitslose und Stellen, saisonbereinigt), <a href="https://www.oecd.org">OECD</a> (Arbeitszeit bis 1990), <a href="https://github.com/hiring-lab/job_postings_tracker">Indeed Hiring Lab</a> (Stellenanzeigen, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Monatsmittel selbst berechnet), <a href="https://epoch.ai/benchmarks">Epoch AI</a> und <a href="https://metr.org/time-horizons/">METR</a> (Leistung von KI, CC BY 4.0). Die Schätzung, die Gruppen der Berufe und ihre Automatisierbarkeit sind eigene Berechnungen. <span id="stand"></span></p>
+    <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
+    <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
+  </footer>
+</body>
+</html>

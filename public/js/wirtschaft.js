@@ -86,17 +86,6 @@ function start(data) {
   const [years, before15] = [data.gdp_years.at(-1), data.gdp_years[0].period];
   $("growth-text").textContent = `Über null wächst die Wirtschaft, darunter schrumpft sie. Von ${before15} bis ${years.period} ist sie preisbereinigt um ${number(years.total - 100, 1)}\u00a0% gewachsen, je Einwohner um ${number(years.person - 100, 1)}\u00a0%.`;
 
-  panel("labour", {
-    rows: data.labour, zero: true, title: "Liniendiagramm: Arbeitslose und gemeldete offene Stellen in Deutschland je Monat",
-    series: [
-      { key: "unemployed", name: "Arbeitslose", color: "var(--s2)" },
-      { key: "vacancies", name: "Stellen", color: "var(--s3)" },
-    ],
-    format: (v) => number(v / 1e6, 2), axis: (v, digits) => number(v / 1e6, digits), unit: 1e6, label: month, yearOf,
-  });
-  $("labour-text").textContent = `Je weiter die Linien auseinanderliegen, desto schwerer ist es, Arbeit zu finden. Im ${month(labour.period)} waren ${number(labour.unemployed)} Menschen arbeitslos gemeldet. Dem standen ${number(labour.vacancies)} gemeldete offene Stellen gegenüber.`;
-  const survey = data.all_vacancies.at(-1);
-  $("labour-text").textContent += ` Viele Stellen werden nicht gemeldet: Nach einer Befragung der Betriebe waren es im ${quarter(survey.period)} insgesamt rund ${number(survey.value / 1e6, 1)} Millionen.`;
   $("stand").textContent = `Stand: ${longDate(data.generated_at)}.`;
 }
 

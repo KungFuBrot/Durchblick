@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -340,6 +341,86 @@ class Writing(unittest.TestCase):
                 self.assertIn("example.org", log.getvalue())
 
 
+class Work(unittest.TestCase):
+    TABLE = "Region:; Deutschland\n\nBerichtsmonat;Arbeitslose;Arbeitslose saisonbereinigt;\n"
+
+    def table(self, months=240):
+        names, rows = u.GERMAN_MONTHS, []
+        for i in range(months):
+            rows.append(f"{names[11 - i % 12]} {2026 - i // 12};{3_000_000 - i};1;")
+        return self.TABLE + "\n".join(rows) + "\n\n© Statistik"
+
+    def test_agency_table(self):
+        values = u.parse_agency(self.table(), "Arbeitslose")
+        self.assertEqual((len(values), values["2026-12"], values["2026-11"], list(values)[0]), (240, 3_000_000, 2_999_999, "2007-01"))
+        for text, column in ((self.table(), "Stellen"), (self.table().replace("Deutschland", "Bayern"), "Arbeitslose"), (self.table(24), "Arbeitslose")):
+            with self.assertRaises(u.FormatError):
+                u.parse_agency(text, column)
+
+    def test_next_month(self):
+        self.assertEqual([u.next_month(m) for m in ("2026-01", "2026-11", "2026-12")], ["2026-02", "2026-12", "2027-01"])
+
+    def excel(self, month="46341", software="20723", column="Arbeitslose"):
+        return [{"A": "Deutschland"}, {"A": "Berufsbereich", "D": column, "L": "Gemeldete Arbeitsstellen"}, {"D": "Bestand", "L": "Bestand"},
+                {"D": month, "L": month}, {"A": "Insgesamt", "C": "Gesamt", "D": "2936032", "L": "646491"},
+                {"A": "434", "B": "Softwareentwicklung und Programmierung", "C": "Gesamt", "D": software, "L": "1769"}]
+
+    def parse(self, rows, month="2026-11", unemployed=2936030):
+        empty = io.BytesIO()
+        zipfile.ZipFile(empty, "w").close()
+        with mock.patch.object(u, "sheet_rows", return_value=rows):
+            return u.parse_occupations(empty.getvalue(), month, {"unemployed": unemployed, "vacancies": 646490})
+
+    def test_software_row(self):
+        self.assertEqual(self.parse(self.excel()), {"period": "2026-11", "unemployed": 20723, "vacancies": 1769})
+
+    def test_a_moved_column_or_another_month_stops(self):
+        for case in ({"rows": self.excel(column="Zugang")}, {"rows": self.excel(month="46310")}, {"rows": self.excel(software="2936032")},
+                     {"rows": self.excel()[:-1]}, {"rows": self.excel(), "unemployed": 2_700_000}):
+            with self.subTest(case), self.assertRaises(u.FormatError):
+                self.parse(**case)
+
+    def test_only_complete_months_of_postings(self):
+        days = {f"2026-01-{d:02d}": 100.0 for d in range(1, 32)} | {f"2026-02-{d:02d}": 90.0 for d in range(1, 28)}
+        self.assertEqual(u.monthly_means(days), {"2026-01": 100.0})
+
+    def test_missing_occupation_stops(self):
+        table = {f"OC{code}": {2025: 100.0} for groups in u.OCCUPATION_GROUPS.values() for codes in groups.values() for code in codes.split()}
+        total = 100.0 * len(table)
+        automation = json.loads(u.AUTOMATION.read_text("utf-8"))
+        self.assertEqual({f"OC{code}" for code in automation["occupations"]}, set(table))  # every occupation has a value
+        result = u.build_occupations({**table, "TOTAL": {2025: total + 50}, "NRP": {2025: 50.0}}, automation)
+        groups = {g["key"]: g["automatable"] for a in result["areas"] for g in a["groups"]}
+        self.assertEqual((groups["it"], groups["education"], groups["farming"]), (52.5, 13.5, 50.3))
+        self.assertEqual((result["year"], result["total"]), (2025, total))
+        with self.assertRaises(u.FormatError):
+            u.build_occupations({**table, "TOTAL": {2025: total * 1.02}}, automation)
+
+    def test_the_best_ai_system_so_far_counts(self):
+        """A weaker system that comes later does not lower the line; before the first one there is no value."""
+        results = [("2023-03-14", 36.0), ("2023-06-01", 20.0), ("2023-05-31", 40.0)]
+        self.assertEqual(u.best_so_far(results, u.months_between("2023-02", "2023-06")), [None, 36.0, 36.0, 40.0, 40.0])
+        self.assertEqual(u.months_between("2022-11", "2023-02"), ["2022-11", "2022-12", "2023-01", "2023-02"])
+
+    def test_ai_tests_with_other_units_stop(self):
+        rows = [{"Release date": "2025-01-01", "mean_score": "0.5"}] * 60
+        tasks = [{"date": "2019-02-14", "minutes": 0.6}, {"date": "2019-04-01", "minutes": 60}]
+        data = u.build_ai({"science": rows, "math": rows}, tasks)
+        self.assertEqual((data["tests"][0]["period"], data["tests"][-1]), ("2022-11", {"period": "2025-01", "science": 50.0, "math": 50.0}))
+        self.assertEqual([r["hours"] for r in data["tasks"]], [0.01, 0.01, 1.0])
+        for wrong in (rows[:10], [{"Release date": "2025-01-01", "mean_score": "50"}] * 60):
+            with self.assertRaises(u.FormatError):
+                u.build_ai({"science": rows, "math": wrong}, tasks)
+
+    def test_outlook_moves_the_real_number_with_the_people(self):
+        """Half as many people of every age, half as many at work."""
+        ages = {f"Y{n}": {y: 1000.0 if y <= 2026 else 500.0 for y in range(2025, u.OUTLOOK_END + 2)} for n in range(15, 75)}
+        rates = {f"Y{a}-{b}": {2015: 40.0, 2025: 50.0} for a, b in u.AGE_GROUPS}
+        result = u.build_outlook({2024: 40000.0, 2025: 42000.0}, rates, {name: ages for name in u.PROJECTIONS}, {2024: 1.0, 2025: 240000.0})
+        self.assertEqual((result["last_known"], result["none"][0], result["none"][-1], result["years"][-1]), (2025, 42000, 21000, u.OUTLOOK_END))
+        self.assertEqual((result["leaving"], result["later"], result["migration"]["year"]), (6, 0, 2025))  # ten years of 500, the first of 1000
+
+
 class PublishedData(unittest.TestCase):
     """The files that go online."""
 
@@ -466,6 +547,62 @@ class PublishedData(unittest.TestCase):
             self.assertAlmostEqual(total(i) / total(0) * 100, index, delta=0.1)
         years = self.load("wirtschaft")["income_years"]
         self.assertLess(years[-1]["profits_world"], data["world"][years.index(years[-1])])  # "therefore lower": per employee
+
+    def test_work_and_the_sentences_about_it(self):
+        """The page says these things in fixed words, so they have to stay true."""
+        data = self.load("arbeit")
+        market, latest, hours, outlook = data["market"], data["latest"], data["hours"], data["outlook"]
+        spread = lambda key: (max(r[key] for r in market) - min(r[key] for r in market)) / market[0][key]  # noqa: E731
+        self.assertGreater(spread("vacancies"), max(spread("employed"), spread("unemployed")))  # "varies most"
+        for key in ("unemployed", "vacancies"):
+            self.assertAlmostEqual(latest[key] / market[-1][key], 1, delta=0.2)          # employment agency and Bundesbank
+        self.assertGreater(latest["all_vacancies"]["value"], latest["vacancies"])         # "many are not reported"
+        self.assertLess(latest["insured"]["value"], market[-1]["employed"])
+        self.assertEqual((hours["years"][0], len(hours["years"])), (1970, len(hours["person"])))
+        self.assertLess(hours["person"][-1], hours["person"][0])
+        for before, after in zip(hours["person"], hours["person"][1:]):
+            self.assertLess(abs(after / before - 1), 0.05)                                # no break between sources
+        total, week = hours["total"]["billion"], hours["week"]
+        self.assertLess(abs(total[-1] / total[0] - 1), 0.05)                              # "about as much as in 1991"
+        self.assertTrue(0 < 1 - week["full"][-1] / week["full"][0] < 0.06)                # "only a little shorter"
+        self.assertGreater(week["share"][-1], 1.5 * week["share"][0])                     # "because more people work part-time"
+        shares = [g["automatable"] for a in data["occupations"]["areas"] for g in a["groups"]]
+        self.assertTrue(10 < min(shares) and max(shares) < 90 and max(shares) > 2 * min(shares), shares)
+        years = outlook["years"]
+        self.assertEqual((years[0], outlook["past"]["years"][-1]), (outlook["last_known"], outlook["last_known"]))
+        soon = years.index(outlook["last_known"] + 10)
+        for name in u.PROJECTIONS:
+            self.assertEqual(outlook[name][0], outlook["past"]["values"][-1])
+            self.assertLess(outlook[name][soon], outlook[name][0])                        # "falls in all three"
+            self.assertLess(outlook[name][-1], outlook[name][0])
+        self.assertTrue(outlook["none"][soon] < outlook["middle"][soon] < outlook["high"][soon])
+        self.assertGreater(outlook["leaving"], outlook["entering"])
+        self.assertGreater(outlook["later"], 200)                                         # "clearly risen"
+        # Second source: the same calculation with the projection of the Federal Statistical Office (16th, December 2025)
+        for name, year, millions in (("none", 2035, 41.1), ("middle", 2035, 43.0), ("none", 2050, 36.3), ("middle", 2050, 41.2)):
+            self.assertAlmostEqual(outlook[name][years.index(year)] / 1000, millions, delta=1)
+
+    def test_ai_and_the_sentences_about_it(self):
+        data = self.load("ki")
+        for name in ("science", "math"):
+            values = [r[name] for r in data["tests"] if r[name] is not None]
+            self.assertEqual(values, sorted(values))                                     # the best so far never falls
+            self.assertGreater(values[-1], values[0] + 20)                               # "rose"
+        self.assertGreater(data["tests"][-1]["science"], data["experts"])
+        hours = {r["period"]: r["hours"] for r in data["tasks"]}
+        self.assertAlmostEqual(hours["2022-11"] * 3600, 36, delta=1)                     # "about 36 seconds"
+        self.assertAlmostEqual(hours["2023-03"] * 60, 4, delta=0.1)                      # "4 minutes"
+        self.assertGreater(data["tasks"][-1]["hours"], 16)                               # "above 16 hours uncertain"
+
+    def test_software(self):
+        data = self.load("software")
+        months = data["months"]
+        self.assertEqual({k: months[0][k] for k in ("period", "unemployed", "vacancies")}, {"period": "2023-11", "unemployed": 10701, "vacancies": 3526})  # months are never dropped
+        for before, after in zip(months, months[1:]):
+            self.assertEqual(u.next_month(before["period"]), after["period"])
+            self.assertLess(abs(after["unemployed"] / before["unemployed"] - 1), 0.3, after)
+        self.assertEqual(data["postings"][0]["period"], "2020-02")
+        self.assertTrue(all(abs(data["postings"][0][k] - 100) < 1 for k in ("de_software", "de_total", "us_software", "us_total")))
 
     def test_debt(self):
         data = self.load("schulden")

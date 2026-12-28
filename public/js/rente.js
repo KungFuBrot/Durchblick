@@ -14,6 +14,7 @@ function peopleSection(data) {
   onSwitch("people-mode", (age) => {
     const { young, old, low, high } = data[age];
     panel("people", {
+      events: [], // these events did not change the age groups
       rows: data.years.map((y, i) => ({ period: String(y), total: young[i] + old[i], old: old[i], young: young[i] })), series: SERIES, zero: true, projected: String(known),
       title: `Liniendiagramm: Kinder und Ältere je 100 Menschen im Erwerbsalter, Altersgrenze ${age} Jahre`,
       format: (v) => number(v, 1), label: same, yearOf: same, shortNames: { young: "Junge" },

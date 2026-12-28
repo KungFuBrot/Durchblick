@@ -250,6 +250,7 @@ class _CompanyPageState extends State<CompanyPage> {
       const SizedBox(height: 12),
       Panel(
         child: TrendChart(
+          events: ChartEvent.values,
           periods: d.shareYears,
           series: [ChartSeries(t('Aktienkurse', 'Share prices'), Palette.series[0], grown(d.shares)), ChartSeries(t('Gewinne', 'Profits'), Palette.series[1], grown(d.profits))],
           format: t.change,

@@ -1,0 +1,23 @@
+{
+ "note": "Length of software tasks (time a skilled person needs) that the best public AI system solves half of the time, by release date of the system, in minutes. METR, Time Horizon 1.1, licence CC BY 4.0, https://metr.org/assets/benchmark_results_1_1.yaml. METR ended this series on 8 September 2026; values above 960 minutes (16 hours) are unreliable, because the tasks are too short for them.",
+ "best": [
+  {"date": "2019-02-14", "minutes": 0.054},
+  {"date": "2020-05-28", "minutes": 0.144},
+  {"date": "2022-03-15", "minutes": 0.599},
+  {"date": "2023-03-14", "minutes": 3.987},
+  {"date": "2023-11-06", "minutes": 4.045},
+  {"date": "2024-05-13", "minutes": 6.991},
+  {"date": "2024-06-20", "minutes": 11.395},
+  {"date": "2024-09-12", "minutes": 20.327},
+  {"date": "2024-10-22", "minutes": 20.523},
+  {"date": "2024-12-05", "minutes": 38.832},
+  {"date": "2025-02-24", "minutes": 60.389},
+  {"date": "2025-04-16", "minutes": 119.733},
+  {"date": "2025-08-07", "minutes": 203.013},
+  {"date": "2025-11-18", "minutes": 224.326},
+  {"date": "2025-11-24", "minutes": 292.995},
+  {"date": "2025-12-11", "minutes": 352.249},
+  {"date": "2026-02-05", "minutes": 718.807},
+  {"date": "2026-04-07", "minutes": 1044.78}
+ ]
+}

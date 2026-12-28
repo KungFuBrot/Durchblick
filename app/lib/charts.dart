@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'texts.dart';
 import 'ui.dart';
 
 class ChartSeries {
@@ -16,6 +17,74 @@ class ChartSeries {
   final String name;
   final Color color;
   final List<double?> values;
+}
+
+/// Dated events, shown as dashed lines in every chart over time. The website has the same list in chart.js.
+enum ChartEvent {
+  agenda('Agenda 2010', 'Agenda 2010', (2003, 3)),
+  finance('Finanzkrise', 'Financial crisis', (2008, 9)),
+  corona('Corona', 'Covid', (2020, 3), (2022, 12)),
+  chatgpt('ChatGPT', 'ChatGPT', (2022, 11));
+
+  /// For most charts; those about work, AI and shares show [values], also with ChatGPT.
+  static const usual = [agenda, finance, corona];
+
+  const ChartEvent(this.de, this.en, this.from, [this.until]);
+
+  final String de, en;
+
+  /// Year and month.
+  final (int, int) from;
+  final (int, int)? until;
+
+  static final _calendar = RegExp(r'^\d{4}(-Q[1-4]|-\d{2})?$');
+
+  /// Positions of beginning and end among [periods] such as 2003, 2003-Q1 or 2003-03; null if it is not among them.
+  (int, int?)? placeIn(List<String> periods) {
+    if (!periods.every(_calendar.hasMatch)) return null;
+    int find((int, int) date) {
+      final (year, month) = date;
+      final form = periods.first;
+      return periods.indexOf(form.length == 4 ? '$year' : form.contains('Q') ? '$year-Q${(month / 3).ceil()}' : '$year-${'$month'.padLeft(2, '0')}');
+    }
+
+    final start = find(from);
+    if (start < 0) return null;
+    final end = until == null ? -1 : find(until!);
+    return (start, end > start ? end : null);
+  }
+}
+
+/// What the dashed lines mean, in the same words as at the foot of the website.
+String eventText(Texts t) => t(
+  'Agenda 2010 (Reformen am Arbeitsmarkt, angekündigt im März 2003, Hartz IV ab 2005), Finanzkrise (Pleite der Bank Lehman Brothers im September 2008), Corona (März 2020 bis Ende 2022) und ChatGPT (veröffentlicht am 30. November 2022). Sie zeigen nur den Zeitpunkt, nicht, ob das Ereignis der Grund für eine Veränderung war.',
+  'Agenda 2010 (labour market reforms, announced in March 2003, new basic income support from 2005), financial crisis (collapse of the bank Lehman Brothers in September 2008), Covid (March 2020 to the end of 2022) and ChatGPT (released on 30 November 2022). They only show the date, not whether the event caused a change.',
+);
+
+/// An event in a chart: its positions, and where its name stands above the plot.
+class EventMark {
+  EventMark(this.name, this.from, this.until, this.x, this.half);
+
+  final String name;
+  final int from;
+  final int? until;
+
+  /// Middle and half the width of the name.
+  final double x, half;
+
+  /// Names that would touch stand in different rows.
+  int row = 0;
+
+  static List<EventMark> place(Iterable<EventMark> marks) {
+    final placed = <EventMark>[];
+    for (final m in marks) {
+      while (placed.any((o) => o.row == m.row && (o.x - m.x).abs() < o.half + m.half)) {
+        m.row++;
+      }
+      placed.add(m);
+    }
+    return placed;
+  }
 }
 
 class TrendChart extends StatefulWidget {
@@ -34,6 +103,7 @@ class TrendChart extends StatefulWidget {
     this.yearOf = _firstFour,
     this.lastKnown,
     this.projection = '',
+    this.events = ChartEvent.usual,
   });
 
   final List<String> periods;
@@ -60,6 +130,9 @@ class TrendChart extends StatefulWidget {
 
   /// The word for it, written into the chart.
   final String projection;
+
+  /// Events that may be marked; those outside the periods are left out by themselves.
+  final List<ChartEvent> events;
 
   /// Columns around zero for the first series instead of lines.
   final bool columns;
@@ -111,6 +184,10 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
     final index = _touched ?? widget.periods.length - 1;
     String value(ChartSeries s, int i) => s.values[i] == null ? '–' : widget.format(s.values[i]!);
     final spoken = [for (final s in widget.series) '${s.name} ${value(s, widget.periods.length - 1)}'].join(', ');
+    final t = Texts.of(context);
+    final events = [for (final e in widget.events) if (e.placeIn(widget.periods) case final place?) (t(e.de, e.en), place)];
+    final marked = events.isEmpty ? '' : ' ${t('Eingezeichnet', 'Marked')}: ${[for (final (name, _) in events) name].join(', ')}.';
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,16 +204,18 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: [for (final s in widget.series) _Readout(s, value(s, index), negative: widget.columns && (s.values[index] ?? 0) < 0)],
+                children: [for (final s in widget.series) if (widget.lastKnown == null || s.values[index] != null) _Readout(s, value(s, index), negative: widget.columns && (s.values[index] ?? 0) < 0)],
               ),
             ],
           ),
         ),
         const SizedBox(height: 14),
         Semantics(
-          label: '${widget.label}. ${widget.periodName(widget.periods.last)}: $spoken',
+          label: '${widget.label}.$marked ${widget.periodName(widget.periods.last)}: $spoken',
           child: LayoutBuilder(
-            builder: (context, box) => GestureDetector(
+            builder: (context, box) {
+              final marks = ChartPainter.marks(events, widget, box.maxWidth, scaler);
+              return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapDown: (d) => _touch(d.localPosition.dx, box.maxWidth),
               onHorizontalDragStart: (d) => _touch(d.localPosition.dx, box.maxWidth),
@@ -144,11 +223,12 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
               onHorizontalDragEnd: (_) => _release(),
               child: RepaintBoundary(
                 child: CustomPaint(
-                  size: Size(box.maxWidth, widget.height),
-                  painter: ChartPainter(widget, _touched, MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3), _draw),
+                  size: Size(box.maxWidth, widget.height + ChartPainter.roomFor(marks, scaler)),
+                  painter: ChartPainter(widget, _touched, scaler, _draw, marks),
                 ),
               ),
-            ),
+            );
+            },
           ),
         ),
       ],
@@ -276,17 +356,36 @@ void _wash(Canvas canvas, Path line, List<Offset> run, double bottom, Color colo
 }
 
 class ChartPainter extends CustomPainter {
-  ChartPainter(this.chart, this.touched, this.scaler, this.progress) : super(repaint: progress);
+  ChartPainter(this.chart, this.touched, this.scaler, this.progress, this.events) : super(repaint: progress);
 
   final TrendChart chart;
   final int? touched;
   final TextScaler scaler;
   final Animation<double> progress;
+  final List<EventMark> events;
 
-  static const left = 46.0, right = 12.0, top = 10.0, bottom = 26.0;
+  static const left = 46.0, right = 12.0, margin = 10.0, bottom = 26.0;
   static double plotWidth(double width) => width - left - right;
 
-  TextPainter _text(String text) => TextPainter(
+  static double _xOf(TrendChart chart, double width, int i) =>
+      chart.columns ? left + plotWidth(width) / chart.periods.length * (i + 0.5) : left + plotWidth(width) * i / (chart.periods.length - 1);
+
+  static List<EventMark> marks(List<(String, (int, int?))> events, TrendChart chart, double width, TextScaler scaler) => EventMark.place([
+    for (final (name, (from, until)) in events)
+      () {
+        final half = _label(name, scaler).width / 2 + 4;
+        final middle = until == null ? _xOf(chart, width, from) : (_xOf(chart, width, from) + _xOf(chart, width, until)) / 2;
+        return EventMark(name, from, until, middle.clamp(half, math.max(half, width - half)), half);
+      }(),
+  ]);
+
+  static double _rowHeight(TextScaler scaler) => _label('X', scaler).height + 1;
+
+  /// Height the names need above the plot.
+  static double roomFor(List<EventMark> marks, TextScaler scaler) => marks.isEmpty ? 0 : _rowHeight(scaler) * (marks.map((m) => m.row).reduce(math.max) + 1);
+
+  TextPainter _text(String text) => _label(text, scaler);
+  static TextPainter _label(String text, TextScaler scaler) => TextPainter(
     text: TextSpan(text: text, style: const TextStyle(color: Palette.muted, fontSize: 11.5, fontFeatures: [FontFeature.tabularFigures()])),
     textDirection: TextDirection.ltr,
     textScaler: scaler,
@@ -300,13 +399,14 @@ class ChartPainter extends CustomPainter {
     var low = all.reduce(math.min);
     final high = all.reduce(math.max);
     if (chart.fromZero || chart.columns) low = math.min(0, low);
+    final top = margin + roomFor(events, scaler);
     final ticks = axisTicks(low, high);
     final digits = decimalsOf((ticks[1] - ticks[0]) / chart.unit);
     final width = plotWidth(size.width);
     final height = size.height - top - bottom;
     double y(double v) => top + height * (1 - (v - ticks.first) / (ticks.last - ticks.first));
     final band = width / n;
-    double x(int i) => chart.columns ? left + band * (i + 0.5) : left + width * i / (n - 1);
+    double x(int i) => _xOf(chart, size.width, i);
 
     for (final v in ticks) {
       final zero = v == 0 && ticks.first < 0;
@@ -315,6 +415,7 @@ class ChartPainter extends CustomPainter {
       label.paint(canvas, Offset(left - 8 - label.width, y(v) - label.height / 2));
     }
     _years(canvas, size, x);
+    _events(canvas, x, top, top + height);
 
     final drawn = Curves.easeInOutCubic.transform(progress.value);
     if (chart.columns) {
@@ -339,10 +440,11 @@ class ChartPainter extends CustomPainter {
     if (cut >= 0) {
       canvas.drawLine(Offset(x(cut), top), Offset(x(cut), top + height), Paint()..color = Palette.axis);
       final label = _text(chart.projection);
-      if (x(cut) + 6 + label.width < size.width) label.paint(canvas, Offset(x(cut) + 6, top + 2));
+      final crowded = chart.series.any((s) => s.values[cut] != null && y(s.values[cut]!) < top + 24); // lines start where the word would stand
+      if (x(cut) + 6 + label.width < size.width) label.paint(canvas, Offset(x(cut) + 6, crowded ? top + height - label.height - 3 : top + 2));
     }
     for (final s in chart.series) {
-      if (cut >= 0) _dots(canvas, smoothPath([for (var i = cut; i < n; i++) Offset(x(i), y(s.values[i]!))]), s.color);
+      if (cut >= 0 && s.values.last != null) _dots(canvas, smoothPath([for (var i = cut; i < n; i++) Offset(x(i), y(s.values[i]!))]), s.color);
       for (final run in _runs(cut < 0 ? s.values : s.values.sublist(0, cut + 1), x, y)) {
         final path = smoothPath(run);
         if (strength > 0) _wash(canvas, path, run, top + height, s.color, strength);
@@ -380,6 +482,30 @@ class ChartPainter extends CustomPainter {
       for (var d = 0.0; d < metric.length; d += 7) {
         canvas.drawPath(metric.extractPath(d, d + 2), paint);
       }
+    }
+  }
+
+  /// Dashed lines with names above the plot; an event with an end also gets a faint area.
+  void _events(Canvas canvas, double Function(int) x, double top, double bottom) {
+    final paint = Paint()
+      ..color = Palette.muted.withValues(alpha: 0.6)
+      ..strokeWidth = 1;
+    final row = _rowHeight(scaler);
+    for (final m in events) {
+      if (m.until != null) canvas.drawRect(Rect.fromLTRB(x(m.from), top, x(m.until!), bottom), Paint()..color = Palette.muted.withValues(alpha: 0.07));
+      // The end of a span needs no line of its own where the next event already draws one
+      final closed = m.until != null && !events.any((o) => o != m && (x(o.from) - x(m.until!)).abs() < 10);
+      for (final i in [m.from, if (closed) m.until!]) {
+        for (var y = i == m.from ? row * (m.row + 1) : top; y < bottom; y += 9) {
+          canvas.drawLine(Offset(x(i), y), Offset(x(i), math.min(y + 5, bottom)), paint);
+        }
+      }
+    }
+    for (final m in events) {
+      final name = _text(m.name);
+      final place = Offset(m.x - name.width / 2, row * m.row);
+      canvas.drawRect((place & name.size).inflate(2), Paint()..color = Palette.surface); // no line runs through the letters
+      name.paint(canvas, place);
     }
   }
 

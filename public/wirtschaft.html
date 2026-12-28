@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c11">
   <title>Durchblick: Wirtschaftslage in Deutschland</title>
-  <meta name="description" content="Wachstum, Preise, Arbeitsmarkt und wie sich Löhne und Renten in Deutschland seit 1970 entwickelt haben, nach Abzug der Inflation.">
+  <meta name="description" content="Wachstum, Preise und wie sich Löhne und Renten in Deutschland seit 1970 entwickelt haben, nach Abzug der Inflation.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -22,9 +22,9 @@
     <nav aria-label="Bereiche"><a href="index.html">Politik</a><a href="parteien.html">Parteien</a><a href="wirtschaft.html" aria-current="page">Wirtschaft</a><a href="leistungen.html">Leistungen</a></nav>
   </div></header>
   <main id="inhalt">
-    <div class="switch tabs"><a href="wirtschaft.html" aria-current="page">Löhne und Arbeit</a><a href="unternehmen.html">Unternehmen</a><a href="verteilung.html">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html">Rente</a></div>
+    <div class="switch tabs"><a href="wirtschaft.html" aria-current="page">Lage und Löhne</a><a href="arbeit.html">Arbeit</a><a href="unternehmen.html">Unternehmen</a><a href="verteilung.html">Arm und Reich</a><a href="staat.html">Staat und Steuern</a><a href="rente.html">Rente</a></div>
     <h1>Wie steht es um die Wirtschaft?</h1>
-    <p class="lead">Wachstum, Einkommen und Arbeitsmarkt in Deutschland, aus amtlichen Zahlen.</p>
+    <p class="lead">Wachstum, Preise und Einkommen in Deutschland, aus amtlichen Zahlen.</p>
     <p class="card error" id="error" hidden></p>
     <div class="tiles" id="tiles"></div>
 
@@ -61,33 +61,9 @@
       <p class="reading" id="growth-text"></p>
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="growth-table"></div></details>
     </section>
-
-    <section class="card" aria-labelledby="h-labour">
-      <div class="section-head"><h2 id="h-labour">Arbeitslose und offene Stellen</h2><p>In Millionen. Gezählt sind Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. Tatsächlich gibt es mehr.</p></div>
-      <div id="labour"></div>
-      <p class="reading" id="labour-text"></p>
-      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="labour-table"></div></details>
-      <p class="small">Mehr dazu, auch für die Softwareentwicklung: <a href="https://kungfubrot.github.io/Jobmarkt/">Jobmarkt</a></p>
-    </section>
-
-    <section class="card" aria-labelledby="h-ai">
-      <div class="section-head"><h2 id="h-ai">Wie viele Jobs hat KI schon ersetzt?</h2></div>
-      <p class="reading">Eine verlässliche Zahl für Deutschland gibt es nicht. Die Statistik zählt, wie viele Menschen arbeitslos sind, aber nicht, ob KI der Grund ist. Daten bis Ende 2025 zeigen keinen allgemeinen Einbruch in Berufen mit viel KI. Bei jungen Beschäftigten gibt es in einigen Bereichen aber erste Warnzeichen.</p>
-      <ul class="reasons">
-        <li><b>Gemessen:</b> In Berufen, in denen KI viele Aufgaben übernehmen kann, gab es 2025 rund 1&nbsp;% mehr Vollzeitbeschäftigte als 2022. In den übrigen Berufen waren es gut 3&nbsp;% weniger (<a href="https://www.iab-forum.de/ki-als-jobkiller-fuer-berufseinsteiger-entwarnung-mit-vorbehalt" target="_blank" rel="noopener noreferrer">IAB, Oktober 2026</a>).</li>
-        <li><b>Junge Beschäftigte:</b> Bei den 20- bis 29-Jährigen ist es umgekehrt: 3,8&nbsp;% weniger in Berufen mit viel KI, 2,6&nbsp;% weniger in den übrigen. Das IAB hält die schwache Wirtschaft für den wichtigeren Grund. In der Industrie und in Berufen ohne Studium sieht es ein mögliches Warnsignal.</li>
-        <li><b>Erwartet:</b> 27&nbsp;% der Unternehmen rechneten 2025 damit, dass KI in den nächsten fünf Jahren Stellen kostet. 5&nbsp;% rechneten mit zusätzlichen Stellen, zwei Drittel mit keiner Änderung (<a href="https://www.ifo.de/pressemitteilung/2025-06-05/ein-viertel-der-unternehmen-rechnet-mit-stellenabbau-durch-kuenstliche" target="_blank" rel="noopener noreferrer">ifo, Juni 2025</a>).</li>
-        <li><b>Angekündigt in den USA:</b> Dort zählt eine Beratungsfirma, welche Gründe Unternehmen selbst für Entlassungen nennen. Von Januar bis November 2026 war es bei 142.393 geplanten Entlassungen KI, das sind 21&nbsp;% aller angekündigten Entlassungen. Ein Jahr zuvor waren es 54.694 (<a href="https://www.challengergray.com/wp-content/uploads/2026/12/Challenger-Report-November-2026.pdf" target="_blank" rel="noopener noreferrer">Challenger, November 2026</a>).</li>
-        <li><b>Auf lange Sicht:</b> In einem Szenario des IAB gibt es in 15 Jahren etwa gleich viele Arbeitsplätze wie ohne mehr KI. Rund 1,6 Millionen Stellen entstehen dabei neu oder fallen weg (<a href="https://doku.iab.de/forschungsbericht/2025/fb2325.pdf" target="_blank" rel="noopener noreferrer">IAB, 2025</a>).</li>
-      </ul>
-      <details><summary>Warum es keine genaue Zahl gibt</summary>
-        <p><b>Schwer zu trennen:</b> Oft kommt vieles zusammen: schwache Wirtschaft, weniger Aufträge, neue Technik. Manche Stelle wird auch nur nicht neu besetzt. Die Bundesregierung schrieb im August 2026, KI führe <a href="https://dserver.bundestag.de/btd/21/076/2107620.pdf" target="_blank" rel="noopener noreferrer">bislang nicht zu einem systematischen Abbau von Beschäftigung</a>. Die Folgen seien aber schwer von anderen Ursachen zu trennen.</p>
-        <p><b>Was das IAB misst:</b> wie viele Aufgaben eines Berufs KI übernehmen könnte, nicht ob ein Betrieb sie wirklich einsetzt. Die Zahlen zeigen einen Zusammenhang, keinen Beweis.</p>
-        <p><b>Wie verbreitet KI ist:</b> 2026 nutzten 37&nbsp;% der Unternehmen ab 10 Beschäftigten KI, 2025 waren es 26&nbsp;% (<a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/11/PD26_408_52911.html" target="_blank" rel="noopener noreferrer">Statistisches Bundesamt</a>).</p>
-      </details>
-    </section>
   </main>
   <footer>
+    <p>Gestrichelte Linien in den Diagrammen: Agenda 2010 (Reformen am Arbeitsmarkt, angekündigt im März 2003, Hartz IV ab 2005), Finanzkrise (Pleite der Bank Lehman Brothers im September 2008) und Corona (März 2020 bis Ende 2022). Sie zeigen nur den Zeitpunkt, nicht, ob das Ereignis der Grund für eine Veränderung war.</p>
     <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a>, <a href="https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en">Europäische Kommission</a> (AMECO), <a href="https://www.gesetze-im-internet.de/sgb_6/anlage_1.html">Sozialgesetzbuch VI</a>, <a href="https://www.gesetze-im-internet.de/rwbestv_2026/">Rentenwertbestimmungsverordnungen</a>, Johannes Steffen: <a href="https://www.portal-sozialpolitik.de">Die Rentenanpassung</a>, <a href="https://www.bundesbank.de">Deutsche Bundesbank</a> (Verbraucherpreise), <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a>. Indexwerte sind eigene Berechnungen, die jüngsten Werte sind vorläufig. <span id="stand"></span></p>
     <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
     <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>

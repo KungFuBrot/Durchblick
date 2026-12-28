@@ -20,6 +20,24 @@ export function decimals(step) {
   return 4;
 }
 
+/** Dated events, shown as dashed lines in every chart over time. The app has the same list in charts.dart. */
+export const EVENTS = [
+  { key: "agenda", name: "Agenda 2010", from: { year: 2003, month: 3 } },
+  { key: "finance", name: "Finanzkrise", from: { year: 2008, month: 9 } },
+  { key: "corona", name: "Corona", from: { year: 2020, month: 3 }, until: { year: 2022, month: 12 } },
+  { key: "chatgpt", name: "ChatGPT", from: { year: 2022, month: 11 } },
+];
+const USUAL = ["agenda", "finance", "corona"];
+/** For charts about work and shares, where AI may matter. */
+export const WITH_AI = [...USUAL, "chatgpt"];
+
+/** Where the events stand among periods such as 2003, 2003-Q1 or 2003-03: [{name, from, until}], as positions in the list. */
+export function eventsIn(periods, keys = USUAL) {
+  if (!periods.every((p) => /^\d{4}(-Q[1-4]|-\d{2})?$/.test(p))) return []; // no calendar
+  const written = ({ year, month }) => (periods[0].length === 4 ? `${year}` : periods[0].includes("Q") ? `${year}-Q${Math.ceil(month / 3)}` : `${year}-${String(month).padStart(2, "0")}`);
+  return EVENTS.filter((e) => keys.includes(e.key)).map((e) => ({ name: e.name, from: periods.indexOf(written(e.from)), until: e.until ? periods.indexOf(written(e.until)) : -1 })).filter((e) => e.from >= 0);
+}
+
 /** Which years get a label: all, every 2nd back from the latest, or round years (every 5th, 10th ...). */
 export function labelledYears(years, room) {
   const every = [1, 2, 5, 10, 20, 25, 50].find((n) => years.length / n <= room) ?? 100;
@@ -41,7 +59,8 @@ function spread(labels, gap, low, high) {
  * options: rows [{period, ...}], series [{key, name, color}], type "line" | "column",
  *          format(value) for readouts, axis(value, decimals) for the scale, unit (what the scale counts in, such as 1e6),
  *          label(period), yearOf(period), zero (axis starts at 0), title,
- *          projected: last known period; lines are dashed after it
+ *          events: keys of EVENTS to show, by default all but ChatGPT, [] for none
+ *          projected: last known period; lines are dashed after it, and a line without later values ends there; note: the word for it
  */
 const drawn = new WeakMap(); // host -> its current options, so that a chart can be replaced
 
@@ -81,17 +100,36 @@ export function smoothPath(points) {
   return d;
 }
 
+/** A name above each event; one that would touch an earlier name moves to the next row. */
+export function placeEvents(events, across, { x0, x1 }) {
+  const placed = events.map((e) => {
+    const half = e.name.length * 3.3 + 5;
+    const middle = e.until > e.from ? (across(e.from) + across(e.until)) / 2 : across(e.from);
+    return { ...e, half, x: Math.max(x0 + half - 5, Math.min(x1 - half + 5, middle)), row: 0 };
+  });
+  placed.forEach((e, n) => {
+    const free = (row) => placed.slice(0, n).every((o) => o.row !== row || Math.abs(o.x - e.x) >= o.half + e.half);
+    while (!free(e.row)) e.row++;
+  });
+  return placed;
+}
+
 let gradients = 0;
 const missing = (v) => v === null || v === undefined;
 
-function render(host, { rows, series, type = "line", format, axis = number, unit = 1, label, yearOf, zero = false, title, shortNames = {}, projected }) {
+function render(host, { rows, series, type = "line", format, axis = number, unit = 1, label, yearOf, zero = false, title, shortNames = {}, projected, note = "Vorausberechnung", events }) {
   const width = Math.max(280, host.clientWidth);
   const narrow = width < 560;
   const direct = type === "line" && !narrow;
   // Room for the longest end label, about 7 px per character
   const longest = Math.max(...series.map((s) => `${shortNames[s.key] ?? s.name} ${format(rows.at(-1)[s.key] ?? 0)}`.length));
   const right = direct ? Math.max(118, 28 + longest * 7) : 12;
-  const plot = { x0: PAD.left, x1: width - right, y0: PAD.top, y1: HEIGHT - PAD.bottom };
+  const plot = { x0: PAD.left, x1: width - right };
+  const across = (i) => (type === "column" ? plot.x0 + ((plot.x1 - plot.x0) / rows.length) * (i + 0.5) : plot.x0 + (i / (rows.length - 1)) * (plot.x1 - plot.x0));
+  const marks = placeEvents(eventsIn(rows.map((r) => r.period), events), across, plot);
+  const extra = marks.length ? 6 + 15 * Math.max(...marks.map((m) => m.row + 1)) : 0; // names stand above the plot, clear of the lines
+  const height = HEIGHT + extra;
+  Object.assign(plot, { y0: PAD.top + extra, y1: height - PAD.bottom });
 
   const values = rows.flatMap((r) => series.map((s) => r[s.key]).filter((v) => !missing(v)));
   const scale = ticks(zero ? Math.min(0, ...values) : Math.min(...values), Math.max(...values));
@@ -99,21 +137,28 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
   const digits = decimals((scale[1] - scale[0]) / unit);
   const y = (v) => plot.y1 - ((v - low) / (high - low)) * (plot.y1 - plot.y0);
   const band = (plot.x1 - plot.x0) / rows.length;
-  const x = type === "column" ? (i) => plot.x0 + band * (i + 0.5)
-    : (i) => plot.x0 + (i / (rows.length - 1)) * (plot.x1 - plot.x0);
+  const x = across;
 
-  const root = svg("svg", { viewBox: `0 0 ${width} ${HEIGHT}`, role: "img", "aria-label": title, tabindex: 0 });
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": marks.length ? `${title}. Eingezeichnet: ${marks.map((m) => m.name).join(", ")}` : title, tabindex: 0 });
   for (const t of scale) {
     root.append(svg("line", { class: t === 0 && low < 0 ? "axis" : "grid", x1: plot.x0, x2: plot.x1, y1: y(t), y2: y(t) }),
       svg("text", { x: plot.x0 - 9, y: y(t) + 4, "text-anchor": "end" }, axis(t, digits)));
   }
+  for (const m of marks) {
+    const top = PAD.top + 15 * m.row + 6;
+    if (m.until > m.from) root.append(svg("rect", { class: "span", x: x(m.from), y: plot.y0, width: x(m.until) - x(m.from), height: plot.y1 - plot.y0 }));
+    // The end of a span needs no line of its own where the next event already draws one
+    const closed = m.until > m.from && !marks.some((o) => o !== m && Math.abs(x(o.from) - x(m.until)) < 10);
+    for (const i of closed ? [m.from, m.until] : [m.from]) root.append(svg("line", { class: "event", x1: x(i), x2: x(i), y1: i === m.from ? top : plot.y0, y2: plot.y1 }));
+  }
+  for (const m of marks) root.append(svg("text", { class: "event-name", x: m.x, y: PAD.top + 15 * m.row + 1, "text-anchor": "middle" }, m.name)); // after all lines, which stop at the letters
   // Year labels: first period of each year, thinned out until they fit
   const years = rows.map((r, i) => ({ i, year: yearOf(r.period) })).filter((r, i, all) => i === 0 || all[i - 1].year !== r.year);
   const wide = Math.max(...years.map(({ year }) => year.length)) > 2 ? 52 : 24;
   const named = labelledYears(years.map(({ year }) => year), Math.max(2, (plot.x1 - plot.x0) / wide));
   years.filter((_, n) => named[n]).forEach(({ i, year }, n, all) => {
     const crowded = n === 0 && all[1] && x(all[1].i) - x(i) < wide * 0.75; // series starting late in a year
-    if (!crowded) root.append(svg("text", { x: x(i), y: HEIGHT - 8, "text-anchor": "middle" }, year));
+    if (!crowded) root.append(svg("text", { x: x(i), y: height - 8, "text-anchor": "middle" }, year));
   });
 
   const cross = svg("line", { class: "cross", y1: plot.y0, y2: plot.y1, visibility: "hidden" });
@@ -134,8 +179,9 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
   } else {
     const cut = projected ? rows.findIndex((r) => r.period === projected) : rows.length;
     if (cut < rows.length) {
+      const crowded = series.some((s) => !missing(rows[cut][s.key]) && y(rows[cut][s.key]) < plot.y0 + 32); // lines start where the word would stand
       root.append(svg("line", { class: "axis", x1: x(cut), x2: x(cut), y1: plot.y0, y2: plot.y1, "stroke-dasharray": "2 4" }),
-        svg("text", { x: x(cut) + 7, y: plot.y0 + 8 }, "Vorausberechnung"));
+        svg("text", { x: x(cut) + 7, y: crowded ? plot.y1 - 8 : plot.y0 + 8 }, note));
     }
     const ends = [];
     for (const s of series) {
@@ -145,7 +191,7 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
         if (i === 0 || missing(rows[i - 1][s.key])) runs.push([]);
         runs.at(-1).push([x(i), y(r[s.key])]);
       });
-      if (cut < rows.length - 1) {
+      if (cut < rows.length - 1 && !missing(rows.at(-1)[s.key])) {
         root.append(svg("path", { d: smoothPath(rows.slice(cut).map((r, i) => [x(cut + i), y(r[s.key])])), fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
       }
       const d = runs.map(smoothPath).join("");
@@ -159,6 +205,10 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
       }
       const end = rows.findLastIndex((r) => !missing(r[s.key]));
       if (end < 0) continue;
+      if (projected && end <= cut) { // only the known part: no end label far away from its line
+        root.append(svg("path", { d, class: "line", pathLength: 1, fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        continue;
+      }
       const last = rows[end][s.key];
       root.append(svg("path", { d, class: "line", pathLength: 1, fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round" }),
         svg("circle", { cx: x(end), cy: y(last), r: 9, fill: s.color, opacity: 0.22 }),

@@ -1,4 +1,4 @@
-/* Dark theme, related to the Jobmarkt site */
+/* Dark theme */
 :root {
   color-scheme: dark;
   --bg: #0a0c11;
@@ -188,6 +188,9 @@ th { color: var(--muted); font-weight: 600; }
 @keyframes appear { from { opacity: 0; } }
 .grid { stroke: var(--grid); } .axis { stroke: var(--axis); }
 .cross { stroke: var(--axis); }
+.event { stroke: var(--muted); stroke-dasharray: 5 4; opacity: 0.65; }
+.span { fill: var(--muted); opacity: 0.07; }
+.chart .event-name { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .tip {
   position: absolute; top: 0; z-index: 5; pointer-events: none; min-width: 150px;
   padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-2);
@@ -237,6 +240,21 @@ th { color: var(--muted); font-weight: 600; }
   content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(var(--limit) * 100%);
   border-left: 1.5px dashed var(--muted);
 }
+
+/* Occupations: one bar per group, in the colour of its area */
+.jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 34px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 0.93rem; }
+.jobs li { display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; align-items: end; align-content: start; }
+.jobs b { font-weight: 600; }
+.jobs .number { white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
+.jobs .number span { display: inline-block; min-width: 46px; color: var(--muted); font-weight: 400; text-align: right; }
+.jobs .track { grid-column: 1 / -1; height: 9px; }
+.jobs i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; }
+.jobs small { grid-column: 1 / -1; color: var(--muted); font-size: 0.84rem; }
+.auto { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; color: var(--muted); font-size: 0.84rem; }
+.auto .whole { height: 5px; border-radius: 3px; background: var(--border-strong); overflow: hidden; }
+.auto .whole i { border-radius: 0; background: var(--text); opacity: 0.75; }
+.jobs .auto .number { color: var(--text); font-weight: 600; }
+.more-reading { margin: 10px 0 0; max-width: 74ch; font-size: 0.95rem; }
 
 /* Budget: bars that open to an explanation */
 .item { margin: 0; border-top: 1px solid var(--border); }
@@ -294,7 +312,7 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance:
 
 @media (max-width: 820px) {
   .tiles { grid-template-columns: 1fr 1fr; }
-  .two, .pair { grid-template-columns: 1fr; }
+  .two, .pair, .jobs { grid-template-columns: 1fr; }
   .ranking { columns: 1; }
   .points, .views { grid-template-columns: 1fr; }
   .fields { grid-template-columns: 1fr 1fr; }

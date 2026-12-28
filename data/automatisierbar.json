@@ -1,0 +1,20 @@
+{
+ "note": "Share of the core tasks of an occupation that computers or computer-controlled machines could do completely, in percent, state of technology in 2022. IAB-Kurzbericht 5/2024 (Grienberger, Matthes, Paulus), figure A2, https://doku.iab.de/kurzber/2024/kb2024-05.pdf. The employment agency still uses these figures (checked on 28 December 2026). IAB groups occupations by KldB 2010, the pages by ISCO-08; occupations names the segments that fit each two-digit group of ISCO-08 best, two segments count half each.",
+ "year": 2022,
+ "segments": {
+  "it_science": 52.5, "trade": 65.9, "food_catering": 49.5, "management": 68.0, "building": 42.5, "manufacturing": 87.9, "transport": 61.2,
+  "business_services": 66.5, "health": 26.5, "technical": 74.8, "farming": 50.3, "cleaning": 45.4, "security": 42.5, "social_culture": 13.5
+ },
+ "occupations": {
+  "11": ["management"], "12": ["management"], "13": ["technical"], "14": ["trade", "food_catering"],
+  "21": ["it_science", "technical"], "22": ["health"], "23": ["social_culture"], "24": ["business_services"], "25": ["it_science"], "26": ["social_culture"],
+  "31": ["technical"], "32": ["health"], "33": ["business_services"], "34": ["social_culture"], "35": ["it_science"],
+  "41": ["management"], "42": ["trade"], "43": ["business_services"], "44": ["management"],
+  "51": ["food_catering"], "52": ["trade"], "53": ["health"], "54": ["security"],
+  "61": ["farming"], "62": ["farming"],
+  "71": ["building"], "72": ["manufacturing", "technical"], "73": ["manufacturing"], "74": ["technical"], "75": ["food_catering", "manufacturing"],
+  "81": ["manufacturing"], "82": ["manufacturing", "technical"], "83": ["transport"],
+  "91": ["cleaning"], "92": ["farming"], "93": ["transport"], "94": ["food_catering"], "96": ["cleaning"],
+  "01": ["security"], "02": ["security"], "03": ["security"]
+ }
+}

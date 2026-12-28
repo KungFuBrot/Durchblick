@@ -24,7 +24,7 @@ export function debtSection(data) {
   function renderTrend() {
     const series = chosen.map(({ code, color }) => ({ key: code, name: byCode.get(code).name, color }));
     const rows = data.years.map((y, i) => ({ period: String(y), ...Object.fromEntries(chosen.map(({ code }) => [code, byCode.get(code).ratio[i]])) }));
-    const options = { rows, series, zero: true, format: (v) => percent(v), axis: percent, label: year, yearOf, title: "Liniendiagramm: Staatsschulden in Prozent der Wirtschaftsleistung je Land und Jahr" };
+    const options = { rows, series, events: ["finance", "corona"], zero: true, format: (v) => percent(v), axis: percent, label: year, yearOf, title: "Liniendiagramm: Staatsschulden in Prozent der Wirtschaftsleistung je Land und Jahr" };
     chart($("debt-trend"), options);
     dataTable($("debt-table"), options);
 
@@ -94,7 +94,7 @@ export function debtSection(data) {
     const unit = `${large ? "Billionen" : "Milliarden"} ${CURRENCIES[c.currency]}`;
     const amount = (v) => number(v / scale, v / scale >= 100 ? 0 : v / scale >= 10 ? 1 : 2);
     chart($("debt-country-chart"), {
-      rows: data.years.map((y, i) => ({ period: String(y), debt: debt[i], gdp: gdp[i] })),
+      rows: data.years.map((y, i) => ({ period: String(y), debt: debt[i], gdp: gdp[i] })), events: c.code === "DEU" ? undefined : ["finance", "corona"],
       series: [{ key: "gdp", name: "Wirtschaftsleistung", color: "var(--s1)" }, { key: "debt", name: "Schulden", color: "var(--s2)" }],
       zero: true, shortNames: { gdp: "Leistung" },
       format: amount, axis: (v, digits) => number(v / scale, digits), unit: scale, label: year, yearOf,

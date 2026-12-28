@@ -57,6 +57,24 @@ void main() {
     expect(labelledYears(['1', '2', '3', '4'], 2), [true, false, true, false]);
   });
 
+  test('events stand at the right place in years, quarters and months', () {
+    final years = [for (var y = 1970; y <= 2025; y++) '$y'];
+    List<(String, String?)?> at(List<String> periods) => [
+      for (final e in ChartEvent.values)
+        if (e.placeIn(periods) case (final from, final until)) (periods[from], until == null ? null : periods[until]) else null,
+    ];
+    expect(at(years), [('2003', null), ('2008', null), ('2020', '2022'), ('2022', null)]);
+    expect(at([for (final y in years) for (var q = 1; q <= 4; q++) '$y-Q$q']), [('2003-Q1', null), ('2008-Q3', null), ('2020-Q1', '2022-Q4'), ('2022-Q4', null)]);
+    expect(at([for (final y in years) for (var m = 1; m <= 12; m++) '$y-${'$m'.padLeft(2, '0')}']), [('2003-03', null), ('2008-09', null), ('2020-03', '2022-12'), ('2022-11', null)]);
+    expect(at(['2023-11', '2023-12']), [null, null, null, null]);
+    expect(at(['1', '2']), [null, null, null, null]);
+  });
+
+  test('names of events never touch', () {
+    final marks = EventMark.place([EventMark('Agenda 2010', 33, null, 160, 38), EventMark('Finanzkrise', 38, null, 182, 36), EventMark('Corona', 50, 52, 240, 24)]);
+    expect([for (final m in marks) m.row], [0, 1, 0]);
+  });
+
   test('axis steps are round and enclose the values', () {
     expect(axisTicks(0, 205), [0, 100, 200, 300]);
     expect(axisTicks(-8.9, 8.6), [-10, -5, 0, 5, 10]);

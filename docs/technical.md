@@ -26,8 +26,18 @@ Static site in `public/`, no build step, no packages. `scripts/update.py` (stand
 | Population projection | Federal Statistical Office, 16th coordinated projection, variant 2 | By hand every three to four years with `scripts/import_projection.py`, stored in `data/bevoelkerung.json` |
 | Output, wages, pensions since 1970 | `data/langzeit.json` until 1991 (sources inside), then Eurostat and Bundesbank `BBDP1` (consumer prices) | |
 | Pension value | `data/rentenwert.json` | New years are read from `gesetze-im-internet.de/rwbestv_YEAR` |
-| Labour market | `data.json` of the Jobmarkt site | |
-| Jobs and AI | IAB (October 2026 and research report 25/2025), ifo (June 2025), Challenger (November 2026), federal government (printed paper 21/7620), Federal Statistical Office (use of AI in companies) | Fixed texts in `wirtschaft.html` and `economy_page.dart`. Check once a year, best in December, when all of them have new figures |
+| Unemployed, registered vacancies, insured employees | Federal Employment Agency, `EckwerteZeitreihe` tables `ALOD`, `STEAD`, `BSTD` | CSV per month since 2007, unadjusted |
+| Unemployed and vacancies per quarter | Bundesbank `BBDL1` (`UNE.UBA000`, `VAC.VBA000`) | Seasonally adjusted; vacancies start in 2000 |
+| People at work | Eurostat `namq_10_pe`, `EMP_DC` | With civil servants, small jobs and the self-employed |
+| Hours a year | OECD `DF_AVG_ANN_HRS_WKD` until 1990 (in `data/langzeit.json`), then Eurostat `nama_10_a10_e`, `THS_HW` by `THS_PER` | West Germany until 1990 |
+| Hours a week, part-time | Eurostat `lfsa_ewhuna` until 2007, `lfsa_ewhun2`, `lfsa_eppga` | EU labour force survey |
+| Occupations | Eurostat `lfsa_egai2d` (ISCO-08, two digits) | Groups of our own in `OCCUPATION_GROUPS`, names on the pages |
+| Share of tasks that could be automated | IAB-Kurzbericht 5/2024, figure A2, in `data/automatisierbar.json` | By hand; earlier editions: 2013, 2016, 2019, 2022. Look for a new one every December |
+| Population for the estimate | Eurostat `proj_25np` (EUROPOP2025), variants `NMIGR`, `BSL`, `HMIGR`; employment rates `lfsa_ergan` | A new edition gets a new name, about every three years |
+| Software development | Federal Employment Agency, Excel table "Arbeitsmarkt nach Berufen (KldB 2010)", sheet 1.1, group 434 | One file of 5 MB per month, address in `OCCUPATIONS` |
+| Job postings | [Indeed Hiring Lab](https://github.com/hiring-lab/job_postings_tracker), CC BY 4.0 | Daily index, averaged per complete month; the credit has to stay on the page |
+| Performance of AI | Epoch AI, `benchmark_data.zip` (GPQA Diamond, FrontierMath tiers 1 to 3), CC BY 4.0; METR, Time Horizon 1.1 in `data/ki_aufgaben.json`, CC BY 4.0 | METR ended its series in September 2026, so that file stays as it is unless a successor fits |
+| Jobs and AI | IAB (October 2026 and research report 25/2025), ifo (June 2025), Challenger (November 2026), federal government (printed paper 21/7620), Federal Statistical Office (use of AI in companies) | Fixed texts in `arbeit.html` and `work_page.dart`. Check once a year, best in December, when all of them have new figures |
 | Government debt | IMF World Economic Outlook, `api.imf.org` (SDMX) | 27 EU countries, USA, Japan, China, one definition for all: general government gross debt. New edition every April and October. Forecast years are left out. The older DataMapper address refuses scripts. |
 
 Checked on 27 December 2026 against a second source: budget totals, investment, GDP, deflator, population, wages, profits and the labour share against AMECO (European Commission), growth against the Bundesbank, inflation against the ECB, unemployment against the Federal Statistical Office, debt of 28 countries against AMECO, the tax burden against the table in the study.
@@ -55,6 +65,14 @@ Each source group has its own file. If a request fails, the old file stays onlin
 - **State budget:** all amounts in `haushalt.json` are in current prices. The pages convert them with the GDP deflator (last year = 100), population or GDP. The groups are in `SPENDING` and `REVENUE` in `update.py`, their names and explanations in `public/js/staat.js` and `app/lib/budget_texts.dart`; tests check that none is missing.
 - **Tax burden:** layers in the order of the original chart ("Wal in der Badewanne", Stefan Bach). A test checks that the parts add up to the published totals.
 - **Debt:** percentages and national currency come from the IMF, as does the GDP deflator for the view after inflation. Per person and total amounts are the ratio times GDP in US dollars. The EU figure is the average weighted by GDP in US dollars (2025: 82.6 %, Eurostat 81.5 %).
+- **People at work in the future (`outlook` in `arbeit.json`):** for every age group from 15 to 74, the projected population times the share at work in the last year. The result moves the actual number of that year (national accounts), so the line starts at the real figure. Net migration averages 0, 246,000 and 398,000 a year until 2050; the pages say 250,000 and 400,000.
+  - Employment rates stay as they are. `later` is what would be added after ten years if the rise among people aged 60 to 69 went on half as fast as in the last ten years.
+  - Checked on 28 December 2026 with the 16th projection of the Federal Statistical Office: 41.1 million without migration and 43.0 million with 250,000 a year in 2035 (here 41.5 and 43.1), 36.3 and 41.2 million in 2050 (here 36.2 and 41.3). A study by the IAB and Coburg University (2024) expects 10 % fewer workers by 2040 without migration, here it is 13 %, with unchanged employment rates.
+- **Working hours:** OECD and Eurostat differ by less than 1 % for the years both have.
+- **Occupations:** the survey counts 42.3 million people, the national accounts 45.9 million. Many occupations were classified differently from 2020 on (childcare workers count as teaching since then), so the pages show no comparison with earlier years.
+- **Automatable share (`automatable`):** IAB publishes 14 segments of KldB 2010, the pages use groups of ISCO-08. Each two-digit occupation gets the segment that fits best (`occupations` in the file), two segments count half each, and a group is the average weighted by people at work. Law is counted with social work and culture, although IAB puts it among business services (66.5 %), because ISCO does not separate them at two digits.
+- **Software development (`software.json`):** published months are kept and never dropped; a run only loads the next one. It stops when a column has moved, the month is wrong, the total differs from the monthly series by more than 0.5 %, or the latest table is more than three months old. The server answers 429 to quick requests, so keep the pause.
+- **Performance of AI (`ki.json`):** the best result of all systems released until each month, so the lines never fall. Epoch AI ran the tests. The 69.7 % of the experts is OpenAI's own measurement, as reported by Epoch AI; the people who wrote and checked the questions reached 81 %, but their answers were used to choose the questions. Lengths of tasks are METR's 50 % time horizons.
 - **Real wages tile:** wage index divided by price index, compared with one year earlier.
 
 ## Charts
@@ -62,7 +80,8 @@ Each source group has its own file. If a request fails, the old file stays onlin
 - Every chart has a short explanation below it ("Kurz erklärt", "In short"). Tests in `site.test.mjs` and `app_test.dart` fail when one is missing.
 - Axis labels get as many decimals as their steps need, and year labels stand at round years (`decimals`, `labelledYears` in `chart.js`; `decimalsOf`, `labelledYears` in `charts.dart`).
 - The area below a line is filled only if the axis starts at zero and there are at most two lines.
-- Values after the last known year are dotted (`projected`, `lastKnown`).
+- Dashed lines mark events: `EVENTS` in `chart.js` and `charts.dart` holds their dates (March 2003, September 2008, March 2020 to December 2022, November 2022 for ChatGPT, which only shows where a chart asks for it). Every chart with calendar periods shows those within its range; `events` limits them or switches them off. Names stand above the plot, in a second row if they would touch.
+- Values after the last known year are dotted (`projected`, `lastKnown`). A line without later values ends there.
 
 ## How votes are read
 

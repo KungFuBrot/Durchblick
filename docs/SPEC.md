@@ -19,7 +19,8 @@ Neutral, traceable information for citizens: what does the Bundestag decide, how
 | --- | --- |
 | Politics | What is being debated, how each group voted, a filter "For me" with neutral notes on the effect |
 | Parties | Main points of seven programmes for the 2025 election, by party or by topic, same length for all |
-| Economy | Growth, prices, labour market with what is known about jobs and AI, wages and pensions since 1970 |
+| Economy | Growth, prices, wages and pensions since 1970 |
+| Work | People at work, unemployed and vacancies side by side, working hours since 1970, what people do for a living, an estimate until 2050 with and without immigration, the market for software developers, how fast AI systems improve, what is known about jobs and AI |
 | Companies | Costs since 1995, dividends, pay of DAX board members, DAX and profits |
 | Rich and poor | What the richest 1 % and the poorer half own and earn, share of the largest companies |
 | Pensions | Young and old until 2070, output, wages and pensions since 1970, two opposing views |
@@ -40,6 +41,11 @@ Neutral, traceable information for citizens: what does the Bundestag decide, how
 - Company profits are always shown for Germany and abroad together. The part from Germany alone is only named in the text.
 - Wages and pensions since 1970 stand without a line for profits.
 - Jobs replaced by AI: there is no reliable figure for Germany, and the page says so first. Then it separates what is measured, what companies expect, and what is announced in the USA.
+- Agenda 2010, the financial crisis and Corona are marked with labelled dashed lines in the charts over time, except where they say nothing (population by age). The release of ChatGPT is marked in the charts about work, AI and share prices. In charts about other countries Agenda 2010 is left out. A note says that the lines show the date, not a cause.
+- The number of people at work in the future is an estimate of our own and is called that. It always shows several levels of immigration, never a single figure.
+- The market for software developers was taken over from the Jobmarkt site, which is no longer needed: unemployed and vacancies since November 2023, unemployed per vacancy, job postings compared with the USA.
+- How far an occupation can be automated is given as "about", with the year of the figures and the note that it does not mean jobs will be lost.
+- Performance of AI: only the best result of all systems so far, without naming makers, always with the limits of such tests next to it.
 - New votes get their neutral text by hand.
 
 ## Not planned

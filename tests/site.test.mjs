@@ -14,10 +14,10 @@ test("every page has the same menu and allows no foreign sources", () => {
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
   const tabs = (html) => [...html.match(/<div class="switch tabs">[\s\S]*?<\/div>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  for (const page of ["wirtschaft.html", "unternehmen.html", "verteilung.html", "staat.html", "rente.html"]) { // the pages of "Wirtschaft"
+  for (const page of ["wirtschaft.html", "arbeit.html", "unternehmen.html", "verteilung.html", "staat.html", "rente.html"]) { // the pages of "Wirtschaft"
     const html = read(page);
     assert.deepEqual(menu(html), menu(read("wirtschaft.html")), page);
-    assert.deepEqual(tabs(html), ["wirtschaft.html", "unternehmen.html", "verteilung.html", "staat.html", "rente.html"], page);
+    assert.deepEqual(tabs(html), ["wirtschaft.html", "arbeit.html", "unternehmen.html", "verteilung.html", "staat.html", "rente.html"], page);
     assert.match(html, new RegExp(`href="${page}" aria-current="page"`), page);
     assert.match(html, /default-src 'none'; script-src 'self'/, page);
   }
@@ -25,7 +25,7 @@ test("every page has the same menu and allows no foreign sources", () => {
 
 test("every chart has a short explanation", () => {
   const charts = {
-    "wirtschaft.html": ["long", "share", "growth", "labour"], "unternehmen.html": ["split", "costs", "dividends", "board", "shares"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
+    "wirtschaft.html": ["long", "share", "growth"], "arbeit.html": ["market", "hours", "jobs", "outlook", "software", "postings", "progress"], "unternehmen.html": ["split", "costs", "dividends", "board", "shares"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
     "staat.html": ["totals", "spending", "revenue", "investment", "whale", "debt-trend", "debt-ranking", "debt-country-chart"],
   };
   for (const [page, ids] of Object.entries(charts)) {
@@ -37,7 +37,7 @@ test("every chart has a short explanation", () => {
     }
   }
   assert.match(read("index.html"), /class="reading"/);
-  const ai = read("wirtschaft.html").split('id="h-ai"')[1].replace(/<[^>]+>/g, " "); // the answer comes first, before any figure
+  const ai = read("arbeit.html").split('id="h-ai"')[1].replace(/<[^>]+>/g, " "); // the answer comes first, before any figure
   assert.match(ai.slice(0, ai.search(/\d/)), /Eine verlässliche Zahl für Deutschland gibt es nicht/);
 });
 
@@ -68,6 +68,28 @@ test("axes: enough decimals for every step, round years", async () => {
   assert.deepEqual(shown(["1", "2", "3", "4"], 2), ["1", "3"]);
 });
 
+test("events stand at the right place in years, quarters and months", async () => {
+  globalThis.document ??= {};
+  const { eventsIn, placeEvents } = await import("../public/js/chart.js");
+  const years = Array.from({ length: 56 }, (_, i) => String(1970 + i));
+  const at = (periods, keys) => eventsIn(periods, keys).map((e) => [e.name, periods[e.from], periods[e.until]]);
+  assert.deepEqual(at(years), [["Agenda 2010", "2003", undefined], ["Finanzkrise", "2008", undefined], ["Corona", "2020", "2022"]]);
+  assert.deepEqual(at(years, ["finance"]), [["Finanzkrise", "2008", undefined]]);
+  const quarters = years.flatMap((y) => [1, 2, 3, 4].map((q) => `${y}-Q${q}`));
+  assert.deepEqual(at(quarters), [["Agenda 2010", "2003-Q1", undefined], ["Finanzkrise", "2008-Q3", undefined], ["Corona", "2020-Q1", "2022-Q4"]]);
+  const months = years.flatMap((y) => Array.from({ length: 12 }, (_, m) => `${y}-${String(m + 1).padStart(2, "0")}`));
+  assert.deepEqual(at(months), [["Agenda 2010", "2003-03", undefined], ["Finanzkrise", "2008-09", undefined], ["Corona", "2020-03", "2022-12"]]);
+  assert.deepEqual(at(months, ["corona", "chatgpt"]), [["Corona", "2020-03", "2022-12"], ["ChatGPT", "2022-11", undefined]]); // only where asked for
+  assert.deepEqual([eventsIn(["2023-11", "2023-12"]), eventsIn(["1", "2"]), eventsIn(years, [])], [[], [], []]);
+  // On a phone the names are closer than they are long: no two may touch
+  const placed = placeEvents(eventsIn(years), (i) => 44 + i * 4.6, { x0: 44, x1: 297 });
+  for (const a of placed) for (const b of placed) assert.ok(a === b || a.row !== b.row || Math.abs(a.x - b.x) >= a.half + b.half);
+});
+
+test("the pages with events explain the dashed lines", () => {
+  for (const page of ["wirtschaft.html", "arbeit.html", "unternehmen.html", "verteilung.html", "staat.html"]) assert.match(read(page), /Gestrichelte Linien in den Diagrammen: Agenda 2010/, page);
+});
+
 test("changes in percent have a sign, zero has none", async () => {
   globalThis.document ??= {};
   const { change, signed } = await import("../public/js/common.js");
@@ -92,6 +114,18 @@ test("budget: every group and part from the data has a name", () => {
   for (const [name, keys] of [["SPENDING", data.spending.map((g) => g.key)], ["REVENUE", data.revenue.map((g) => g.key)], ["PARTS", data.spending.flatMap((g) => (g.parts ?? []).map((p) => p.key))]]) {
     for (const key of keys) assert.match(block(name), new RegExp(`\\b${key}: `), `${name} ${key}`);
   }
+});
+
+test("work: every group of occupations has a name, nothing depends on the closed Jobmarkt site", () => {
+  const js = read("js/arbeit.js");
+  const areas = JSON.parse(read("data/arbeit.json")).occupations.areas;
+  const block = (name) => js.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`))[1];
+  for (const area of areas) {
+    assert.match(block("AREAS"), new RegExp(`\\b${area.key}: `));
+    for (const group of area.groups) assert.match(block("JOBS"), new RegExp(`\\b${group.key}: `));
+  }
+  const files = [...readdirSync(new URL("../public/", import.meta.url)).filter((f) => /\.(html|js|css)$/.test(f)), ...readdirSync(new URL("../public/js/", import.meta.url)).map((f) => `js/${f}`)];
+  for (const file of files) assert.doesNotMatch(read(file), /github\.io\/Jobmarkt/i, file);
 });
 
 test("tax burden: the parts add up to the published totals", () => {

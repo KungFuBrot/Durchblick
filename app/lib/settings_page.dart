@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'charts.dart';
 import 'data.dart';
 import 'profile.dart';
 import 'texts.dart';
 import 'ui.dart';
 
 /// Must match `version` in pubspec.yaml; a test checks that.
-const appVersion = '1.5.1';
+const appVersion = '1.6.0';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.data, required this.profile});
@@ -64,6 +65,10 @@ class SettingsPage extends StatelessWidget {
             style: const TextStyle(height: 1.6),
           ),
           const SizedBox(height: 24),
+          Text(t('Gestrichelte Linien in den Diagrammen', 'Dashed lines in the charts'), style: titleText),
+          const SizedBox(height: 4),
+          Text(eventText(t), style: const TextStyle(height: 1.45)),
+          const SizedBox(height: 24),
           Text(t('Quellen', 'Sources'), style: titleText),
           const LinkButton('abgeordnetenwatch.de (CC0)', 'https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen'),
           const LinkButton('Deutscher Bundestag', 'https://www.bundestag.de'),
@@ -76,6 +81,9 @@ class SettingsPage extends StatelessWidget {
           const LinkButton('World Inequality Database', 'https://wid.world'),
           LinkButton(t('Internationaler Währungsfonds', 'International Monetary Fund'), 'https://data.imf.org'),
           LinkButton(t('Bundesagentur für Arbeit, Statistik', 'Federal Employment Agency, statistics'), 'https://statistik.arbeitsagentur.de'),
+          const LinkButton('Indeed Hiring Lab (CC BY 4.0)', 'https://github.com/hiring-lab/job_postings_tracker'),
+          const LinkButton('Epoch AI (CC BY 4.0)', 'https://epoch.ai/benchmarks'),
+          const LinkButton('METR (CC BY 4.0)', 'https://metr.org/time-horizons/'),
           const LinkButton('gesetze-im-internet.de', 'https://www.gesetze-im-internet.de'),
           const SizedBox(height: 16),
           Row(

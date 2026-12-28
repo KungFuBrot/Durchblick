@@ -1,0 +1,1291 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-28T21:37:04Z",
+ "checked": "2026-12-28",
+ "market": [
+  {
+   "period": "2000-Q1",
+   "employed": 39853000,
+   "unemployed": 3971000,
+   "vacancies": 429000
+  },
+  {
+   "period": "2000-Q2",
+   "employed": 39985000,
+   "unemployed": 3908000,
+   "vacancies": 447000
+  },
+  {
+   "period": "2000-Q3",
+   "employed": 40035000,
+   "unemployed": 3861000,
+   "vacancies": 458000
+  },
+  {
+   "period": "2000-Q4",
+   "employed": 40031000,
+   "unemployed": 3814000,
+   "vacancies": 467000
+  },
+  {
+   "period": "2001-Q1",
+   "employed": 39929000,
+   "unemployed": 3798000,
+   "vacancies": 464000
+  },
+  {
+   "period": "2001-Q2",
+   "employed": 39905000,
+   "unemployed": 3809000,
+   "vacancies": 441000
+  },
+  {
+   "period": "2001-Q3",
+   "employed": 39809000,
+   "unemployed": 3862000,
+   "vacancies": 424000
+  },
+  {
+   "period": "2001-Q4",
+   "employed": 39818000,
+   "unemployed": 3946000,
+   "vacancies": 405000
+  },
+  {
+   "period": "2002-Q1",
+   "employed": 39839000,
+   "unemployed": 3974000,
+   "vacancies": 397000
+  },
+  {
+   "period": "2002-Q2",
+   "employed": 39764000,
+   "unemployed": 3998000,
+   "vacancies": 394000
+  },
+  {
+   "period": "2002-Q3",
+   "employed": 39618000,
+   "unemployed": 4099000,
+   "vacancies": 367000
+  },
+  {
+   "period": "2002-Q4",
+   "employed": 39475000,
+   "unemployed": 4182000,
+   "vacancies": 338000
+  },
+  {
+   "period": "2003-Q1",
+   "employed": 39361000,
+   "unemployed": 4336000,
+   "vacancies": 309000
+  },
+  {
+   "period": "2003-Q2",
+   "employed": 39191000,
+   "unemployed": 4401000,
+   "vacancies": 278000
+  },
+  {
+   "period": "2003-Q3",
+   "employed": 39215000,
+   "unemployed": 4396000,
+   "vacancies": 257000
+  },
+  {
+   "period": "2003-Q4",
+   "employed": 39213000,
+   "unemployed": 4376000,
+   "vacancies": 236000
+  },
+  {
+   "period": "2004-Q1",
+   "employed": 39328000,
+   "unemployed": 4322000,
+   "vacancies": 217000
+  },
+  {
+   "period": "2004-Q2",
+   "employed": 39416000,
+   "unemployed": 4350000,
+   "vacancies": 204000
+  },
+  {
+   "period": "2004-Q3",
+   "employed": 39382000,
+   "unemployed": 4395000,
+   "vacancies": 204000
+  },
+  {
+   "period": "2004-Q4",
+   "employed": 39351000,
+   "unemployed": 4464000,
+   "vacancies": 202000
+  },
+  {
+   "period": "2005-Q1",
+   "employed": 39263000,
+   "unemployed": 4920000,
+   "vacancies": 220000
+  },
+  {
+   "period": "2005-Q2",
+   "employed": 39245000,
+   "unemployed": 4931000,
+   "vacancies": 245000
+  },
+  {
+   "period": "2005-Q3",
+   "employed": 39336000,
+   "unemployed": 4839000,
+   "vacancies": 269000
+  },
+  {
+   "period": "2005-Q4",
+   "employed": 39444000,
+   "unemployed": 4749000,
+   "vacancies": 286000
+  },
+  {
+   "period": "2006-Q1",
+   "employed": 39298000,
+   "unemployed": 4738000,
+   "vacancies": 301000
+  },
+  {
+   "period": "2006-Q2",
+   "employed": 39530000,
+   "unemployed": 4588000,
+   "vacancies": 337000
+  },
+  {
+   "period": "2006-Q3",
+   "employed": 39733000,
+   "unemployed": 4399000,
+   "vacancies": 372000
+  },
+  {
+   "period": "2006-Q4",
+   "employed": 39868000,
+   "unemployed": 4209000,
+   "vacancies": 404000
+  },
+  {
+   "period": "2007-Q1",
+   "employed": 40075000,
+   "unemployed": 3959000,
+   "vacancies": 430000
+  },
+  {
+   "period": "2007-Q2",
+   "employed": 40220000,
+   "unemployed": 3811000,
+   "vacancies": 433000
+  },
+  {
+   "period": "2007-Q3",
+   "employed": 40344000,
+   "unemployed": 3696000,
+   "vacancies": 420000
+  },
+  {
+   "period": "2007-Q4",
+   "employed": 40489000,
+   "unemployed": 3566000,
+   "vacancies": 408000
+  },
+  {
+   "period": "2008-Q1",
+   "employed": 40753000,
+   "unemployed": 3367000,
+   "vacancies": 397000
+  },
+  {
+   "period": "2008-Q2",
+   "employed": 40799000,
+   "unemployed": 3274000,
+   "vacancies": 394000
+  },
+  {
+   "period": "2008-Q3",
+   "employed": 40889000,
+   "unemployed": 3203000,
+   "vacancies": 393000
+  },
+  {
+   "period": "2008-Q4",
+   "employed": 40971000,
+   "unemployed": 3188000,
+   "vacancies": 371000
+  },
+  {
+   "period": "2009-Q1",
+   "employed": 41012000,
+   "unemployed": 3316000,
+   "vacancies": 331000
+  },
+  {
+   "period": "2009-Q2",
+   "employed": 40899000,
+   "unemployed": 3474000,
+   "vacancies": 294000
+  },
+  {
+   "period": "2009-Q3",
+   "employed": 40845000,
+   "unemployed": 3469000,
+   "vacancies": 284000
+  },
+  {
+   "period": "2009-Q4",
+   "employed": 40867000,
+   "unemployed": 3407000,
+   "vacancies": 296000
+  },
+  {
+   "period": "2010-Q1",
+   "employed": 40906000,
+   "unemployed": 3376000,
+   "vacancies": 314000
+  },
+  {
+   "period": "2010-Q2",
+   "employed": 41059000,
+   "unemployed": 3260000,
+   "vacancies": 346000
+  },
+  {
+   "period": "2010-Q3",
+   "employed": 41169000,
+   "unemployed": 3179000,
+   "vacancies": 377000
+  },
+  {
+   "period": "2010-Q4",
+   "employed": 41268000,
+   "unemployed": 3123000,
+   "vacancies": 400000
+  },
+  {
+   "period": "2011-Q1",
+   "employed": 41378000,
+   "unemployed": 3077000,
+   "vacancies": 433000
+  },
+  {
+   "period": "2011-Q2",
+   "employed": 41515000,
+   "unemployed": 2984000,
+   "vacancies": 460000
+  },
+  {
+   "period": "2011-Q3",
+   "employed": 41634000,
+   "unemployed": 2940000,
+   "vacancies": 476000
+  },
+  {
+   "period": "2011-Q4",
+   "employed": 41761000,
+   "unemployed": 2888000,
+   "vacancies": 496000
+  },
+  {
+   "period": "2012-Q1",
+   "employed": 41911000,
+   "unemployed": 2877000,
+   "vacancies": 494000
+  },
+  {
+   "period": "2012-Q2",
+   "employed": 42016000,
+   "unemployed": 2889000,
+   "vacancies": 489000
+  },
+  {
+   "period": "2012-Q3",
+   "employed": 42116000,
+   "unemployed": 2900000,
+   "vacancies": 474000
+  },
+  {
+   "period": "2012-Q4",
+   "employed": 42225000,
+   "unemployed": 2916000,
+   "vacancies": 454000
+  },
+  {
+   "period": "2013-Q1",
+   "employed": 42279000,
+   "unemployed": 2937000,
+   "vacancies": 461000
+  },
+  {
+   "period": "2013-Q2",
+   "employed": 42314000,
+   "unemployed": 2961000,
+   "vacancies": 451000
+  },
+  {
+   "period": "2013-Q3",
+   "employed": 42415000,
+   "unemployed": 2943000,
+   "vacancies": 455000
+  },
+  {
+   "period": "2013-Q4",
+   "employed": 42511000,
+   "unemployed": 2953000,
+   "vacancies": 461000
+  },
+  {
+   "period": "2014-Q1",
+   "employed": 42647000,
+   "unemployed": 2926000,
+   "vacancies": 469000
+  },
+  {
+   "period": "2014-Q2",
+   "employed": 42741000,
+   "unemployed": 2912000,
+   "vacancies": 481000
+  },
+  {
+   "period": "2014-Q3",
+   "employed": 42801000,
+   "unemployed": 2894000,
+   "vacancies": 496000
+  },
+  {
+   "period": "2014-Q4",
+   "employed": 42843000,
+   "unemployed": 2851000,
+   "vacancies": 514000
+  },
+  {
+   "period": "2015-Q1",
+   "employed": 42920000,
+   "unemployed": 2824000,
+   "vacancies": 534000
+  },
+  {
+   "period": "2015-Q2",
+   "employed": 43075000,
+   "unemployed": 2802000,
+   "vacancies": 555000
+  },
+  {
+   "period": "2015-Q3",
+   "employed": 43212000,
+   "unemployed": 2785000,
+   "vacancies": 577000
+  },
+  {
+   "period": "2015-Q4",
+   "employed": 43347000,
+   "unemployed": 2757000,
+   "vacancies": 608000
+  },
+  {
+   "period": "2016-Q1",
+   "employed": 43457000,
+   "unemployed": 2736000,
+   "vacancies": 631000
+  },
+  {
+   "period": "2016-Q2",
+   "employed": 43615000,
+   "unemployed": 2708000,
+   "vacancies": 649000
+  },
+  {
+   "period": "2016-Q3",
+   "employed": 43756000,
+   "unemployed": 2670000,
+   "vacancies": 662000
+  },
+  {
+   "period": "2016-Q4",
+   "employed": 43924000,
+   "unemployed": 2640000,
+   "vacancies": 678000
+  },
+  {
+   "period": "2017-Q1",
+   "employed": 44054000,
+   "unemployed": 2593000,
+   "vacancies": 694000
+  },
+  {
+   "period": "2017-Q2",
+   "employed": 44219000,
+   "unemployed": 2548000,
+   "vacancies": 714000
+  },
+  {
+   "period": "2017-Q3",
+   "employed": 44379000,
+   "unemployed": 2514000,
+   "vacancies": 741000
+  },
+  {
+   "period": "2017-Q4",
+   "employed": 44513000,
+   "unemployed": 2465000,
+   "vacancies": 771000
+  },
+  {
+   "period": "2018-Q1",
+   "employed": 44691000,
+   "unemployed": 2402000,
+   "vacancies": 785000
+  },
+  {
+   "period": "2018-Q2",
+   "employed": 44834000,
+   "unemployed": 2358000,
+   "vacancies": 793000
+  },
+  {
+   "period": "2018-Q3",
+   "employed": 44946000,
+   "unemployed": 2315000,
+   "vacancies": 803000
+  },
+  {
+   "period": "2018-Q4",
+   "employed": 45048000,
+   "unemployed": 2277000,
+   "vacancies": 803000
+  },
+  {
+   "period": "2019-Q1",
+   "employed": 45171000,
+   "unemployed": 2251000,
+   "vacancies": 806000
+  },
+  {
+   "period": "2019-Q2",
+   "employed": 45281000,
+   "unemployed": 2258000,
+   "vacancies": 795000
+  },
+  {
+   "period": "2019-Q3",
+   "employed": 45322000,
+   "unemployed": 2275000,
+   "vacancies": 769000
+  },
+  {
+   "period": "2019-Q4",
+   "employed": 45396000,
+   "unemployed": 2279000,
+   "vacancies": 728000
+  },
+  {
+   "period": "2020-Q1",
+   "employed": 45422000,
+   "unemployed": 2284000,
+   "vacancies": 706000
+  },
+  {
+   "period": "2020-Q2",
+   "employed": 44817000,
+   "unemployed": 2807000,
+   "vacancies": 594000
+  },
+  {
+   "period": "2020-Q3",
+   "employed": 44782000,
+   "unemployed": 2897000,
+   "vacancies": 564000
+  },
+  {
+   "period": "2020-Q4",
+   "employed": 44850000,
+   "unemployed": 2811000,
+   "vacancies": 595000
+  },
+  {
+   "period": "2021-Q1",
+   "employed": 44818000,
+   "unemployed": 2768000,
+   "vacancies": 605000
+  },
+  {
+   "period": "2021-Q2",
+   "employed": 44921000,
+   "unemployed": 2722000,
+   "vacancies": 659000
+  },
+  {
+   "period": "2021-Q3",
+   "employed": 45141000,
+   "unemployed": 2534000,
+   "vacancies": 750000
+  },
+  {
+   "period": "2021-Q4",
+   "employed": 45285000,
+   "unemployed": 2413000,
+   "vacancies": 804000
+  },
+  {
+   "period": "2022-Q1",
+   "employed": 45473000,
+   "unemployed": 2336000,
+   "vacancies": 843000
+  },
+  {
+   "period": "2022-Q2",
+   "employed": 45591000,
+   "unemployed": 2335000,
+   "vacancies": 865000
+  },
+  {
+   "period": "2022-Q3",
+   "employed": 45665000,
+   "unemployed": 2488000,
+   "vacancies": 855000
+  },
+  {
+   "period": "2022-Q4",
+   "employed": 45761000,
+   "unemployed": 2513000,
+   "vacancies": 817000
+  },
+  {
+   "period": "2023-Q1",
+   "employed": 45862000,
+   "unemployed": 2532000,
+   "vacancies": 795000
+  },
+  {
+   "period": "2023-Q2",
+   "employed": 45914000,
+   "unemployed": 2586000,
+   "vacancies": 770000
+  },
+  {
+   "period": "2023-Q3",
+   "employed": 45925000,
+   "unemployed": 2631000,
+   "vacancies": 748000
+  },
+  {
+   "period": "2023-Q4",
+   "employed": 45939000,
+   "unemployed": 2686000,
+   "vacancies": 732000
+  },
+  {
+   "period": "2024-Q1",
+   "employed": 45957000,
+   "unemployed": 2719000,
+   "vacancies": 722000
+  },
+  {
+   "period": "2024-Q2",
+   "employed": 45975000,
+   "unemployed": 2758000,
+   "vacancies": 701000
+  },
+  {
+   "period": "2024-Q3",
+   "employed": 45955000,
+   "unemployed": 2812000,
+   "vacancies": 683000
+  },
+  {
+   "period": "2024-Q4",
+   "employed": 45955000,
+   "unemployed": 2861000,
+   "vacancies": 670000
+  },
+  {
+   "period": "2025-Q1",
+   "employed": 45940000,
+   "unemployed": 2904000,
+   "vacancies": 653000
+  },
+  {
+   "period": "2025-Q2",
+   "employed": 45910000,
+   "unemployed": 2948000,
+   "vacancies": 637000
+  },
+  {
+   "period": "2025-Q3",
+   "employed": 45859000,
+   "unemployed": 2968000,
+   "vacancies": 617000
+  },
+  {
+   "period": "2025-Q4",
+   "employed": 45806000,
+   "unemployed": 2974000,
+   "vacancies": 621000
+  },
+  {
+   "period": "2026-Q1",
+   "employed": 45747000,
+   "unemployed": 2978000,
+   "vacancies": 638000
+  },
+  {
+   "period": "2026-Q2",
+   "employed": 45696000,
+   "unemployed": 2991000,
+   "vacancies": 643000
+  },
+  {
+   "period": "2026-Q3",
+   "employed": 45639000,
+   "unemployed": 3002000,
+   "vacancies": 645000
+  }
+ ],
+ "latest": {
+  "period": "2026-11",
+  "unemployed": 2936030,
+  "vacancies": 646490,
+  "year_ago": {
+   "unemployed": 2885090,
+   "vacancies": 623930
+  },
+  "insured": {
+   "period": "2026-05",
+   "value": 34842140
+  },
+  "all_vacancies": {
+   "period": "2025-Q4",
+   "value": 1244089
+  }
+ },
+ "hours": {
+  "years": [
+   1970,
+   1971,
+   1972,
+   1973,
+   1974,
+   1975,
+   1976,
+   1977,
+   1978,
+   1979,
+   1980,
+   1981,
+   1982,
+   1983,
+   1984,
+   1985,
+   1986,
+   1987,
+   1988,
+   1989,
+   1990,
+   1991,
+   1992,
+   1993,
+   1994,
+   1995,
+   1996,
+   1997,
+   1998,
+   1999,
+   2000,
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "person": [
+   1960,
+   1929,
+   1906,
+   1877,
+   1838,
+   1801,
+   1813,
+   1796,
+   1777,
+   1765,
+   1746,
+   1724,
+   1713,
+   1700,
+   1689,
+   1666,
+   1647,
+   1624,
+   1619,
+   1596,
+   1573,
+   1553,
+   1565,
+   1539,
+   1534,
+   1529,
+   1515,
+   1506,
+   1503,
+   1490,
+   1465,
+   1457,
+   1448,
+   1443,
+   1443,
+   1432,
+   1452,
+   1454,
+   1447,
+   1407,
+   1425,
+   1427,
+   1406,
+   1396,
+   1400,
+   1402,
+   1396,
+   1388,
+   1381,
+   1372,
+   1314,
+   1341,
+   1348,
+   1342,
+   1345,
+   1336
+  ],
+  "total": {
+   "years": [
+    1991,
+    1992,
+    1993,
+    1994,
+    1995,
+    1996,
+    1997,
+    1998,
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "billion": [
+    60.4,
+    60.0,
+    58.3,
+    58.1,
+    58.2,
+    57.7,
+    57.3,
+    57.9,
+    58.3,
+    58.5,
+    58.1,
+    57.5,
+    56.6,
+    56.8,
+    56.3,
+    57.5,
+    58.6,
+    59.1,
+    57.5,
+    58.6,
+    59.3,
+    59.1,
+    59.1,
+    59.9,
+    60.5,
+    61.0,
+    61.5,
+    62.0,
+    62.1,
+    59.1,
+    60.4,
+    61.5,
+    61.6,
+    61.8,
+    61.3
+   ]
+  },
+  "week": {
+   "years": [
+    1992,
+    1993,
+    1994,
+    1995,
+    1996,
+    1997,
+    1998,
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "full": [
+    41.4,
+    41.2,
+    41.2,
+    41.2,
+    41.6,
+    41.7,
+    41.7,
+    41.8,
+    41.8,
+    41.6,
+    41.5,
+    41.1,
+    41.4,
+    41.6,
+    41.8,
+    41.7,
+    41.8,
+    41.9,
+    41.9,
+    41.9,
+    41.9,
+    41.7,
+    41.6,
+    41.5,
+    41.4,
+    41.2,
+    41.0,
+    41.0,
+    40.6,
+    40.6,
+    40.5,
+    40.3,
+    40.2,
+    40.3
+   ],
+   "part": [
+    19.8,
+    19.8,
+    19.9,
+    19.4,
+    18.7,
+    18.5,
+    18.3,
+    18.0,
+    18.2,
+    18.2,
+    18.0,
+    18.0,
+    17.8,
+    17.9,
+    18.4,
+    18.4,
+    18.5,
+    18.7,
+    18.9,
+    18.7,
+    18.8,
+    19.3,
+    19.5,
+    19.8,
+    20.0,
+    20.0,
+    20.3,
+    20.5,
+    21.5,
+    21.9,
+    22.0,
+    22.1,
+    22.2,
+    22.3
+   ],
+   "share": [
+    14.1,
+    14.8,
+    15.5,
+    16.0,
+    16.2,
+    17.1,
+    18.0,
+    18.6,
+    19.1,
+    19.9,
+    20.3,
+    21.2,
+    21.9,
+    23.4,
+    25.2,
+    25.4,
+    25.1,
+    25.3,
+    25.6,
+    25.9,
+    25.8,
+    26.7,
+    26.5,
+    26.8,
+    26.7,
+    26.9,
+    26.8,
+    27.2,
+    27.8,
+    27.8,
+    27.9,
+    28.6,
+    29.0,
+    29.4
+   ]
+  }
+ },
+ "occupations": {
+  "year": 2025,
+  "total": 42338,
+  "automation_year": 2022,
+  "areas": [
+   {
+    "key": "office",
+    "groups": [
+     {
+      "key": "office",
+      "value": 10753,
+      "automatable": 67.1
+     },
+     {
+      "key": "technology",
+      "value": 4237,
+      "automatable": 69.7
+     },
+     {
+      "key": "it",
+      "value": 1492,
+      "automatable": 52.5
+     }
+    ]
+   },
+   {
+    "key": "service",
+    "groups": [
+     {
+      "key": "sales",
+      "value": 5638,
+      "automatable": 58.7
+     },
+     {
+      "key": "health",
+      "value": 4736,
+      "automatable": 26.5
+     },
+     {
+      "key": "education",
+      "value": 2513,
+      "automatable": 13.5
+     },
+     {
+      "key": "social",
+      "value": 2013,
+      "automatable": 13.5
+     },
+     {
+      "key": "cleaning",
+      "value": 1469,
+      "automatable": 45.4
+     },
+     {
+      "key": "security",
+      "value": 725,
+      "automatable": 42.5
+     }
+    ]
+   },
+   {
+    "key": "craft",
+    "groups": [
+     {
+      "key": "craft",
+      "value": 4602,
+      "automatable": 70.1
+     },
+     {
+      "key": "industry",
+      "value": 3515,
+      "automatable": 68.4
+     }
+    ]
+   },
+   {
+    "key": "farming",
+    "groups": [
+     {
+      "key": "farming",
+      "value": 645,
+      "automatable": 50.3
+     }
+    ]
+   }
+  ]
+ },
+ "outlook": {
+  "last_known": 2025,
+  "past": {
+   "years": [
+    1991,
+    1992,
+    1993,
+    1994,
+    1995,
+    1996,
+    1997,
+    1998,
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "values": [
+    38873,
+    38362,
+    37865,
+    37881,
+    38046,
+    38062,
+    38045,
+    38500,
+    39125,
+    39976,
+    39865,
+    39674,
+    39246,
+    39370,
+    39322,
+    39608,
+    40281,
+    40851,
+    40903,
+    41099,
+    41570,
+    42065,
+    42378,
+    42756,
+    43137,
+    43686,
+    44290,
+    44878,
+    45291,
+    44966,
+    45041,
+    45622,
+    45909,
+    45960,
+    45878
+   ]
+  },
+  "years": [
+   2025,
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036,
+   2037,
+   2038,
+   2039,
+   2040,
+   2041,
+   2042,
+   2043,
+   2044,
+   2045,
+   2046,
+   2047,
+   2048,
+   2049,
+   2050
+  ],
+  "none": [
+   45878,
+   45511,
+   45044,
+   44569,
+   44083,
+   43605,
+   43134,
+   42677,
+   42244,
+   41832,
+   41451,
+   41100,
+   40773,
+   40470,
+   40171,
+   39868,
+   39561,
+   39239,
+   38903,
+   38552,
+   38180,
+   37786,
+   37380,
+   36974,
+   36571,
+   36159
+  ],
+  "middle": [
+   45878,
+   45590,
+   45281,
+   44971,
+   44654,
+   44346,
+   44048,
+   43769,
+   43523,
+   43302,
+   43117,
+   42971,
+   42858,
+   42769,
+   42686,
+   42603,
+   42519,
+   42426,
+   42320,
+   42204,
+   42069,
+   41917,
+   41757,
+   41600,
+   41447,
+   41289
+  ],
+  "high": [
+   45878,
+   45633,
+   45414,
+   45198,
+   44981,
+   44779,
+   44593,
+   44428,
+   44297,
+   44193,
+   44123,
+   44094,
+   44101,
+   44135,
+   44176,
+   44214,
+   44251,
+   44276,
+   44287,
+   44287,
+   44267,
+   44231,
+   44186,
+   44143,
+   44104,
+   44059
+  ],
+  "leaving": 12359,
+  "entering": 7889,
+  "later": 606,
+  "migration": {
+   "year": 2025,
+   "value": 242324
+  }
+ }
+}

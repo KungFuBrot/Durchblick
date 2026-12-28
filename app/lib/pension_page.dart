@@ -75,6 +75,7 @@ class _PensionPageState extends State<PensionPage> {
       Panel(
         child: TrendChart(
           fromZero: true,
+          events: const [], // they did not change the age groups
           periods: _data.peopleYears,
           lastKnown: _data.lastKnown,
           projection: t('Vorausberechnung', 'Projection'),

@@ -277,6 +277,141 @@ class Economy {
 List<double?> _doubles(Object? list) => [for (final v in list! as List) (v as num?)?.toDouble()];
 List<double> _all(Object? list) => [for (final v in list! as List) (v as num).toDouble()];
 
+/// People at work, unemployed and vacancies, working hours, occupations and an estimate until 2050.
+class Work {
+  Work.fromJson(Json j) : this._(Series.fromRows(j['market'], ['employed', 'unemployed', 'vacancies']), j['latest'] as Json, j['hours'] as Json, j['occupations'] as Json, j['outlook'] as Json);
+
+  Work._(this.market, Json latest, Json hours, Json occupations, Json outlook)
+    : month = latest['period'] as String,
+      unemployed = (latest['unemployed'] as num).toDouble(),
+      vacancies = (latest['vacancies'] as num).toDouble(),
+      insured = ((latest['insured'] as Json)['value'] as num).toDouble(),
+      allVacancies = ((latest['all_vacancies'] as Json)['value'] as num).toDouble(),
+      allVacanciesPeriod = (latest['all_vacancies'] as Json)['period'] as String,
+      hourYears = _strings(hours['years']),
+      hours = _all(hours['person']),
+      totalHours = _all((hours['total'] as Json)['billion']),
+      weekYears = _strings((hours['week'] as Json)['years']),
+      fullTime = _all((hours['week'] as Json)['full']),
+      partTime = _all((hours['week'] as Json)['part']),
+      partTimeShare = _all((hours['week'] as Json)['share']),
+      jobYear = '${occupations['year']}',
+      jobs = {
+        for (final area in (occupations['areas'] as List).cast<Json>())
+          area['key'] as String: {for (final g in (area['groups'] as List).cast<Json>()) g['key'] as String: (g['value'] as num).toDouble()},
+      },
+      automatable = {
+        for (final area in (occupations['areas'] as List).cast<Json>())
+          for (final g in (area['groups'] as List).cast<Json>()) g['key'] as String: (g['automatable'] as num).toDouble(),
+      },
+      automationYear = '${occupations['automation_year']}',
+      outlook = Outlook.fromJson(outlook) {
+    if (this.hours.length != hourYears.length || [fullTime, partTime, partTimeShare].any((v) => v.length != weekYears.length) || jobs.isEmpty) {
+      throw const FormatException('work: lengths differ');
+    }
+  }
+
+  static List<String> _strings(Object? list) => [for (final v in list! as List) '$v'];
+
+  /// Per quarter since 2000, seasonally adjusted, in persons and vacancies.
+  final Series market;
+
+  /// The latest month, not adjusted.
+  final String month;
+  final double unemployed, vacancies;
+
+  /// Employees with social insurance, and all vacancies according to a survey of companies.
+  final double insured, allVacancies;
+  final String allVacanciesPeriod;
+
+  /// Hours a year per person at work since 1970, and all of them together since 1991 in billions.
+  final List<String> hourYears;
+  final List<double> hours, totalHours;
+
+  /// Usual hours a week, and the share of people in part-time work in percent.
+  final List<String> weekYears;
+  final List<double> fullTime, partTime, partTimeShare;
+
+  /// Thousands of people by area and group of occupations.
+  final String jobYear;
+  final Map<String, Map<String, double>> jobs;
+
+  /// Share of the tasks in each group that machines or programs could have done in [automationYear], in percent.
+  final Map<String, double> automatable;
+  final String automationYear;
+
+  final Outlook outlook;
+}
+
+/// People at work in thousands: what is known, and an estimate for three levels of immigration.
+class Outlook {
+  Outlook.fromJson(Json j) : this._('${j['last_known']}', j['past'] as Json, [for (final y in j['years'] as List) '$y'], j);
+
+  Outlook._(this.lastKnown, Json past, List<String> future, Json j)
+    : years = [for (final y in past['years'] as List) '$y', ...future.skip(1)],
+      past = [..._all(past['values']), for (var i = 1; i < future.length; i++) null],
+      scenarios = {
+        for (final key in ['high', 'middle', 'none']) key: [for (var i = 1; i < (past['values'] as List).length; i++) null, ..._all(j[key])],
+      },
+      leaving = (j['leaving'] as num) * 1000.0,
+      entering = (j['entering'] as num) * 1000.0,
+      later = (j['later'] as num) * 1000.0,
+      migrationYear = '${(j['migration'] as Json)['year']}',
+      migration = ((j['migration'] as Json)['value'] as num).toDouble() {
+    if (future.first != lastKnown || !years.contains(soon) || [this.past, ...scenarios.values].any((v) => v.length != years.length)) {
+      throw const FormatException('outlook: lengths differ');
+    }
+  }
+
+  final String lastKnown;
+  final List<String> years;
+  final List<double?> past;
+  final Map<String, List<double?>> scenarios;
+
+  /// Ten years after the last known one.
+  String get soon => '${int.parse(lastKnown) + 10}';
+  double at(String scenario, String year) => scenarios[scenario]![years.indexOf(year)]!;
+
+  /// People who turn 67 and 20 within these ten years, and how many more would work if older people went on working longer.
+  final double leaving, entering, later;
+
+  /// People who came less those who left, in the latest year.
+  final String migrationYear;
+  final double migration;
+}
+
+/// Software development: unemployed and registered vacancies, and job postings in Germany and the USA.
+class Software {
+  Software.fromJson(Json j) : months = Series.fromRows(j['months'], ['unemployed', 'vacancies', 'all_unemployed', 'all_vacancies']), postings = Series.fromRows(j['postings'], ['de_software', 'us_software', 'de_total', 'us_total']);
+
+  final Series months;
+
+  /// February 2020 = 100.
+  final Series postings;
+
+  /// Unemployed per vacancy, in software development or in [all] occupations.
+  List<double> ratio({bool all = false}) => [
+    for (var i = 0; i < months.periods.length; i++) months.values[all ? 'all_unemployed' : 'unemployed']![i]! / months.values[all ? 'all_vacancies' : 'vacancies']![i]!,
+  ];
+}
+
+/// How good AI systems are: always the best one released until each month.
+class AiProgress {
+  AiProgress.fromJson(Json j)
+    : tests = Series.fromRows(j['tests'], ['science', 'math']),
+      tasks = Series.fromRows(j['tasks'], ['hours']),
+      experts = (j['experts'] as num).toDouble();
+
+  /// Tasks solved, in percent; empty until the first system was tested.
+  final Series tests;
+
+  /// Length of the software tasks that are solved half of the time, in hours of human work.
+  final Series tasks;
+
+  /// People with a doctorate on the questions about science, in percent.
+  final double experts;
+}
+
 /// Costs of companies without banks and insurers, dividends and board pay of the DAX companies, and share prices.
 class Companies {
   Companies.fromJson(Json j) : this._('${j['price_year']}', j['costs'] as Json, j['dividends'] as Json, j['board'] as Json, j['shares'] as Json);
@@ -676,6 +811,9 @@ class AppData extends ChangeNotifier {
   final _politics = _File('politik', Politics.fromJson);
   final _current = _File('aktuell', Current.fromJson);
   final _economy = _File('wirtschaft', Economy.fromJson);
+  final _work = _File('arbeit', Work.fromJson);
+  final _software = _File('software', Software.fromJson);
+  final _ai = _File('ki', AiProgress.fromJson);
   final _debt = _File('schulden', Debt.fromJson);
   final _budget = _File('haushalt', Budget.fromJson);
   final _profits = _File('gewinne', SizeProfits.fromJson);
@@ -685,11 +823,14 @@ class AppData extends ChangeNotifier {
   final _inequality = _File('verteilung', Inequality.fromJson);
   final _parties = _File('parteien', Parties.fromJson);
   final _rules = _File('leistungen', (j) => BenefitRules(j['params'] as Json)..check(const BenefitInput(age: 40, coldRent: 500)));
-  late final List<_File<Object>> _files = [_politics, _current, _economy, _budget, _profits, _burden, _companies, _generations, _inequality, _debt, _parties, _rules];
+  late final List<_File<Object>> _files = [_politics, _current, _economy, _work, _software, _ai, _budget, _profits, _burden, _companies, _generations, _inequality, _debt, _parties, _rules];
 
   Politics get politics => _politics.value!;
   Current get current => _current.value!;
   Economy get economy => _economy.value!;
+  Work get work => _work.value!;
+  Software get software => _software.value!;
+  AiProgress get ai => _ai.value!;
   Debt get debt => _debt.value!;
   Budget get budget => _budget.value!;
   SizeProfits get profits => _profits.value!;

@@ -1,6 +1,6 @@
 /* What companies spend: costs, dividends, board pay, and share prices next to profits. */
 import { $, change, loadData, longDate, number, onSwitch, registerApp, showError } from "./common.js";
-import { panel, splitBars } from "./chart.js";
+import { panel, splitBars, WITH_AI } from "./chart.js";
 
 const same = (p) => p;
 const billions = (v) => `${number(v, v < 100 ? 1 : 0)}\u00a0Mrd.\u00a0€`;
@@ -72,6 +72,7 @@ function boardSection(data, dividends) {
 function sharesSection({ years, shares, profits }) {
   const LINES = [{ key: "shares", name: "Aktienkurse", color: "var(--s1)" }, { key: "profits", name: "Gewinne", color: "var(--s2)" }];
   panel("shares", {
+    events: WITH_AI,
     rows: years.map((y, i) => ({ period: String(y), shares: shares[i] - 100, profits: profits[i] - 100 })), series: LINES, shortNames: { shares: "Aktien" },
     title: "Liniendiagramm: Veränderung deutscher Aktienkurse und Gewinne seit 1970 in Prozent, nach Abzug der Inflation", format: change, axis: change, label: same, yearOf: same,
   });
