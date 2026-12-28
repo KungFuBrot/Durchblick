@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_at": "2026-12-25T13:24:32Z",
- "checked": "2026-12-25",
+ "checked": "2026-12-28",
  "polls": [
   {
    "id": 6846,
@@ -16,6 +16,12 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "retired",
+    "work"
+   ],
+   "effect": "Abgelehnt. Abgeordnete behalten ihre eigene Altersversorgung. An deiner Rente ändert sich dadurch nichts.",
+   "effect_en": "Rejected. Members of the Bundestag keep their separate pension scheme. This does not change your pension.",
    "total": {
     "yes": 79,
     "no": 307,
@@ -78,13 +84,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gesetzliche-rentenversicherung-fuer-bundestagsabgeordnete-antrag-gruene",
-   "affects": [
-    "retired",
-    "work"
-   ],
-   "effect": "Abgelehnt. Abgeordnete behalten ihre eigene Altersversorgung. An deiner Rente ändert sich dadurch nichts.",
-   "effect_en": "Rejected. Members of the Bundestag keep their separate pension scheme. This does not change your pension."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gesetzliche-rentenversicherung-fuer-bundestagsabgeordnete-antrag-gruene"
   },
   {
    "id": 6845,
@@ -100,6 +100,12 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "retired",
+    "work"
+   ],
+   "effect": "Abgelehnt. Abgeordnete zahlen weiter nicht in die gesetzliche Rentenversicherung ein. An deiner Rente ändert sich dadurch nichts.",
+   "effect_en": "Rejected. Members of the Bundestag still do not pay into the statutory pension scheme. This does not change your pension.",
    "total": {
     "yes": 427,
     "no": 56,
@@ -162,13 +168,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-altersversorgung-von-abgeordneten-beschlussempfehlung",
-   "affects": [
-    "retired",
-    "work"
-   ],
-   "effect": "Abgelehnt. Abgeordnete zahlen weiter nicht in die gesetzliche Rentenversicherung ein. An deiner Rente ändert sich dadurch nichts.",
-   "effect_en": "Rejected. Members of the Bundestag still do not pay into the statutory pension scheme. This does not change your pension."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-altersversorgung-von-abgeordneten-beschlussempfehlung"
   },
   {
    "id": 6844,
@@ -184,6 +184,11 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "work"
+   ],
+   "effect": "Abgelehnt. Die Regeln zur Altersteilzeit gelten vorerst weiter. Eine Kommission schlägt vor, das Mindestalter von 55 auf 58 Jahre anzuheben.",
+   "effect_en": "Rejected. The rules on partial retirement stay as they are for now. A commission proposes raising the minimum age from 55 to 58.",
    "total": {
     "yes": 307,
     "no": 175,
@@ -246,12 +251,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-altersteilzeit-beschlussempfehlung",
-   "affects": [
-    "work"
-   ],
-   "effect": "Abgelehnt. Die Regeln zur Altersteilzeit gelten vorerst weiter. Eine Kommission schlägt vor, das Mindestalter von 55 auf 58 Jahre anzuheben.",
-   "effect_en": "Rejected. The rules on partial retirement stay as they are for now. A commission proposes raising the minimum age from 55 to 58."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-altersteilzeit-beschlussempfehlung"
   },
   {
    "id": 6843,
@@ -267,6 +267,12 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "work",
+    "retired"
+   ],
+   "effect": "Abgelehnt. Die Rente ohne Abschläge nach 45 Jahren gilt vorerst weiter. Eine Kommission schlägt vor, sie abzuschaffen oder stark einzuschränken.",
+   "effect_en": "Rejected. The full pension after 45 years stays for now. A commission proposes abolishing or strongly limiting it.",
    "total": {
     "yes": 380,
     "no": 178,
@@ -329,13 +335,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-abschlagsfreien-rente-beschlussempfehlung",
-   "affects": [
-    "work",
-    "retired"
-   ],
-   "effect": "Abgelehnt. Die Rente ohne Abschläge nach 45 Jahren gilt vorerst weiter. Eine Kommission schlägt vor, sie abzuschaffen oder stark einzuschränken.",
-   "effect_en": "Rejected. The full pension after 45 years stays for now. A commission proposes abolishing or strongly limiting it."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-abschlagsfreien-rente-beschlussempfehlung"
   },
   {
    "id": 6842,
@@ -349,6 +349,11 @@
     "Gesundheit",
     "Medien, Kommunikation und Informationstechnik"
    ],
+   "affects": [
+    "insured"
+   ],
+   "effect": "Angenommen. Medizinregister dürfen Gesundheitsdaten leichter austauschen und für die Forschung nutzen. Je nach Register kannst du zustimmen oder widersprechen.",
+   "effect_en": "Passed. Medical registers may exchange health data more easily and use it for research. Depending on the register, you can consent or object.",
    "total": {
     "yes": 373,
     "no": 178,
@@ -411,12 +416,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/bessere-nutzung-von-gesundheitsdaten-aus-medizinregistern",
-   "affects": [
-    "insured"
-   ],
-   "effect": "Angenommen. Medizinregister dürfen Gesundheitsdaten leichter austauschen und für die Forschung nutzen. Je nach Register kannst du zustimmen oder widersprechen.",
-   "effect_en": "Passed. Medical registers may exchange health data more easily and use it for research. Depending on the register, you can consent or object."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/bessere-nutzung-von-gesundheitsdaten-aus-medizinregistern"
   },
   {
    "id": 6839,
@@ -432,6 +432,11 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "work"
+   ],
+   "effect": "Abgelehnt. Es bleibt vorerst beim Anstieg auf 67 Jahre. Eine Kommission schlägt vor, das Rentenalter danach an die Lebenserwartung zu koppeln.",
+   "effect_en": "Rejected. For now the retirement age still rises to 67. A commission proposes linking it to life expectancy after that.",
    "total": {
     "yes": 306,
     "no": 177,
@@ -494,12 +499,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-regelaltersgrenze-bei-der-rente-beschlussempfehlung",
-   "affects": [
-    "work"
-   ],
-   "effect": "Abgelehnt. Es bleibt vorerst beim Anstieg auf 67 Jahre. Eine Kommission schlägt vor, das Rentenalter danach an die Lebenserwartung zu koppeln.",
-   "effect_en": "Rejected. For now the retirement age still rises to 67. A commission proposes linking it to life expectancy after that."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-der-linken-zur-regelaltersgrenze-bei-der-rente-beschlussempfehlung"
   },
   {
    "id": 6841,
@@ -513,6 +513,11 @@
     "Öffentliche Finanzen, Steuern und Abgaben",
     "Verkehr"
    ],
+   "affects": [
+    "car"
+   ],
+   "effect": "Angenommen. Die Autobahn GmbH kann begrenzt Kredite aufnehmen und erhält einen Teil der Lkw-Maut. Bau und Sanierung sollen dadurch besser planbar werden.",
+   "effect_en": "Passed. The motorway company can borrow to a limited extent and gets part of the lorry toll. This is meant to make building and repairs easier to plan.",
    "total": {
     "yes": 309,
     "no": 247,
@@ -575,12 +580,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neue-finanzierung-der-autobahnen",
-   "affects": [
-    "car"
-   ],
-   "effect": "Angenommen. Die Autobahn GmbH kann begrenzt Kredite aufnehmen und erhält einen Teil der Lkw-Maut. Bau und Sanierung sollen dadurch besser planbar werden.",
-   "effect_en": "Passed. The motorway company can borrow to a limited extent and gets part of the lorry toll. This is meant to make building and repairs easier to plan."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neue-finanzierung-der-autobahnen"
   },
   {
    "id": 6838,
@@ -671,6 +671,13 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Gesundheit"
    ],
+   "affects": [
+    "care",
+    "kids",
+    "work"
+   ],
+   "effect": "Angenommen. Der Entlastungsbetrag von 131 € bei Pflegegrad 1 soll entfallen, neue Pflegegrade werden schwerer zu bekommen. Wer schon einen Pflegegrad hat, soll ihn behalten. Kinderlose und Menschen mit höherem Einkommen zahlen mehr Beitrag.",
+   "effect_en": "Passed. The €131 relief amount for care level 1 is to end, and new care levels become harder to get. Existing care levels are to stay. Childless people and people with higher incomes pay higher contributions.",
    "total": {
     "yes": 305,
     "no": 269,
@@ -733,14 +740,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-der-pflegeversicherung",
-   "affects": [
-    "care",
-    "kids",
-    "work"
-   ],
-   "effect": "Angenommen. Der Entlastungsbetrag von 131 € bei Pflegegrad 1 soll entfallen, neue Pflegegrade werden schwerer zu bekommen. Wer schon einen Pflegegrad hat, soll ihn behalten. Kinderlose und Menschen mit höherem Einkommen zahlen mehr Beitrag.",
-   "effect_en": "Passed. The €131 relief amount for care level 1 is to end, and new care levels become harder to get. Existing care levels are to stay. Childless people and people with higher incomes pay higher contributions."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-der-pflegeversicherung"
   },
   {
    "id": 6824,
@@ -754,6 +754,11 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "own"
+   ],
+   "effect": "Angenommen. Die Förderung neuer Solaranlagen und Windräder wird ab 2027 neu geregelt. Bis 2030 sollen weiter mindestens 80 % des Stroms aus erneuerbaren Quellen kommen.",
+   "effect_en": "Passed. Support for new solar and wind power is reorganised from 2027. At least 80% of electricity is still to come from renewable sources by 2030.",
    "total": {
     "yes": 307,
     "no": 194,
@@ -816,12 +821,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes-eeg",
-   "affects": [
-    "own"
-   ],
-   "effect": "Angenommen. Die Förderung neuer Solaranlagen und Windräder wird ab 2027 neu geregelt. Bis 2030 sollen weiter mindestens 80 % des Stroms aus erneuerbaren Quellen kommen.",
-   "effect_en": "Passed. Support for new solar and wind power is reorganised from 2027. At least 80% of electricity is still to come from renewable sources by 2030."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes-eeg"
   },
   {
    "id": 6826,
@@ -835,6 +835,11 @@
     "Gesundheit",
     "Recht"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Angenommen. Das war die Abstimmung in zweiter Lesung. Ab 2030 sollen alle Erwachsenen als mögliche Organspender gelten, wenn sie nicht widersprechen.",
+   "effect_en": "Passed. This was the vote in second reading. From 2030 all adults are to count as possible organ donors unless they object.",
    "total": {
     "yes": 356,
     "no": 225,
@@ -897,12 +902,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-der-widerspruchsloesung-bei-der-organspende-zweite-lesung",
-   "affects": [
-    "all"
-   ],
-   "effect": "Angenommen. Das war die Abstimmung in zweiter Lesung. Ab 2030 sollen alle Erwachsenen als mögliche Organspender gelten, wenn sie nicht widersprechen.",
-   "effect_en": "Passed. This was the vote in second reading. From 2030 all adults are to count as possible organ donors unless they object."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-der-widerspruchsloesung-bei-der-organspende-zweite-lesung"
   },
   {
    "id": 6820,
@@ -916,6 +916,11 @@
     "Gesundheit",
     "Recht"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Angenommen. Ab 2030 sollen alle Erwachsenen als mögliche Organspender gelten, wenn sie nicht widersprechen. Du kannst jederzeit widersprechen.",
+   "effect_en": "Passed. From 2030 all adults are to count as possible organ donors unless they object. You can object at any time.",
    "total": {
     "yes": 354,
     "no": 212,
@@ -978,12 +983,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-der-widerspruchsloesung-bei-der-organspende",
-   "affects": [
-    "all"
-   ],
-   "effect": "Angenommen. Ab 2030 sollen alle Erwachsenen als mögliche Organspender gelten, wenn sie nicht widersprechen. Du kannst jederzeit widersprechen.",
-   "effect_en": "Passed. From 2030 all adults are to count as possible organ donors unless they object. You can object at any time."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-der-widerspruchsloesung-bei-der-organspende"
   },
   {
    "id": 6783,
@@ -1457,6 +1457,11 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "kids"
+   ],
+   "effect": "Abgelehnt. Das Kindergeld wird beim Unterhaltsvorschuss weiter vollständig abgezogen. Das betrifft Alleinerziehende, die ihn bekommen.",
+   "effect_en": "Rejected. Child benefit is still fully deducted from advance maintenance payments. This concerns single parents who receive them.",
    "total": {
     "yes": 129,
     "no": 447,
@@ -1519,12 +1524,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/kindergeld-beim-unterhaltsvorschuss-nur-zur-haelfte-anrechnen",
-   "affects": [
-    "kids"
-   ],
-   "effect": "Abgelehnt. Das Kindergeld wird beim Unterhaltsvorschuss weiter vollständig abgezogen. Das betrifft Alleinerziehende, die ihn bekommen.",
-   "effect_en": "Rejected. Child benefit is still fully deducted from advance maintenance payments. This concerns single parents who receive them."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/kindergeld-beim-unterhaltsvorschuss-nur-zur-haelfte-anrechnen"
   },
   {
    "id": 6767,
@@ -1538,6 +1538,11 @@
     "Bildung und Erziehung",
     "Gesellschaftspolitik, soziale Gruppen"
    ],
+   "affects": [
+    "kids"
+   ],
+   "effect": "Abgelehnt. Die von der Linken geforderten zusätzlichen Bundesmittel für Kitas kommen nicht.",
+   "effect_en": "Rejected. The additional federal money for daycare centres demanded by The Left will not come.",
    "total": {
     "yes": 56,
     "no": 456,
@@ -1600,12 +1605,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/mehr-geld-und-bessere-bedingungen-fuer-kitas-entschliessungsantrag",
-   "affects": [
-    "kids"
-   ],
-   "effect": "Abgelehnt. Die von der Linken geforderten zusätzlichen Bundesmittel für Kitas kommen nicht.",
-   "effect_en": "Rejected. The additional federal money for daycare centres demanded by The Left will not come."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/mehr-geld-und-bessere-bedingungen-fuer-kitas-entschliessungsantrag"
   },
   {
    "id": 6766,
@@ -1619,6 +1619,11 @@
     "Energie",
     "Recht"
    ],
+   "affects": [
+    "own"
+   ],
+   "effect": "Abgelehnt. Das von den Grünen vorgeschlagene Fördermodell für Wind- und Solaranlagen kommt nicht. Beschlossen wurde später die Reform der Bundesregierung.",
+   "effect_en": "Rejected. The Greens' model for supporting wind and solar power will not come. The government's reform was passed later.",
    "total": {
     "yes": 131,
     "no": 450,
@@ -1681,12 +1686,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes",
-   "affects": [
-    "own"
-   ],
-   "effect": "Abgelehnt. Das von den Grünen vorgeschlagene Fördermodell für Wind- und Solaranlagen kommt nicht. Beschlossen wurde später die Reform der Bundesregierung.",
-   "effect_en": "Rejected. The Greens' model for supporting wind and solar power will not come. The government's reform was passed later."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes"
   },
   {
    "id": 6756,
@@ -1700,6 +1700,11 @@
     "Bildung und Erziehung",
     "Gesellschaftspolitik, soziale Gruppen"
    ],
+   "affects": [
+    "kids"
+   ],
+   "effect": "Angenommen. Spätestens im fünften Lebensjahr soll bei allen Kindern der Entwicklungs- und Sprachstand festgestellt werden. Bei Bedarf folgt Förderung.",
+   "effect_en": "Passed. Every child's language and general development is to be assessed by the age of five at the latest. Support follows where needed.",
    "total": {
     "yes": 457,
     "no": 132,
@@ -1762,12 +1767,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/verbesserung-der-startchancen-von-kindern-und-der-qualitaetsentwicklung-in-kitas",
-   "affects": [
-    "kids"
-   ],
-   "effect": "Angenommen. Spätestens im fünften Lebensjahr soll bei allen Kindern der Entwicklungs- und Sprachstand festgestellt werden. Bei Bedarf folgt Förderung.",
-   "effect_en": "Passed. Every child's language and general development is to be assessed by the age of five at the latest. Support follows where needed."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/verbesserung-der-startchancen-von-kindern-und-der-qualitaetsentwicklung-in-kitas"
   },
   {
    "id": 6755,
@@ -1858,6 +1858,13 @@
     "Öffentliche Finanzen, Steuern und Abgaben",
     "Umwelt"
    ],
+   "affects": [
+    "car",
+    "own",
+    "rent"
+   ],
+   "effect": "Angenommen. Der CO₂-Preis auf Benzin, Diesel, Heizöl und Erdgas steigt 2027 nicht. Er bleibt bei 55 bis 65 € je Tonne.",
+   "effect_en": "Passed. The CO₂ price on petrol, diesel, heating oil and natural gas does not rise in 2027. It stays at €55 to €65 per tonne.",
    "total": {
     "yes": 303,
     "no": 210,
@@ -1920,14 +1927,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-brennstoffemissionshandelsgesetzes-co2-preis",
-   "affects": [
-    "car",
-    "own",
-    "rent"
-   ],
-   "effect": "Angenommen. Der CO₂-Preis auf Benzin, Diesel, Heizöl und Erdgas steigt 2027 nicht. Er bleibt bei 55 bis 65 € je Tonne.",
-   "effect_en": "Passed. The CO₂ price on petrol, diesel, heating oil and natural gas does not rise in 2027. It stays at €55 to €65 per tonne."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-brennstoffemissionshandelsgesetzes-co2-preis"
   },
   {
    "id": 6731,
@@ -2092,6 +2092,11 @@
    "topics": [
     "Verkehr"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Angenommen. Die Planung einer neuen Schnellfahrstrecke zwischen Hannover und Hamburg geht weiter. Bis zur Fertigstellung dauert es noch Jahre.",
+   "effect_en": "Passed. Planning continues for a new high-speed line between Hanover and Hamburg. It will be years before it is finished.",
    "total": {
     "yes": 416,
     "no": 131,
@@ -2154,12 +2159,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neubau-bahnstrecke-hannover-hamburg-beschlussempfehlung",
-   "affects": [
-    "all"
-   ],
-   "effect": "Angenommen. Die Planung einer neuen Schnellfahrstrecke zwischen Hannover und Hamburg geht weiter. Bis zur Fertigstellung dauert es noch Jahre.",
-   "effect_en": "Passed. Planning continues for a new high-speed line between Hanover and Hamburg. It will be years before it is finished."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neubau-bahnstrecke-hannover-hamburg-beschlussempfehlung"
   },
   {
    "id": 6727,
@@ -2173,6 +2173,12 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Gesundheit"
    ],
+   "affects": [
+    "kids",
+    "insured"
+   ],
+   "effect": "Angenommen. Der Zugang zum Pränataltest NIPT über die Krankenkasse soll bei medizinischer Begründung nicht schwerer werden als heute.",
+   "effect_en": "Passed. Where there is a medical reason, access to the prenatal test NIPT through health insurance is not to become harder than today.",
    "total": {
     "yes": 511,
     "no": 24,
@@ -2235,13 +2241,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/bisherigen-umfang-der-nipt-kassenleistung-erhalten-aenderungsantrag",
-   "affects": [
-    "kids",
-    "insured"
-   ],
-   "effect": "Angenommen. Der Zugang zum Pränataltest NIPT über die Krankenkasse soll bei medizinischer Begründung nicht schwerer werden als heute.",
-   "effect_en": "Passed. Where there is a medical reason, access to the prenatal test NIPT through health insurance is not to become harder than today."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/bisherigen-umfang-der-nipt-kassenleistung-erhalten-aenderungsantrag"
   },
   {
    "id": 6724,
@@ -2254,6 +2254,11 @@
    "topics": [
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "savings"
+   ],
+   "effect": "Abgelehnt. Gewinne aus Kryptowerten bleiben für Privatpersonen nach einem Jahr Haltedauer steuerfrei.",
+   "effect_en": "Rejected. Private gains from crypto assets stay tax-free after a holding period of one year.",
    "total": {
     "yes": 132,
     "no": 445,
@@ -2316,12 +2321,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/dritter-gesetzentwurf-steuerfreiheit-fuer-kryptogewinne-nach-einem-jahr-abschaffen",
-   "affects": [
-    "savings"
-   ],
-   "effect": "Abgelehnt. Gewinne aus Kryptowerten bleiben für Privatpersonen nach einem Jahr Haltedauer steuerfrei.",
-   "effect_en": "Rejected. Private gains from crypto assets stay tax-free after a holding period of one year."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/dritter-gesetzentwurf-steuerfreiheit-fuer-kryptogewinne-nach-einem-jahr-abschaffen"
   },
   {
    "id": 6723,
@@ -2335,6 +2335,11 @@
     "Öffentliche Finanzen, Steuern und Abgaben",
     "Raumordnung, Bau- und Wohnungswesen"
    ],
+   "affects": [
+    "savings"
+   ],
+   "effect": "Abgelehnt. Wer eine vermietete Immobilie nach zehn Jahren verkauft, muss den Gewinn als Privatperson weiter nicht versteuern.",
+   "effect_en": "Rejected. Private owners who sell a rented property after ten years still pay no tax on the gain.",
    "total": {
     "yes": 131,
     "no": 446,
@@ -2397,12 +2402,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/zweiter-gesetzentwurf-steuerfreiheit-beim-verkauf-vermieteter-immobilien-nach-zehn-jahren-abschaffen",
-   "affects": [
-    "savings"
-   ],
-   "effect": "Abgelehnt. Wer eine vermietete Immobilie nach zehn Jahren verkauft, muss den Gewinn als Privatperson weiter nicht versteuern.",
-   "effect_en": "Rejected. Private owners who sell a rented property after ten years still pay no tax on the gain."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/zweiter-gesetzentwurf-steuerfreiheit-beim-verkauf-vermieteter-immobilien-nach-zehn-jahren-abschaffen"
   },
   {
    "id": 6722,
@@ -2492,6 +2492,12 @@
     "Öffentliche Finanzen, Steuern und Abgaben",
     "Raumordnung, Bau- und Wohnungswesen"
    ],
+   "affects": [
+    "savings",
+    "rent"
+   ],
+   "effect": "Abgelehnt. Unternehmen mit mehr als 300 Mietwohnungen können beim Vererben weiter steuerlich begünstigt werden. Kleinere Erbschaften sind davon nicht betroffen.",
+   "effect_en": "Rejected. Companies with more than 300 rented flats can still get tax relief when inherited. Smaller inheritances are not affected.",
    "total": {
     "yes": 445,
     "no": 132,
@@ -2554,13 +2560,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/beschlussempfehlung-zu-viertem-antrag-steuerverguenstigung-fuer-grosse-wohnungsbestaende-beibehalten",
-   "affects": [
-    "savings",
-    "rent"
-   ],
-   "effect": "Abgelehnt. Unternehmen mit mehr als 300 Mietwohnungen können beim Vererben weiter steuerlich begünstigt werden. Kleinere Erbschaften sind davon nicht betroffen.",
-   "effect_en": "Rejected. Companies with more than 300 rented flats can still get tax relief when inherited. Smaller inheritances are not affected."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/beschlussempfehlung-zu-viertem-antrag-steuerverguenstigung-fuer-grosse-wohnungsbestaende-beibehalten"
   },
   {
    "id": 6720,
@@ -2650,6 +2650,11 @@
    "topics": [
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "savings"
+   ],
+   "effect": "Abgelehnt. Die Sonderregel für geerbtes Betriebsvermögen ab 26 Millionen € bleibt. Private Erbschaften ohne Betrieb betrifft das nicht.",
+   "effect_en": "Rejected. The special rule for inherited business assets above €26 million stays. Private inheritances without a business are not affected.",
    "total": {
     "yes": 445,
     "no": 132,
@@ -2712,12 +2717,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/beschlussempfehlung-zu-zweitem-antrag-sonderregel-bei-sehr-grossen-erbschaften-beibehalten",
-   "affects": [
-    "savings"
-   ],
-   "effect": "Abgelehnt. Die Sonderregel für geerbtes Betriebsvermögen ab 26 Millionen € bleibt. Private Erbschaften ohne Betrieb betrifft das nicht.",
-   "effect_en": "Rejected. The special rule for inherited business assets above €26 million stays. Private inheritances without a business are not affected."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/beschlussempfehlung-zu-zweitem-antrag-sonderregel-bei-sehr-grossen-erbschaften-beibehalten"
   },
   {
    "id": 6717,
@@ -2807,6 +2807,12 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Gesundheit"
    ],
+   "affects": [
+    "kids",
+    "insured"
+   ],
+   "effect": "Angenommen. Nutzung und Folgen des Pränataltests NIPT werden untersucht. An der Kassenleistung ändert sich dadurch erst einmal nichts.",
+   "effect_en": "Passed. The use and effects of the prenatal test NIPT will be studied. This does not change the coverage for now.",
    "total": {
     "yes": 527,
     "no": 18,
@@ -2869,13 +2875,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/monitoring-der-kassenzulassung-des-nicht-invasiven-praenataltests-nipt",
-   "affects": [
-    "kids",
-    "insured"
-   ],
-   "effect": "Angenommen. Nutzung und Folgen des Pränataltests NIPT werden untersucht. An der Kassenleistung ändert sich dadurch erst einmal nichts.",
-   "effect_en": "Passed. The use and effects of the prenatal test NIPT will be studied. This does not change the coverage for now."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/monitoring-der-kassenzulassung-des-nicht-invasiven-praenataltests-nipt"
   },
   {
    "id": 6683,
@@ -2889,6 +2889,13 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "car",
+    "own",
+    "rent"
+   ],
+   "effect": "Abgelehnt. Eine Sondersteuer auf außergewöhnlich hohe Unternehmensgewinne in Krisen kommt nicht. Die damit verbundenen Entlastungen bei Energiepreisen entfallen ebenfalls.",
+   "effect_en": "Rejected. There will be no special tax on exceptionally high company profits in crises, nor the energy price relief linked to it.",
    "total": {
     "yes": 127,
     "no": 417,
@@ -2951,14 +2958,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-einer-uebergewinnsteuer",
-   "affects": [
-    "car",
-    "own",
-    "rent"
-   ],
-   "effect": "Abgelehnt. Eine Sondersteuer auf außergewöhnlich hohe Unternehmensgewinne in Krisen kommt nicht. Die damit verbundenen Entlastungen bei Energiepreisen entfallen ebenfalls.",
-   "effect_en": "Rejected. There will be no special tax on exceptionally high company profits in crises, nor the energy price relief linked to it."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-einer-uebergewinnsteuer"
   },
   {
    "id": 6682,
@@ -2972,6 +2972,11 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "car"
+   ],
+   "effect": "Angenommen. Die Energiesteuer auf Benzin und Diesel sinkt vom 1. Oktober bis 31. Dezember 2026 um gut 14 Cent je Liter.",
+   "effect_en": "Passed. The energy tax on petrol and diesel falls by about 14 cents per litre from 1 October to 31 December 2026.",
    "total": {
     "yes": 434,
     "no": 128,
@@ -3034,12 +3039,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/tankrabatt-fuer-benzin-und-diesel",
-   "affects": [
-    "car"
-   ],
-   "effect": "Angenommen. Die Energiesteuer auf Benzin und Diesel sinkt vom 1. Oktober bis 31. Dezember 2026 um gut 14 Cent je Liter.",
-   "effect_en": "Passed. The energy tax on petrol and diesel falls by about 14 cents per litre from 1 October to 31 December 2026."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/tankrabatt-fuer-benzin-und-diesel"
   },
   {
    "id": 6662,
@@ -3206,6 +3206,11 @@
     "Gesundheit",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "insured"
+   ],
+   "effect": "Abgelehnt. Die Einsparungen der Krankenkassen-Reform gelten auch für Versicherte.",
+   "effect_en": "Rejected. The savings in the health insurance reform also apply to insured people.",
    "total": {
     "yes": 539,
     "no": 56,
@@ -3268,12 +3273,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-des-antrags-der-linken-krankenversicherte-entlasten-nicht-belasten",
-   "affects": [
-    "insured"
-   ],
-   "effect": "Abgelehnt. Die Einsparungen der Krankenkassen-Reform gelten auch für Versicherte.",
-   "effect_en": "Rejected. The savings in the health insurance reform also apply to insured people."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-des-antrags-der-linken-krankenversicherte-entlasten-nicht-belasten"
   },
   {
    "id": 6654,
@@ -3287,6 +3287,11 @@
     "Gesundheit",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "insured"
+   ],
+   "effect": "Abgelehnt. Die Forderung, das Budget für Psychotherapie nicht zu begrenzen, wurde nicht übernommen.",
+   "effect_en": "Rejected. The demand not to cap the budget for psychotherapy was not adopted.",
    "total": {
     "yes": 267,
     "no": 326,
@@ -3349,12 +3354,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/vierter-entschliessungsantrag-der-linken-zur-gkv-reform",
-   "affects": [
-    "insured"
-   ],
-   "effect": "Abgelehnt. Die Forderung, das Budget für Psychotherapie nicht zu begrenzen, wurde nicht übernommen.",
-   "effect_en": "Rejected. The demand not to cap the budget for psychotherapy was not adopted."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/vierter-entschliessungsantrag-der-linken-zur-gkv-reform"
   },
   {
    "id": 6653,
@@ -3444,6 +3444,12 @@
     "Gesundheit",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "insured",
+    "care"
+   ],
+   "effect": "Abgelehnt. Bei Genehmigung und Eigenanteil für Hilfsmittel wie Rollstühle und Hörgeräte ändert sich durch den Antrag nichts.",
+   "effect_en": "Rejected. The motion changes nothing about approval and co-payments for aids such as wheelchairs and hearing aids.",
    "total": {
     "yes": 135,
     "no": 456,
@@ -3506,13 +3512,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/zweiter-entschliessungsantrag-der-linken-zur-gkv-reform",
-   "affects": [
-    "insured",
-    "care"
-   ],
-   "effect": "Abgelehnt. Bei Genehmigung und Eigenanteil für Hilfsmittel wie Rollstühle und Hörgeräte ändert sich durch den Antrag nichts.",
-   "effect_en": "Rejected. The motion changes nothing about approval and co-payments for aids such as wheelchairs and hearing aids."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/zweiter-entschliessungsantrag-der-linken-zur-gkv-reform"
   },
   {
    "id": 6651,
@@ -3676,6 +3676,12 @@
    "topics": [
     "Energie"
    ],
+   "affects": [
+    "own",
+    "rent"
+   ],
+   "effect": "Angenommen. Die Pflicht zu 65 % erneuerbarer Energie bei neuen Heizungen entfällt. Neue Gas- und Ölheizungen müssen aber schrittweise klimafreundlichere Brennstoffe nutzen. Die Förderung läuft weiter.",
+   "effect_en": "Passed. New heating systems no longer have to use 65% renewable energy. New gas and oil heating must gradually switch to cleaner fuels, though. Funding continues.",
    "total": {
     "yes": 323,
     "no": 271,
@@ -3738,13 +3744,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gebaeudemodernisierungsgesetz",
-   "affects": [
-    "own",
-    "rent"
-   ],
-   "effect": "Angenommen. Die Pflicht zu 65 % erneuerbarer Energie bei neuen Heizungen entfällt. Neue Gas- und Ölheizungen müssen aber schrittweise klimafreundlichere Brennstoffe nutzen. Die Förderung läuft weiter.",
-   "effect_en": "Passed. New heating systems no longer have to use 65% renewable energy. New gas and oil heating must gradually switch to cleaner fuels, though. Funding continues."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gebaeudemodernisierungsgesetz"
   },
   {
    "id": 6601,
@@ -3758,6 +3758,11 @@
     "Gesundheit",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "insured"
+   ],
+   "effect": "Angenommen. Zuzahlungen steigen, der Zuschuss zum Zahnersatz sinkt, und die beitragsfreie Mitversicherung von Ehepartnern wird teils eingeschränkt. Ziel ist, die Beiträge zu stabilisieren.",
+   "effect_en": "Passed. Co-payments rise, the subsidy for dentures falls, and free co-insurance of spouses is partly limited. The aim is to keep contributions stable.",
    "total": {
     "yes": 318,
     "no": 284,
@@ -3820,12 +3825,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gkv-reform",
-   "affects": [
-    "insured"
-   ],
-   "effect": "Angenommen. Zuzahlungen steigen, der Zuschuss zum Zahnersatz sinkt, und die beitragsfreie Mitversicherung von Ehepartnern wird teils eingeschränkt. Ziel ist, die Beiträge zu stabilisieren.",
-   "effect_en": "Passed. Co-payments rise, the subsidy for dentures falls, and free co-insurance of spouses is partly limited. The aim is to keep contributions stable."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gkv-reform"
   },
   {
    "id": 6600,
@@ -3839,6 +3839,11 @@
     "Energie",
     "Verkehr"
    ],
+   "affects": [
+    "car"
+   ],
+   "effect": "Abgelehnt. Auf Autobahnen gibt es weiter kein allgemeines Tempolimit.",
+   "effect_en": "Rejected. There is still no general speed limit on motorways.",
    "total": {
     "yes": 137,
     "no": 467,
@@ -3901,12 +3906,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-eines-allgemeinen-tempolimits",
-   "affects": [
-    "car"
-   ],
-   "effect": "Abgelehnt. Auf Autobahnen gibt es weiter kein allgemeines Tempolimit.",
-   "effect_en": "Rejected. There is still no general speed limit on motorways."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-eines-allgemeinen-tempolimits"
   },
   {
    "id": 6598,
@@ -4071,6 +4071,12 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Gesundheit"
    ],
+   "affects": [
+    "kids",
+    "foreign"
+   ],
+   "effect": "Angenommen. Vaterschaften sollen genauer geprüft werden, wenn ein Missbrauch für das Aufenthaltsrecht vermutet wird.",
+   "effect_en": "Passed. Paternity is to be checked more closely where misuse for a residence permit is suspected.",
    "total": {
     "yes": 297,
     "no": 130,
@@ -4133,13 +4139,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/strengere-regeln-bei-vaterschaftsanerkennung",
-   "affects": [
-    "kids",
-    "foreign"
-   ],
-   "effect": "Angenommen. Vaterschaften sollen genauer geprüft werden, wenn ein Missbrauch für das Aufenthaltsrecht vermutet wird.",
-   "effect_en": "Passed. Paternity is to be checked more closely where misuse for a residence permit is suspected."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/strengere-regeln-bei-vaterschaftsanerkennung"
   },
   {
    "id": 6552,
@@ -4231,6 +4231,11 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "study"
+   ],
+   "effect": "Abgelehnt. Die geforderte Erhöhung des BAföG auf das Niveau der Grundsicherung kommt durch diesen Antrag nicht.",
+   "effect_en": "Rejected. The demanded increase in student aid to the level of basic income support will not come through this motion.",
    "total": {
     "yes": 442,
     "no": 141,
@@ -4293,12 +4298,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-einer-umfassenden-bafoeg-reform-beschlussempfehlung",
-   "affects": [
-    "study"
-   ],
-   "effect": "Abgelehnt. Die geforderte Erhöhung des BAföG auf das Niveau der Grundsicherung kommt durch diesen Antrag nicht.",
-   "effect_en": "Rejected. The demanded increase in student aid to the level of basic income support will not come through this motion."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-einer-umfassenden-bafoeg-reform-beschlussempfehlung"
   },
   {
    "id": 6541,
@@ -4465,6 +4465,11 @@
     "Gesundheit",
     "Raumordnung, Bau- und Wohnungswesen"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Abgelehnt. Die geforderte höhere Vergütung für Apotheken kommt durch diesen Antrag nicht.",
+   "effect_en": "Rejected. The demanded higher pay for pharmacies will not come through this motion.",
    "total": {
     "yes": 440,
     "no": 126,
@@ -4527,12 +4532,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/vorstoss-zur-zukunft-der-apothekenversorgung-abgelehnt-beschlussempfehlung",
-   "affects": [
-    "all"
-   ],
-   "effect": "Abgelehnt. Die geforderte höhere Vergütung für Apotheken kommt durch diesen Antrag nicht.",
-   "effect_en": "Rejected. The demanded higher pay for pharmacies will not come through this motion."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/vorstoss-zur-zukunft-der-apothekenversorgung-abgelehnt-beschlussempfehlung"
   },
   {
    "id": 6511,
@@ -4548,6 +4548,11 @@
     "Öffentliche Finanzen, Steuern und Abgaben",
     "Sport, Freizeit und Tourismus"
    ],
+   "affects": [
+    "farm"
+   ],
+   "effect": "Abgelehnt. An der Förderung ländlicher Projekte ändert sich dadurch erst einmal nichts. Über das EU-Programm wird auf europäischer Ebene entschieden.",
+   "effect_en": "Rejected. This does not change the funding of rural projects for now. The EU programme is decided at European level.",
    "total": {
     "yes": 417,
     "no": 73,
@@ -4610,12 +4615,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-staerkere-absicherung-des-eu-foerderprogramms-leader-beschlussempfehlung",
-   "affects": [
-    "farm"
-   ],
-   "effect": "Abgelehnt. An der Förderung ländlicher Projekte ändert sich dadurch erst einmal nichts. Über das EU-Programm wird auf europäischer Ebene entschieden.",
-   "effect_en": "Rejected. This does not change the funding of rural projects for now. The EU programme is decided at European level."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-staerkere-absicherung-des-eu-foerderprogramms-leader-beschlussempfehlung"
   },
   {
    "id": 6498,
@@ -4629,6 +4629,11 @@
     "Energie",
     "Recht"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Abgelehnt. Die Stromsteuer sank durch diesen Entwurf nicht für alle Haushalte.",
+   "effect_en": "Rejected. This bill did not cut the electricity tax for all households.",
    "total": {
     "yes": 270,
     "no": 310,
@@ -4691,12 +4696,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-stromsteuergesetzes-und-weiterer-vorschriften",
-   "affects": [
-    "all"
-   ],
-   "effect": "Abgelehnt. Die Stromsteuer sank durch diesen Entwurf nicht für alle Haushalte.",
-   "effect_en": "Rejected. This bill did not cut the electricity tax for all households."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-stromsteuergesetzes-und-weiterer-vorschriften"
   },
   {
    "id": 6497,
@@ -4712,6 +4712,12 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "car",
+    "work"
+   ],
+   "effect": "Abgelehnt. Die Pendlerpauschale wurde durch diesen Antrag nicht auf 50 Cent erhöht.",
+   "effect_en": "Rejected. This motion did not raise the commuter allowance to 50 cents.",
    "total": {
     "yes": 448,
     "no": 136,
@@ -4774,13 +4780,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-zur-erhoehung-der-pendlerpauschale-beschlussempfehlung",
-   "affects": [
-    "car",
-    "work"
-   ],
-   "effect": "Abgelehnt. Die Pendlerpauschale wurde durch diesen Antrag nicht auf 50 Cent erhöht.",
-   "effect_en": "Rejected. This motion did not raise the commuter allowance to 50 cents."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrags-zur-erhoehung-der-pendlerpauschale-beschlussempfehlung"
   },
   {
    "id": 6496,
@@ -4795,6 +4795,11 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "car"
+   ],
+   "effect": "Abgelehnt. Die von der AfD geforderten dauerhaft niedrigeren Steuern auf Kraftstoff kommen durch diesen Antrag nicht.",
+   "effect_en": "Rejected. The lower fuel taxes demanded by the AfD will not come through this motion.",
    "total": {
     "yes": 449,
     "no": 136,
@@ -4857,12 +4862,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrag-gegen-eine-uebergewinnsteuer-beschlussempfehlung",
-   "affects": [
-    "car"
-   ],
-   "effect": "Abgelehnt. Die von der AfD geforderten dauerhaft niedrigeren Steuern auf Kraftstoff kommen durch diesen Antrag nicht.",
-   "effect_en": "Rejected. The lower fuel taxes demanded by the AfD will not come through this motion."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-eines-antrag-gegen-eine-uebergewinnsteuer-beschlussempfehlung"
   },
   {
    "id": 6495,
@@ -4876,6 +4876,11 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "car"
+   ],
+   "effect": "Angenommen. Die Energiesteuer auf Benzin und Diesel sank vom 1. Mai bis 30. Juni 2026 um gut 14 Cent je Liter.",
+   "effect_en": "Passed. The energy tax on petrol and diesel fell by about 14 cents per litre from 1 May to 30 June 2026.",
    "total": {
     "yes": 451,
     "no": 134,
@@ -4938,12 +4943,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/temporaere-absenkung-der-energiesteuer-fuer-kraftstoffe",
-   "affects": [
-    "car"
-   ],
-   "effect": "Angenommen. Die Energiesteuer auf Benzin und Diesel sank vom 1. Mai bis 30. Juni 2026 um gut 14 Cent je Liter.",
-   "effect_en": "Passed. The energy tax on petrol and diesel fell by about 14 cents per litre from 1 May to 30 June 2026."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/temporaere-absenkung-der-energiesteuer-fuer-kraftstoffe"
   },
   {
    "id": 6455,
@@ -4958,6 +4958,12 @@
     "Staat und Verwaltung",
     "Wirtschaft"
    ],
+   "affects": [
+    "work",
+    "self"
+   ],
+   "effect": "Angenommen. Kleinere Betriebe müssen erst ab einer höheren Beschäftigtenzahl Sicherheitsbeauftragte bestellen.",
+   "effect_en": "Passed. Smaller companies only have to appoint safety officers from a higher number of employees.",
    "total": {
     "yes": 430,
     "no": 132,
@@ -5020,13 +5026,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/anhebung-des-schwellenwerts-in-betrieben-fuer-die-bestellung-von-sicherheitsbeauftragten",
-   "affects": [
-    "work",
-    "self"
-   ],
-   "effect": "Angenommen. Kleinere Betriebe müssen erst ab einer höheren Beschäftigtenzahl Sicherheitsbeauftragte bestellen.",
-   "effect_en": "Passed. Smaller companies only have to appoint safety officers from a higher number of employees."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/anhebung-des-schwellenwerts-in-betrieben-fuer-die-bestellung-von-sicherheitsbeauftragten"
   },
   {
    "id": 6451,
@@ -5116,6 +5116,11 @@
    "topics": [
     "Migration und Aufenthaltsrecht"
    ],
+   "affects": [
+    "foreign"
+   ],
+   "effect": "Abgelehnt. Es bleibt bei mindestens fünf Jahren bis zur Einbürgerung. Der Antrag wollte acht.",
+   "effect_en": "Rejected. It remains at least five years until naturalisation. The motion wanted eight.",
    "total": {
     "yes": 439,
     "no": 135,
@@ -5178,12 +5183,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-weitere-reform-des-staatsbuergerschaftsrechts-beschlussempfehlung",
-   "affects": [
-    "foreign"
-   ],
-   "effect": "Abgelehnt. Es bleibt bei mindestens fünf Jahren bis zur Einbürgerung. Der Antrag wollte acht.",
-   "effect_en": "Rejected. It remains at least five years until naturalisation. The motion wanted eight."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-weitere-reform-des-staatsbuergerschaftsrechts-beschlussempfehlung"
   },
   {
    "id": 6422,
@@ -5197,6 +5197,13 @@
     "Arbeit und Beschäftigung",
     "Soziale Sicherung"
    ],
+   "affects": [
+    "jobless",
+    "kids",
+    "rent"
+   ],
+   "effect": "Angenommen. Für Grundsicherung gelten strengere Pflichten zur Arbeit, für Eltern in der Regel ab dem 14. Lebensmonat des Kindes. Das geschützte Vermögen richtet sich nach dem Alter.",
+   "effect_en": "Passed. Basic income support comes with stricter duties to work, for parents usually from the child's 14th month. How much savings you may keep depends on your age.",
    "total": {
     "yes": 320,
     "no": 268,
@@ -5259,14 +5266,7 @@
      "position": "split"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/umgestaltung-des-buergergelds-zur-neuen-grundsicherung-sgb-ii",
-   "affects": [
-    "jobless",
-    "kids",
-    "rent"
-   ],
-   "effect": "Angenommen. Für Grundsicherung gelten strengere Pflichten zur Arbeit, für Eltern in der Regel ab dem 14. Lebensmonat des Kindes. Das geschützte Vermögen richtet sich nach dem Alter.",
-   "effect_en": "Passed. Basic income support comes with stricter duties to work, for parents usually from the child's 14th month. How much savings you may keep depends on your age."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/umgestaltung-des-buergergelds-zur-neuen-grundsicherung-sgb-ii"
   },
   {
    "id": 6419,
@@ -5280,6 +5280,11 @@
     "Europapolitik und Europäische Union",
     "Migration und Aufenthaltsrecht"
    ],
+   "affects": [
+    "foreign"
+   ],
+   "effect": "Angenommen. Deutsches Recht wird an das neue europäische Asylsystem angepasst.",
+   "effect_en": "Passed. German law is adapted to the new European asylum system.",
    "total": {
     "yes": 309,
     "no": 260,
@@ -5342,12 +5347,7 @@
      "position": "none"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/anpassung-des-nationalen-rechts-an-die-reform-des-gemeinsamen-europaeischen-asylsystems-geas-anpassungsgesetz",
-   "affects": [
-    "foreign"
-   ],
-   "effect": "Angenommen. Deutsches Recht wird an das neue europäische Asylsystem angepasst.",
-   "effect_en": "Passed. German law is adapted to the new European asylum system."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/anpassung-des-nationalen-rechts-an-die-reform-des-gemeinsamen-europaeischen-asylsystems-geas-anpassungsgesetz"
   },
   {
    "id": 6391,
@@ -5512,6 +5512,11 @@
    "topics": [
     "Recht"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Angenommen. Verträge, die du im Internet abschließt, sollst du per Knopf ebenso einfach widerrufen können.",
+   "effect_en": "Passed. You are to be able to cancel contracts made online just as easily, with a button.",
    "total": {
     "yes": 306,
     "no": 242,
@@ -5574,12 +5579,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/staerkung-von-verbraucherrechten-im-digitalen-vertragsabschluss",
-   "affects": [
-    "all"
-   ],
-   "effect": "Angenommen. Verträge, die du im Internet abschließt, sollst du per Knopf ebenso einfach widerrufen können.",
-   "effect_en": "Passed. You are to be able to cancel contracts made online just as easily, with a button."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/staerkung-von-verbraucherrechten-im-digitalen-vertragsabschluss"
   },
   {
    "id": 6372,
@@ -5593,6 +5593,11 @@
    "topics": [
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "savings"
+   ],
+   "effect": "Abgelehnt. Die Vergünstigungen für vererbtes Betriebsvermögen bleiben. Private Erbschaften ohne Betrieb betrifft das nicht.",
+   "effect_en": "Rejected. The relief for inherited business assets stays. Private inheritances without a business are not affected.",
    "total": {
     "yes": 507,
     "no": 47,
@@ -5655,12 +5660,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-der-streichung-von-steuerprivilegien-fuer-hoechste-erbschaften-beschlussempfehlung",
-   "affects": [
-    "savings"
-   ],
-   "effect": "Abgelehnt. Die Vergünstigungen für vererbtes Betriebsvermögen bleiben. Private Erbschaften ohne Betrieb betrifft das nicht.",
-   "effect_en": "Rejected. The relief for inherited business assets stays. Private inheritances without a business are not affected."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ablehnung-der-streichung-von-steuerprivilegien-fuer-hoechste-erbschaften-beschlussempfehlung"
   },
   {
    "id": 6371,
@@ -5902,6 +5902,11 @@
    "topics": [
     "Verteidigung"
    ],
+   "affects": [
+    "young"
+   ],
+   "effect": "Angenommen. Alle 18-Jährigen erhalten einen Fragebogen, für Männer ist er Pflicht. Männer ab Jahrgang 2008 werden gemustert. Der Dienst selbst bleibt freiwillig, solange sich genug melden.",
+   "effect_en": "Passed. All 18-year-olds get a questionnaire, which is compulsory for men. Men born from 2008 have a medical examination. Service itself stays voluntary as long as enough people sign up.",
    "total": {
     "yes": 323,
     "no": 272,
@@ -5964,12 +5969,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/modernisierung-des-wehrdienstes",
-   "affects": [
-    "young"
-   ],
-   "effect": "Angenommen. Alle 18-Jährigen erhalten einen Fragebogen, für Männer ist er Pflicht. Männer ab Jahrgang 2008 werden gemustert. Der Dienst selbst bleibt freiwillig, solange sich genug melden.",
-   "effect_en": "Passed. All 18-year-olds get a questionnaire, which is compulsory for men. Men born from 2008 have a medical examination. Service itself stays voluntary as long as enough people sign up."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/modernisierung-des-wehrdienstes"
   },
   {
    "id": 6357,
@@ -5983,6 +5983,11 @@
     "Migration und Aufenthaltsrecht",
     "Recht"
    ],
+   "affects": [
+    "foreign"
+   ],
+   "effect": "Angenommen. Die Regierung kann sichere Herkunftsstaaten per Verordnung festlegen. In Abschiebehaft entfällt der beigeordnete Anwalt.",
+   "effect_en": "Passed. The government can declare countries of origin safe by decree. People in detention pending deportation no longer get an assigned lawyer.",
    "total": {
     "yes": 455,
     "no": 130,
@@ -6045,12 +6050,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neuregelung-zu-sicheren-herkunftsstaaten-und-abschaffung-anwaltlicher-vertretung-bei-abschiebehaft",
-   "affects": [
-    "foreign"
-   ],
-   "effect": "Angenommen. Die Regierung kann sichere Herkunftsstaaten per Verordnung festlegen. In Abschiebehaft entfällt der beigeordnete Anwalt.",
-   "effect_en": "Passed. The government can declare countries of origin safe by decree. People in detention pending deportation no longer get an assigned lawyer."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neuregelung-zu-sicheren-herkunftsstaaten-und-abschaffung-anwaltlicher-vertretung-bei-abschiebehaft"
   },
   {
    "id": 6356,
@@ -6063,6 +6063,13 @@
    "topics": [
     "Gesellschaftspolitik, soziale Gruppen"
    ],
+   "affects": [
+    "retired",
+    "work",
+    "kids"
+   ],
+   "effect": "Angenommen. Das Rentenniveau bleibt bis 2031 bei 48 %. Für vor 1992 geborene Kinder werden drei Jahre Erziehungszeit angerechnet.",
+   "effect_en": "Passed. The pension level stays at 48% until 2031. Three years of child-raising count for children born before 1992.",
    "total": {
     "yes": 318,
     "no": 224,
@@ -6125,14 +6132,7 @@
      "position": "abstain"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/stabilisierung-des-rentenniveaus-und-gleichstellung-der-kindererziehungszeiten",
-   "affects": [
-    "retired",
-    "work",
-    "kids"
-   ],
-   "effect": "Angenommen. Das Rentenniveau bleibt bis 2031 bei 48 %. Für vor 1992 geborene Kinder werden drei Jahre Erziehungszeit angerechnet.",
-   "effect_en": "Passed. The pension level stays at 48% until 2031. Three years of child-raising count for children born before 1992."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/stabilisierung-des-rentenniveaus-und-gleichstellung-der-kindererziehungszeiten"
   },
   {
    "id": 6355,
@@ -6147,6 +6147,13 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "own",
+    "rent",
+    "car"
+   ],
+   "effect": "Abgelehnt. CO₂-Preis und Regeln für Heizungen wurden durch diesen Antrag nicht abgeschafft.",
+   "effect_en": "Rejected. This motion did not abolish the CO₂ price or the rules for heating systems.",
    "total": {
     "yes": 442,
     "no": 138,
@@ -6209,14 +6216,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-abschaffung-der-co2-bepreisung-beschlussempfehlung",
-   "affects": [
-    "own",
-    "rent",
-    "car"
-   ],
-   "effect": "Abgelehnt. CO₂-Preis und Regeln für Heizungen wurden durch diesen Antrag nicht abgeschafft.",
-   "effect_en": "Rejected. This motion did not abolish the CO₂ price or the rules for heating systems."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-abschaffung-der-co2-bepreisung-beschlussempfehlung"
   },
   {
    "id": 6354,
@@ -6531,6 +6531,11 @@
    "topics": [
     "Gesundheit"
    ],
+   "affects": [
+    "farm"
+   ],
+   "effect": "Angenommen. Tierhalter melden Daten zum Einsatz von Antibiotika nur noch jährlich statt halbjährlich.",
+   "effect_en": "Passed. Livestock owners report data on the use of antibiotics once a year instead of twice.",
    "total": {
     "yes": 238,
     "no": 120,
@@ -6593,12 +6598,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-tierarzneimittelgesetzes-und-des-apothekengesetzes",
-   "affects": [
-    "farm"
-   ],
-   "effect": "Angenommen. Tierhalter melden Daten zum Einsatz von Antibiotika nur noch jährlich statt halbjährlich.",
-   "effect_en": "Passed. Livestock owners report data on the use of antibiotics once a year instead of twice."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-tierarzneimittelgesetzes-und-des-apothekengesetzes"
   },
   {
    "id": 6329,
@@ -6612,6 +6612,11 @@
     "Energie",
     "Öffentliche Finanzen, Steuern und Abgaben"
    ],
+   "affects": [
+    "all"
+   ],
+   "effect": "Angenommen. Der Bund gab 2026 einen Zuschuss von 6,5 Milliarden € zu den Stromnetzen. Das sollte die Strompreise senken.",
+   "effect_en": "Passed. The federal government gave €6.5 billion towards the electricity grids in 2026. This was meant to lower electricity prices.",
    "total": {
     "yes": 309,
     "no": 0,
@@ -6674,12 +6679,7 @@
      "position": "abstain"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/zuschuss-zu-den-uebertragungsnetzkosten-fuer-das-jahr-2026",
-   "affects": [
-    "all"
-   ],
-   "effect": "Angenommen. Der Bund gab 2026 einen Zuschuss von 6,5 Milliarden € zu den Stromnetzen. Das sollte die Strompreise senken.",
-   "effect_en": "Passed. The federal government gave €6.5 billion towards the electricity grids in 2026. This was meant to lower electricity prices."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/zuschuss-zu-den-uebertragungsnetzkosten-fuer-das-jahr-2026"
   },
   {
    "id": 6327,
@@ -6923,6 +6923,12 @@
     "Innere Sicherheit",
     "Wissenschaft, Forschung und Technologie"
    ],
+   "affects": [
+    "self",
+    "work"
+   ],
+   "effect": "Angenommen. Der Zoll prüft auf Schwarzarbeit stärker mit Datenabgleich und digital.",
+   "effect_en": "Passed. Customs officers check for undeclared work more with data matching and digital tools.",
    "total": {
     "yes": 322,
     "no": 50,
@@ -6985,13 +6991,7 @@
      "position": "abstain"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/modernisierung-und-digitalisierung-der-bekaempfung-von-schwarzarbeit",
-   "affects": [
-    "self",
-    "work"
-   ],
-   "effect": "Angenommen. Der Zoll prüft auf Schwarzarbeit stärker mit Datenabgleich und digital.",
-   "effect_en": "Passed. Customs officers check for undeclared work more with data matching and digital tools."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/modernisierung-und-digitalisierung-der-bekaempfung-von-schwarzarbeit"
   },
   {
    "id": 6319,
@@ -7158,6 +7158,11 @@
     "Gesundheit",
     "Migration und Aufenthaltsrecht"
    ],
+   "affects": [
+    "foreign"
+   ],
+   "effect": "Abgelehnt. Die medizinische Versorgung von Asylbewerbern wurde durch diesen Antrag nicht eingeschränkt.",
+   "effect_en": "Rejected. This motion did not restrict medical care for asylum seekers.",
    "total": {
     "yes": 434,
     "no": 126,
@@ -7220,12 +7225,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-einschraenkung-der-medizinischen-versorgung-von-auslaenderinnen-beschlussempfehlung",
-   "affects": [
-    "foreign"
-   ],
-   "effect": "Abgelehnt. Die medizinische Versorgung von Asylbewerbern wurde durch diesen Antrag nicht eingeschränkt.",
-   "effect_en": "Rejected. This motion did not restrict medical care for asylum seekers."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-einschraenkung-der-medizinischen-versorgung-von-auslaenderinnen-beschlussempfehlung"
   },
   {
    "id": 6315,
@@ -7314,6 +7314,11 @@
     "Raumordnung, Bau- und Wohnungswesen",
     "Recht"
    ],
+   "affects": [
+    "rent"
+   ],
+   "effect": "Abgelehnt. Die Regeln gegen überhöhte Mieten wurden durch diesen Entwurf nicht verschärft.",
+   "effect_en": "Rejected. This bill did not tighten the rules against excessive rents.",
    "total": {
     "yes": 131,
     "no": 440,
@@ -7376,12 +7381,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/mietwuchergesetz",
-   "affects": [
-    "rent"
-   ],
-   "effect": "Abgelehnt. Die Regeln gegen überhöhte Mieten wurden durch diesen Entwurf nicht verschärft.",
-   "effect_en": "Rejected. This bill did not tighten the rules against excessive rents."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/mietwuchergesetz"
   },
   {
    "id": 6278,
@@ -7395,6 +7395,11 @@
    "topics": [
     "Landwirtschaft und Ernährung"
    ],
+   "affects": [
+    "farm"
+   ],
+   "effect": "Abgelehnt. Die frühere Erstattung für Agrardiesel kam durch diesen Antrag nicht zurück.",
+   "effect_en": "Rejected. This motion did not bring back the former refund for agricultural diesel.",
    "total": {
     "yes": 436,
     "no": 126,
@@ -7457,12 +7462,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-wiedereinfuehrung-der-agrardieselrueckerstattung-beschlussempfehlung",
-   "affects": [
-    "farm"
-   ],
-   "effect": "Abgelehnt. Die frühere Erstattung für Agrardiesel kam durch diesen Antrag nicht zurück.",
-   "effect_en": "Rejected. This motion did not bring back the former refund for agricultural diesel."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-wiedereinfuehrung-der-agrardieselrueckerstattung-beschlussempfehlung"
   },
   {
    "id": 6286,
@@ -7478,6 +7478,11 @@
     "Verkehr",
     "Wirtschaft"
    ],
+   "affects": [
+    "car"
+   ],
+   "effect": "Abgelehnt. Die EU-Regel gilt damit weiter: Ab 2035 sollen nur noch emissionsfreie Autos neu zugelassen werden. Dein vorhandenes Auto betrifft das nicht.",
+   "effect_en": "Rejected. The EU rule stays in place: from 2035 only emission-free cars are to be newly registered. A car you already own is not affected.",
    "total": {
     "yes": 433,
     "no": 138,
@@ -7540,12 +7545,7 @@
      "position": "yes"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-abschaffung-des-verbrenner-verbots-beschlussempfehlung",
-   "affects": [
-    "car"
-   ],
-   "effect": "Abgelehnt. Die EU-Regel gilt damit weiter: Ab 2035 sollen nur noch emissionsfreie Autos neu zugelassen werden. Dein vorhandenes Auto betrifft das nicht.",
-   "effect_en": "Rejected. The EU rule stays in place: from 2035 only emission-free cars are to be newly registered. A car you already own is not affected."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/keine-abschaffung-des-verbrenner-verbots-beschlussempfehlung"
   },
   {
    "id": 6285,
@@ -7710,6 +7710,11 @@
    "topics": [
     "Migration und Aufenthaltsrecht"
    ],
+   "affects": [
+    "foreign"
+   ],
+   "effect": "Angenommen. Eine Einbürgerung ist frühestens nach fünf Jahren möglich. Die Abkürzung auf drei Jahre entfällt.",
+   "effect_en": "Passed. Naturalisation is possible after five years at the earliest. The shortcut after three years ends.",
    "total": {
     "yes": 450,
     "no": 134,
@@ -7772,12 +7777,7 @@
      "position": "no"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-staatsangehoerigkeitsgesetzes",
-   "affects": [
-    "foreign"
-   ],
-   "effect": "Angenommen. Eine Einbürgerung ist frühestens nach fünf Jahren möglich. Die Abkürzung auf drei Jahre entfällt.",
-   "effect_en": "Passed. Naturalisation is possible after five years at the earliest. The shortcut after three years ends."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aenderung-des-staatsangehoerigkeitsgesetzes"
   },
   {
    "id": 6251,
@@ -8095,6 +8095,11 @@
     "Gesellschaftspolitik, soziale Gruppen",
     "Migration und Aufenthaltsrecht"
    ],
+   "affects": [
+    "foreign"
+   ],
+   "effect": "Angenommen. Der Familiennachzug für subsidiär Schutzberechtigte ist für zwei Jahre ausgesetzt. Ausnahmen gibt es in Härtefällen.",
+   "effect_en": "Passed. Family reunification for people with subsidiary protection is suspended for two years, with exceptions in cases of hardship.",
    "total": {
     "yes": 444,
     "no": 133,
@@ -8157,12 +8162,7 @@
      "position": "none"
     }
    ],
-   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aussetzung-des-familiennachzugs-fuer-subsidiaer-schutzberechtigte",
-   "affects": [
-    "foreign"
-   ],
-   "effect": "Angenommen. Der Familiennachzug für subsidiär Schutzberechtigte ist für zwei Jahre ausgesetzt. Ausnahmen gibt es in Härtefällen.",
-   "effect_en": "Passed. Family reunification for people with subsidiary protection is suspended for two years, with exceptions in cases of hardship."
+   "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/aussetzung-des-familiennachzugs-fuer-subsidiaer-schutzberechtigte"
   },
   {
    "id": 6151,
