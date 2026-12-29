@@ -1,8 +1,72 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-28T21:50:03Z",
- "checked": "2026-12-28",
+ "generated_at": "2026-12-29T12:51:40Z",
+ "checked": "2026-12-29",
  "news": [
+  {
+   "title": "Enge Grenzen für Zurückstellung von Reservisten",
+   "text": "In einer Antwort auf AfD-Anfrage gibt die Bundesregierung Auskunft über das Reservestärkungsgesetz.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247410",
+   "date": "2026-12-29",
+   "topic": "Verteidigung",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Bund prüft Naturschutzmaßnahmen bei neuer Gentechnik",
+   "text": "Über naturschutzrechtliche Belange im Zusammenhang mit neuen genomischen Techniken informiert die Bundesregierung in einer Antwort auf Grünen-Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247406",
+   "date": "2026-12-29",
+   "topic": "Landwirtschaft, Ernährung und Heimat",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Situation der Schwangerschaftsberatungsstellen",
+   "text": "Die Situation der Schwangerschaftsberatungsstellen in Deutschland thematisiert die Fraktion Bündnis 90/Die Grünen in einer Kleinen Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247416",
+   "date": "2026-12-29",
+   "topic": "Bildung, Familie, Senioren, Frauen und Jugend",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Kein \"politisches Interesse\" an Aufnahme",
+   "text": "Auf Anfrage der Grünen informiert die Bundesregierung über die erneute Prüfung von Aufnahmeerklärungen für bestimmte afghanische Staatsangehörige.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247408",
+   "date": "2026-12-29",
+   "topic": "Inneres",
+   "kind": "Antwort"
+  },
+  {
+   "title": "AfD fragt nach geplanter Fernwärmepreisaufsicht",
+   "text": "Die AfD-Fraktion erkundigt sich in einer Kleinen Anfrage nach der Ausgestaltung des geplanten Wärmenetzgesetzes.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247418",
+   "date": "2026-12-29",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Kleine Anfrage"
+  },
+  {
+   "title": "Bundesregierung zum Altech-Aus",
+   "text": "Die Bundesregierung äußert sich auf Linken-Anfrage zum Aus für für die geplante Batteriefabrik der Altech Batteries GmbH im Industriepark Schwarze Pumpe in der Lausitz.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247412",
+   "date": "2026-12-29",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Finanzierung des neuen Fischereiforschungsschiffs",
+   "text": "Die Bundesregierung gibt in einer Antwort auf AfD-Anfrage Auskunft über den Ersatzbau für die \"Walther Herwig III\".",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247404",
+   "date": "2026-12-29",
+   "topic": "Landwirtschaft, Ernährung und Heimat",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Keine Untersagung von Erwerbsvorhaben",
+   "text": "Über die Prüfung von Erwerbsvorhaben im Bereich kritische Rohstoffe informiert die Bundesregierung in einer Antwort auf eine AfD-Anfrage.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247414",
+   "date": "2026-12-29",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Antwort"
+  },
   {
    "title": "Grüne fragen nach Arbeit der Conterganstiftung",
    "text": "Die Fraktion Bündnis 90/Die Grünen thematisiert in einer Kleinen Anfrage \"Antragsverfahren und Arbeit der Conterganstiftung\".",
@@ -57,70 +121,6 @@
    "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247392",
    "date": "2026-12-28",
    "topic": "Finanzen",
-   "kind": "Antwort"
-  },
-  {
-   "title": "Grüne fragen nach Angriffen auf NS-Gedenkstätten",
-   "text": "Die Fraktion Bündnis 90/Die Grünen erkundigt sich in einer Kleinen Anfrage nach der Bedrohungslage an Gedenkstätten für die Opfer des Nationalsozialismus.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247376",
-   "date": "2026-12-28",
-   "topic": "Inneres",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Linke fragt nach Befragungen russischer Einreisender",
-   "text": "Die Fraktion Die Linke thematisiert in einer Kleinen Anfrage Medienberichte über Befragungen russischer Staatsbürger bei der Einreise nach Deutschland durch deutsche Nachrichtendienste.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247378",
-   "date": "2026-12-28",
-   "topic": "Inneres",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Mietausgaben des Bundes deutlich gestiegen",
-   "text": "Der Bund hat 2025 im Rahmen des Einheitlichen Liegenschaftsmanagements rund 616,2 Millionen Euro an Mieten für Liegenschaften privater Vermieter gezahlt. Das antwortet die Regierung auf AfD-Anfrage.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247372",
-   "date": "2026-12-28",
-   "topic": "Haushalt",
-   "kind": "Antwort"
-  },
-  {
-   "title": "Linke fragt nach militärischer Nutzung ziviler Geodaten",
-   "text": "Die Linke thematisiert in einer Kleinen Anfrage die mögliche militärische Nutzung von Daten, die unter anderem im Rahmen der Spiele \"Pokémon GO\" und \"Ingress\" erhoben wurden.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247382",
-   "date": "2026-12-28",
-   "topic": "Verteidigung",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "AfD fragt nach Schülerprotesten in Frankreich",
-   "text": "Die AfD-Fraktion erkundigt sich in einer Kleinen Anfrage nach den seit September 2026 stattfindenden Schülerprotesten in Frankreich und möglichen Konsequenzen für Deutschland.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247374",
-   "date": "2026-12-28",
-   "topic": "Inneres",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Grüne fragen nach Ausbau der Rechenzentrumskapazitäten",
-   "text": "Die Fraktion Bündnis 90/Die Grünen erkundigt sich in einer Kleinen Anfrage nach der Umsetzung der nationalen Rechenzentrumsstrategie.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247384",
-   "date": "2026-12-28",
-   "topic": "Digitales und Staatsmodernisierung",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Linke fragt nach Kontrolle von Standardsetzung",
-   "text": "Die \"demokratische Kontrolle und Transparenz\" bei der Entwicklung von Standards für die Nachhaltigkeitsberichterstattung von Unternehmen thematisiert die Fraktion Die Linke in einer Kleinen Anfrage.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247380",
-   "date": "2026-12-28",
-   "topic": "Recht und Verbraucherschutz",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Beheizung von Weichen auf Schienenstrecken des Bundes",
-   "text": "Nach Auskunft der Deutschen Bahn AG (DB AG) ist die Anzahl beheizter Weichen seit 2021 von 48.628 auf 49.410 im Jahr 2026 gestiegen. Das teilt die Regierung auf Anfrage der Grünen mit.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247358",
-   "date": "2026-12-28",
-   "topic": "Verkehr",
    "kind": "Antwort"
   }
  ],
