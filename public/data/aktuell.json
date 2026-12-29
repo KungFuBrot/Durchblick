@@ -1,8 +1,24 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T12:51:40Z",
+ "generated_at": "2026-12-29T22:46:10Z",
  "checked": "2026-12-29",
  "news": [
+  {
+   "title": "Grüne fordern verantwortlichen Umgang mit Kleidung",
+   "text": "Bis 2040 sollen mindestens 70 Prozent der gesammelten Alttextilien wiederverwendet oder recycelt werden. Die Hersteller will die Grünen-Fraktion stärker in die Pflicht nehmen.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247486",
+   "date": "2026-12-29",
+   "topic": "Umwelt, Klimaschutz, Naturschutz und nukleare Sicherheit",
+   "kind": "Antrag"
+  },
+  {
+   "title": "AfD will Entwicklungshilfe für die Ukraine beenden",
+   "text": "Die Ukraine sei eines der korruptesten Länder der Welt, argumentiert die AfD-Fraktion. Auch anderen EU-Beitrittskandidaten will sie die Hilfe streichen, humanitäre aber nicht.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247484",
+   "date": "2026-12-29",
+   "topic": "Wirtschaftliche Zusammenarbeit und Entwicklung",
+   "kind": "Antrag"
+  },
   {
    "title": "Enge Grenzen für Zurückstellung von Reservisten",
    "text": "In einer Antwort auf AfD-Anfrage gibt die Bundesregierung Auskunft über das Reservestärkungsgesetz.",
@@ -74,22 +90,6 @@
    "date": "2026-12-28",
    "topic": "Bildung, Familie, Senioren, Frauen und Jugend",
    "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Grüne fragen nach Finanzbildungsstrategie",
-   "text": "Die Fraktion Bündnis 90/Die Grünen erkundigt sich in einer Kleinen Anfrage nach der Umsetzung der im November 2026 von der Bundesregierung beschlossenen Finanzbildungsstrategie.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247400",
-   "date": "2026-12-28",
-   "topic": "Finanzen",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Bisher 81 Visa nach Härtefallverfahren erteilt",
-   "text": "Die Bundesregierung hält die Härtefallregelung bei der Aussetzung des Familiennachzugs zu subsidiär Schutzberechtigten für angemessen.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247388",
-   "date": "2026-12-28",
-   "topic": "Auswärtiges",
-   "kind": "AntwortAufGroßeAnfrage"
   },
   {
    "title": "AfD fragt nach deutsch-japanischer Zusammenarbeit",
