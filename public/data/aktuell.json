@@ -1,8 +1,72 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T22:46:10Z",
- "checked": "2026-12-29",
+ "generated_at": "2026-12-30T22:50:40Z",
+ "checked": "2026-12-30",
  "news": [
+  {
+   "title": "Forschung zu unterseeischen Telekommunikationskabeln",
+   "text": "Für die Vorhaben SAFAtor und SUBMERSE sind keine zusätzlichen Bundesmittel bereitgestellt worden. Dies geht aus einer Antwort der Bundesregierung auf AfD-Anfrage hervor.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247552",
+   "date": "2026-12-30",
+   "topic": "Forschung, Technologie, Raumfahrt und Technikfolgenabschätzung",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Fördermittel für Stahl-Transformationsprogramm",
+   "text": "Auf das Transformationsprogramm der Salzgitter AG zur CO2-reduzierten Stahlproduktion geht die Bundesregierung in ihrer Antwort auf eine Kleine Anfrage der AfD-Fraktion ein.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247562",
+   "date": "2026-12-30",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Gesellschaftliche Umbrüche in Ostdeutschland",
+   "text": "Mit dem Zukunftszentrum für Deutsche Einheit und Europäische Transformation sollen Lebensleistungen der Menschen in Ostdeutschland und Europa gewürdigt werden.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247554",
+   "date": "2026-12-30",
+   "topic": "Finanzen",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Rückzahlungsmechanismus für hohe Strommarkterlöse",
+   "text": "Große Stromerzeuger können nach Einschätzung der Bundesregierung ihre Marktmacht zu bestimmten Zeiten ausnutzen.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247564",
+   "date": "2026-12-30",
+   "topic": "Wirtschaft und Energie",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Mehr Treibhausgasemissionen mit steigendem Einkommen",
+   "text": "Die Umweltökonomischen Gesamtrechnungen des Statistischen Bundesamtes enthalten Daten zu Treibhausgasemissionen der privaten Haushalte.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247560",
+   "date": "2026-12-30",
+   "topic": "Umwelt, Klimaschutz, Naturschutz und nukleare Sicherheit",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Informationen über digitale Kommunikationskanäle",
+   "text": "Die Bundesregierung lehnt die detaillierte Beantwortung einer Anfrage der AfD zu digitalen Kommunikationskanälen im Geschäftsbereich des Bundesinnenministeriums ab.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247556",
+   "date": "2026-12-30",
+   "topic": "Inneres",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Keine Auskunft über Personal für Militärlogistik",
+   "text": "Die Bundesregierung macht keine Angaben dazu, wie viel militärisches Personal für die Bundeswehr-Logistik eingeplant ist; zu einem potentiellen Personaldefizit in der Zukunft gibt sie keine Auskunft.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247566",
+   "date": "2026-12-30",
+   "topic": "Verteidigung",
+   "kind": "Antwort"
+  },
+  {
+   "title": "Mutmaßliche Spionageangriffe auf Handys",
+   "text": "Die Bundesregierung geht in ihrer Antwort auf eine Kleine Anfrage der AfD-Fraktion auf mutmaßliche Spionageangriffe über Handys ein.",
+   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247558",
+   "date": "2026-12-30",
+   "topic": "Inneres",
+   "kind": "Antwort"
+  },
   {
    "title": "Grüne fordern verantwortlichen Umgang mit Kleidung",
    "text": "Bis 2040 sollen mindestens 70 Prozent der gesammelten Alttextilien wiederverwendet oder recycelt werden. Die Hersteller will die Grünen-Fraktion stärker in die Pflicht nehmen.",
@@ -58,70 +122,6 @@
    "date": "2026-12-29",
    "topic": "Wirtschaft und Energie",
    "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Bundesregierung zum Altech-Aus",
-   "text": "Die Bundesregierung äußert sich auf Linken-Anfrage zum Aus für für die geplante Batteriefabrik der Altech Batteries GmbH im Industriepark Schwarze Pumpe in der Lausitz.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247412",
-   "date": "2026-12-29",
-   "topic": "Wirtschaft und Energie",
-   "kind": "Antwort"
-  },
-  {
-   "title": "Finanzierung des neuen Fischereiforschungsschiffs",
-   "text": "Die Bundesregierung gibt in einer Antwort auf AfD-Anfrage Auskunft über den Ersatzbau für die \"Walther Herwig III\".",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247404",
-   "date": "2026-12-29",
-   "topic": "Landwirtschaft, Ernährung und Heimat",
-   "kind": "Antwort"
-  },
-  {
-   "title": "Keine Untersagung von Erwerbsvorhaben",
-   "text": "Über die Prüfung von Erwerbsvorhaben im Bereich kritische Rohstoffe informiert die Bundesregierung in einer Antwort auf eine AfD-Anfrage.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247414",
-   "date": "2026-12-29",
-   "topic": "Wirtschaft und Energie",
-   "kind": "Antwort"
-  },
-  {
-   "title": "Grüne fragen nach Arbeit der Conterganstiftung",
-   "text": "Die Fraktion Bündnis 90/Die Grünen thematisiert in einer Kleinen Anfrage \"Antragsverfahren und Arbeit der Conterganstiftung\".",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247398",
-   "date": "2026-12-28",
-   "topic": "Bildung, Familie, Senioren, Frauen und Jugend",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "AfD fragt nach deutsch-japanischer Zusammenarbeit",
-   "text": "Die AfD-Fraktion erkundigt sich in einer Kleinen Anfrage nach dem Stand der Umsetzung der beim Japan-Besuch von Bundeskanzler Friedrich Merz (CDU) Ende Oktober 2026 getroffenen Vereinbarungen.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247394",
-   "date": "2026-12-28",
-   "topic": "Auswärtiges",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Grüne fragen nach Krisenvorsorge bei Lebensmittelversorgung",
-   "text": "Die Grünen erkundigt sich in einer Kleinen Anfrage nach den Maßnahmen des Bundesministeriums für Landwirtschaft, Ernährung und Heimat \"zur Sicherung einer krisenfesten Lebensmittelversorgung\".",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247396",
-   "date": "2026-12-28",
-   "topic": "Landwirtschaft, Ernährung und Heimat",
-   "kind": "Kleine Anfrage"
-  },
-  {
-   "title": "Angriffe auf diplomatische Vertretungen in Deutschland",
-   "text": "Diplomatische Vertretungen in Deutschland sind nach Auskunft der Bundesregierung in den vergangenen Jahren öfter angegriffen worden.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247390",
-   "date": "2026-12-28",
-   "topic": "Auswärtiges",
-   "kind": "Antwort"
-  },
-  {
-   "title": "Zukunftszentrum plant Interimsstandort ab Sommer 2027",
-   "text": "Über die Planung für das Zukunftszentrum für Deutsche Einheit und Europäische Transformation informiert die Bundesregierung in einer Antwort auf Linken-Anfrage.",
-   "url": "https://www.bundestag.de/presse/hib/kurzmeldungen-1247392",
-   "date": "2026-12-28",
-   "topic": "Finanzen",
-   "kind": "Antwort"
   }
  ],
  "sessions": [
