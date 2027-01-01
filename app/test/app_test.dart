@@ -341,6 +341,18 @@ void main() {
     await tapOn(tester, find.text('Arbeitslose je Stelle'));
     expect(lines(), ['Softwareentwicklung', 'Alle Berufe']);
     expect(lines(1).length, 4);
+    Future<TrendChart> further(String label) async { // these stand below the part that is built at first
+      final found = find.byWidgetPredicate((w) => w is TrendChart && w.label.contains(label));
+      await tester.scrollUntilVisible(found, 300, scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
+      return tester.widget<TrendChart>(found);
+    }
+
+    final jobs = await further('bei OpenAI und Anthropic');
+    expect([for (final s in jobs.series) s.name], ['OpenAI', 'Anthropic']);
+    expect(jobs.series.last.values, data.aiJobs.months.values['anthropic']);
+    expect((await further('mit KI begründen')).series.single.values, data.aiLayoffs.months.values['ai']);
+    await tapOn(tester, find.text('Anteil an allen'));
+    expect((await further('mit KI begründen')).series.single.values, data.aiLayoffs.shares);
 
     await show('KI');
     expect(chart().series.first.values, data.ai.tests.values['science']);

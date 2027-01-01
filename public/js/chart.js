@@ -125,7 +125,7 @@ function render(host, { rows, series, type = "line", format, axis = number, unit
   const longest = Math.max(...series.map((s) => `${shortNames[s.key] ?? s.name} ${format(rows.at(-1)[s.key] ?? 0)}`.length));
   const right = direct ? Math.max(118, 28 + longest * 7) : 12;
   const plot = { x0: PAD.left, x1: width - right };
-  const across = (i) => (type === "column" ? plot.x0 + ((plot.x1 - plot.x0) / rows.length) * (i + 0.5) : plot.x0 + (i / (rows.length - 1)) * (plot.x1 - plot.x0));
+  const across = (i) => (type === "column" ? plot.x0 + ((plot.x1 - plot.x0) / rows.length) * (i + 0.5) : plot.x0 + (rows.length > 1 ? i / (rows.length - 1) : 0.5) * (plot.x1 - plot.x0)); // a series that has just begun stands in the middle
   const marks = placeEvents(eventsIn(rows.map((r) => r.period), events), across, plot);
   const extra = marks.length ? 6 + 15 * Math.max(...marks.map((m) => m.row + 1)) : 0; // names stand above the plot, clear of the lines
   const height = HEIGHT + extra;

@@ -1,0 +1,29 @@
+{
+ "note": "Job cuts announced by employers in the USA: those for which the company itself named artificial intelligence as the reason, and all. Challenger, Gray & Christmas, monthly reports, table 'Job cuts by reason' (https://www.challengergray.com/blog/category/job-cuts-report/). Months without a figure for AI in the table are 0. Checked on 1 January 2027 against the running totals of the reports: 54,836 of 1,206,374 in 2025, 142,393 of 692,510 until November 2026. update.py reads later months from the articles. A month entered here by hand takes precedence.",
+ "before": {"2023": 4247, "2024": 12742},
+ "months": [
+  {"period": "2025-01", "ai": 0, "all": 49795},
+  {"period": "2025-02", "ai": 0, "all": 172017},
+  {"period": "2025-03", "ai": 0, "all": 275240},
+  {"period": "2025-04", "ai": 0, "all": 105441},
+  {"period": "2025-05", "ai": 0, "all": 93816},
+  {"period": "2025-06", "ai": 75, "all": 47999},
+  {"period": "2025-07", "ai": 10300, "all": 62075},
+  {"period": "2025-08", "ai": 0, "all": 85979},
+  {"period": "2025-09", "ai": 7000, "all": 54064},
+  {"period": "2025-10", "ai": 31039, "all": 153074},
+  {"period": "2025-11", "ai": 6280, "all": 71321},
+  {"period": "2025-12", "ai": 142, "all": 35553},
+  {"period": "2026-01", "ai": 7624, "all": 108435},
+  {"period": "2026-02", "ai": 4680, "all": 48307},
+  {"period": "2026-03", "ai": 15341, "all": 60620},
+  {"period": "2026-04", "ai": 21490, "all": 83387},
+  {"period": "2026-05", "ai": 38579, "all": 97006},
+  {"period": "2026-06", "ai": 14029, "all": 45849},
+  {"period": "2026-07", "ai": 10970, "all": 33429},
+  {"period": "2026-08", "ai": 3462, "all": 52881},
+  {"period": "2026-09", "ai": 3961, "all": 43281},
+  {"period": "2026-10", "ai": 1265, "all": 43994},
+  {"period": "2026-11", "ai": 20992, "all": 75321}
+ ]
+}

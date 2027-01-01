@@ -412,6 +412,47 @@ class Work(unittest.TestCase):
             with self.assertRaises(u.FormatError):
                 u.build_ai({"science": rows, "math": wrong}, tasks)
 
+    def test_software_jobs_are_told_by_their_title(self):
+        yes = ("Software Engineer, Codex", "Staff+ Software Engineer, Inference", "Staff + Software Security Engineer, Labs", "Full Stack Engineer, Growth", "Front End Engineer, Marketing",
+               "iOS Engineer", "Machine Learning Engineer, Growth", "Data Infra Engineer, Pretraining", "Forward Deployed Software Engineer - NYC")
+        no = ("Forward Deployed Engineer", "AI Support Engineer - Dublin", "Security Engineer", "Research Engineer", "Engineering Manager, Infrastructure", "Frontend Chip Design Engineer",
+              "Account Executive, Software", "Mechanical Engineer", "Recruiter, Software Engineering", "Data Center Mechanical Engineer")
+        self.assertEqual([t for t in yes + no if u.DEVELOPERS.search(t)], list(yes))
+        postings = [{"title": "Software Engineer"}] * 20 + [{"title": "Counsel"}] * 80 + [{"title": "Software Engineer", "isListed": False}]
+        self.assertEqual(u.count_jobs("x", postings), {"x": 20, "x_all": 100})
+        for wrong in (postings[:10], postings[20:]):
+            with self.assertRaises(u.FormatError):
+                u.count_jobs("x", wrong)
+
+    def test_jobs_are_counted_once_a_month_and_kept(self):
+        now = u.date.today().isoformat()[:7]
+        old = {"jobs": [{"period": "2026-01", "day": "2026-01-01", "openai": 1, "openai_all": 2, "anthropic": 3, "anthropic_all": 4}]}
+        with mock.patch.object(u, "fetch_json", return_value={"jobs": [{"title": "Software Engineer"}] * 20 + [{"title": "Counsel"}] * 80}) as asked:
+            data = u.update_ai_jobs(old)
+            self.assertEqual((data["jobs"][0], data["jobs"][1]["period"], data["jobs"][1]["openai"], data["jobs"][1]["anthropic_all"]), (old["jobs"][0], now, 20, 100))
+            self.assertEqual(u.update_ai_jobs(data), data)
+        self.assertEqual(asked.call_count, 2)
+
+    LAYOFFS = ("U.S.-based employers announced 75,321 job cuts in November, up 71% from the 43,994 cuts announced in October. Market Conditions was cited for 25,107 cuts, or 33%. "
+               "Artificial Intelligence (AI) was cited for 20,992 cuts in November, or 28% of the total, up from 1,265 in October. {}")
+    KNOWN = [{"period": "2023", "ai": 4_247}, {"period": "2026-10", "ai": 121_401}]
+
+    def test_layoffs_need_a_second_number_that_fits(self):
+        november = {"period": "2026-11", "ai": 20992, "all": 75321}
+        for more in ("AI has been cited for 142,393 job cuts so far in 2026.", "Since 2023, AI has been cited in 146,640 job cuts.", ""):  # running total of the year, since 2023, or only the share
+            self.assertEqual(u.parse_layoffs(self.LAYOFFS.format(more), "2026-11", self.KNOWN), november)
+        self.assertIsNone(u.parse_layoffs(self.LAYOFFS.format(""), "2026-10", self.KNOWN))  # another month
+        for text in (self.LAYOFFS.format("").replace("28%", "35%"), self.LAYOFFS.format("").replace("Artificial Intelligence (AI)", "Closing")):
+            with self.assertRaises(u.FormatError):
+                u.parse_layoffs(text, "2026-11", self.KNOWN)
+
+    def test_layoffs_entered_by_hand_take_precedence(self):
+        with mock.patch.object(u, "fetch_json", return_value=[]), mock.patch.object(u, "LAYOFF_LAG", 9999):
+            months = u.update_ai_layoffs({"layoffs": [{"period": "2026-11", "ai": 1, "all": 2}, {"period": "2026-12", "ai": 3, "all": 4}]})["layoffs"]
+            self.assertEqual(months[-2:], [{"period": "2026-11", "ai": 20992, "all": 75321}, {"period": "2026-12", "ai": 3, "all": 4}])
+        with mock.patch.object(u, "fetch_json", return_value=[]), mock.patch.object(u, "LAYOFF_LAG", -1), self.assertRaises(u.FormatError):
+            u.update_ai_layoffs(None)
+
     def test_outlook_moves_the_real_number_with_the_people(self):
         """Half as many people of every age, half as many at work."""
         ages = {f"Y{n}": {y: 1000.0 if y <= 2026 else 500.0 for y in range(2025, u.OUTLOOK_END + 2)} for n in range(15, 75)}
@@ -593,6 +634,15 @@ class PublishedData(unittest.TestCase):
         self.assertAlmostEqual(hours["2022-11"] * 3600, 36, delta=1)                     # "about 36 seconds"
         self.assertAlmostEqual(hours["2023-03"] * 60, 4, delta=0.1)                      # "4 minutes"
         self.assertGreater(data["tasks"][-1]["hours"], 16)                               # "above 16 hours uncertain"
+
+    def test_jobs_at_ai_companies_and_layoffs(self):
+        jobs = self.load("ki_stellen")["jobs"]
+        self.assertEqual(jobs[0], {"period": "2027-01", "day": "2027-01-01", "openai": 176, "openai_all": 875, "anthropic": 100, "anthropic_all": 736})  # months are never dropped
+        self.assertTrue(all(r["day"][:7] == r["period"] and r[k] < r[f"{k}_all"] for r in jobs for k in u.JOB_BOARDS))
+        layoffs = self.load("ki_entlassungen")["layoffs"]
+        self.assertEqual([r["period"] for r in layoffs], u.months_between("2025-01", layoffs[-1]["period"]))
+        year = lambda y, key: sum(r[key] for r in layoffs if r["period"].startswith(y) and r["period"] <= "2026-11")  # noqa: E731
+        self.assertEqual([year(y, k) for y in ("2025", "2026") for k in ("ai", "all")], [54836, 1206374, 142393, 692510])  # running totals of the reports
 
     def test_software(self):
         data = self.load("software")

@@ -37,6 +37,7 @@ LONG_SERIES = ROOT / "data" / "langzeit.json"        # West Germany 1970 to 1991
 BIG_COMPANIES = ROOT / "data" / "konzerne.json"       # dividends and board pay, by hand once a year
 PROJECTION = ROOT / "data" / "bevoelkerung.json"     # see scripts/import_projection.py
 AI_TASKS = ROOT / "data" / "ki_aufgaben.json"         # METR, series ended in September 2026
+AI_LAYOFFS = ROOT / "data" / "ki_entlassungen.json"   # Challenger until November 2026, and corrections by hand
 AUTOMATION = ROOT / "data" / "automatisierbar.json"   # IAB, a new edition every three years or so
 POLL_TEXTS = ROOT / "data" / "poll_texts.json"
 PARTIAL = ROOT / "data" / "politik.partial.json"  # progress of an interrupted first load, not in git
@@ -57,6 +58,11 @@ OCCUPATIONS = ("https://statistik.arbeitsagentur.de/Statistikdaten/Detail/{0}/ii
                "berufe-heft-kldb2010-dwol-0-{0}-xlsx.xlsx?__blob=publicationFile&v=1")  # month as 202611
 INDEED = "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/"  # CC BY 4.0
 AI_TEST_RESULTS = "https://epoch.ai/data/benchmark_data.zip"  # Epoch AI, CC BY 4.0
+JOB_BOARDS = {  # the public lists behind the career pages
+    "openai": "https://api.ashbyhq.com/posting-api/job-board/openai",
+    "anthropic": "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs",
+}
+CHALLENGER = "https://www.challengergray.com/wp-json/wp/v2/posts?search=job+cuts&per_page=50&_fields=date,content&after={}T00:00:00"
 START_YEAR = 2015
 
 
@@ -1049,6 +1055,86 @@ def build_ai(tables: dict[str, list[dict]], tasks: list[dict]) -> dict:
     }
 
 
+# ---------------------------------------------------------------- jobs at AI companies, layoffs attributed to AI
+
+DEVELOPERS = re.compile(r"\bsoftware\b[^,]*\bengineer\b"
+                        r"|\b(?:full[- ]?stack|front[- ]?end|back[- ]?end|android|ios|mobile|web|devops|site reliability|machine learning|ml|data|data infra)\s+engineer\b", re.I)
+LAYOFF_LAG = 1  # months; reports come in the first days of the next month, sometimes on the last day of the same one
+MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+
+def count_jobs(name: str, postings: list[dict]) -> dict[str, int]:
+    """Postings for software developers, told by their title, and all postings of a company."""
+    titles = [p["title"] for p in postings if p.get("isListed", True)]
+    software = sum(bool(DEVELOPERS.search(t)) for t in titles)
+    if not 50 <= len(titles) <= 10_000 or not 0.02 < software / len(titles) < 0.7:
+        raise FormatError(f"jobs: {software} of {len(titles)} postings at {name}")
+    return {name: software, f"{name}_all": len(titles)}
+
+
+def update_ai_jobs(previous: dict | None) -> dict:
+    """One count per month, on the first day both lists can be read. Earlier months cannot be loaded again, so they are never dropped."""
+    jobs = list((previous or {}).get("jobs", []))
+    today = date.today().isoformat()
+    if not jobs or jobs[-1]["period"] < today[:7]:
+        row = {"period": today[:7], "day": today}
+        for name, url in JOB_BOARDS.items():
+            row |= count_jobs(name, fetch_json(url)["jobs"])
+        jobs.append(row)
+    return {"jobs": jobs}
+
+
+def whole(text: str) -> int:
+    return int(text.replace(",", ""))
+
+
+def parse_layoffs(text: str, month: str, known: list[dict]) -> dict | None:
+    """One month from an article by Challenger, None if it is about something else.
+
+    The wording changes every month. So a number for AI only counts if it fits another one in the article:
+    the running total of the year or since 2023, or else its rounded share of all layoffs.
+    """
+    year, name = month[:4], MONTH_NAMES[int(month[5:]) - 1]
+    total = re.search(r"employers announced ([\d,]+) (?:job )?cuts in (\w+)", text)
+    if not total or total[2] != name:
+        return None
+    everyone = whole(total[1])
+    sentences = [s for s in re.split(r"(?<=[.!?\u201d])\s", text) if re.search(r"Artificial Intelligence|\bAI\b", s)]
+    numbers = {whole(n) for s in sentences for n in re.findall(r"(?<![\d,.])\d{1,3}(?:,\d{3})+|(?<![\d,.])\d{1,3}(?= (?:job )?cuts)", s)}
+    found: set[int] = set()
+    for before in (sum(r["ai"] for r in known if r["period"][:4] == year), sum(r["ai"] for r in known)):
+        found = found or {n for n in numbers if before and n <= everyone and n + before in numbers}
+    for s in sentences if not found else ():
+        if name in s:
+            shares = {int(p) for p in re.findall(r"\b(\d+)%", s)}
+            found |= {n for n in numbers if f"{n:,}" in s and 0 < n <= everyone and round(n / everyone * 100) in shares}
+    if len(found) != 1:
+        raise FormatError(f"layoffs {month}: {sorted(found) or 'no'} numbers for AI fit, add the month to data/{AI_LAYOFFS.name}")
+    return {"period": month, "ai": found.pop(), "all": everyone}
+
+
+def update_ai_layoffs(previous: dict | None) -> dict:
+    """Months already read are kept; those entered by hand take precedence."""
+    by_hand = json.loads(AI_LAYOFFS.read_text("utf-8"))
+    months = {r["period"]: r for r in [*(previous or {}).get("layoffs", []), *by_hand["months"]]}
+    current = date.today().isoformat()[:7]
+    month = next_month(max(months))
+    if month < current:
+        early = [{"period": year, "ai": value} for year, value in by_hand["before"].items()]  # the total since 2023 contains them
+        articles = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", a["content"]["rendered"])))
+                    for a in sorted(fetch_json(CHALLENGER.format(f"{month}-15")), key=lambda a: a["date"])]
+        while month < current:
+            known = early + [months[m] for m in sorted(months)]
+            row = next((r for text in articles if (r := parse_layoffs(text, month, known))), None)
+            if not row:
+                break  # not published yet
+            months[month] = row
+            month = next_month(month)
+        if len(months_between(month, current)) - 1 > LAYOFF_LAG:
+            raise FormatError(f"layoffs: no article about {month}, add the month to data/{AI_LAYOFFS.name}")
+    return {"layoffs": [months[m] for m in sorted(months)]}
+
+
 # ---------------------------------------------------------------- what companies spend
 
 COSTS = {"turnover": ("P1", "RECV"), "purchases": ("P2", "PAID"), "wages": ("D1", "PAID"), "wear": ("P51C", "RECV"), "surplus": ("B2A3N", "RECV"),
@@ -1272,7 +1358,7 @@ def write_if_changed(path: Path, content: dict, previous: dict | None) -> str:
 
 
 UPDATES = (("politik", update_votes), ("aktuell", update_news), ("wirtschaft", update_economy),
-           ("boerse", update_shares), ("rente", update_generations), ("arbeit", update_work), ("software", update_software), ("ki", update_ai), ("unternehmen", update_companies), ("haushalt", update_budget), ("schulden", update_debt))
+           ("boerse", update_shares), ("rente", update_generations), ("arbeit", update_work), ("software", update_software), ("ki", update_ai), ("ki_stellen", update_ai_jobs), ("ki_entlassungen", update_ai_layoffs), ("unternehmen", update_companies), ("haushalt", update_budget), ("schulden", update_debt))
 
 
 def failed_host(error: Exception) -> str:
