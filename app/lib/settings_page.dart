@@ -7,7 +7,7 @@ import 'texts.dart';
 import 'ui.dart';
 
 /// Must match `version` in pubspec.yaml; a test checks that.
-const appVersion = '1.6.0';
+const appVersion = '1.7.0';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.data, required this.profile});

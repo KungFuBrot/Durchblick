@@ -1,7 +1,7 @@
 name: durchblick
 description: "Politics, economy and benefits in Germany, easy to follow."
 publish_to: 'none'
-version: 1.6.0+10
+version: 1.7.0+11
 
 environment:
   sdk: ^3.14.4
