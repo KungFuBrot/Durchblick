@@ -1,5 +1,5 @@
 /// Work: people at work, unemployed and vacancies, working hours, occupations, an estimate
-/// until 2050, software development, how fast AI improves, and what is known about jobs and AI.
+/// until 2050, software development, jobs at AI companies, layoffs attributed to AI, how fast AI improves, and what is known about jobs and AI.
 library;
 
 import 'dart:math' as math;
@@ -40,11 +40,13 @@ const jobGroups = {
 };
 
 class WorkPage extends StatefulWidget {
-  const WorkPage(this.work, this.software, this.ai, {super.key});
+  const WorkPage(this.work, this.software, this.ai, this.aiJobs, this.aiLayoffs, {super.key});
 
   final Work work;
   final Software software;
   final AiProgress ai;
+  final AiJobs aiJobs;
+  final AiLayoffs aiLayoffs;
 
   @override
   State<WorkPage> createState() => _WorkPageState();
@@ -56,6 +58,7 @@ class _WorkPageState extends State<WorkPage> {
   _Hours _hours = _Hours.year;
   bool _ratio = false;
   bool _tests = true;
+  bool _layoffShare = false;
 
   Work get _data => widget.work;
 
@@ -459,6 +462,112 @@ class _WorkPageState extends State<WorkPage> {
         ),
         _eventNote(t),
       ]),
+      const SizedBox(height: 14),
+      ..._aiJobs(t),
+      const SizedBox(height: 14),
+      ..._aiLayoffs(t),
+    ];
+  }
+
+  List<Widget> _aiJobs(Texts t) {
+    final (m, day) = (widget.aiJobs.months, t.longDate(widget.aiJobs.day));
+    String now(String key) => t.number(m.last(key));
+    String first(String key) => t.number(m.values[key]!.first!);
+    String share(String key) => t.percent(m.last(key) / m.last('${key}_all') * 100, 0);
+    final begun = m.periods.length > 1;
+    return [
+      Heading(t('Offene Stellen bei OpenAI und Anthropic', 'Open jobs at OpenAI and Anthropic')),
+      const SizedBox(height: 4),
+      Text(t('Ausgeschriebene Stellen für Softwareentwicklung weltweit, ein Stand je Monat', 'Advertised jobs in software development worldwide, one count a month'), style: mutedText),
+      const SizedBox(height: 12),
+      Panel(
+        child: TrendChart(
+          fromZero: true,
+          events: const [],
+          periods: m.periods,
+          series: [ChartSeries('OpenAI', Palette.series[0], m.values['openai']!), ChartSeries('Anthropic', Palette.series[1], m.values['anthropic']!)],
+          format: t.number,
+          axisFormat: t.number,
+          periodName: t.monthName,
+          label: t('Liniendiagramm: ausgeschriebene Stellen für Softwareentwicklung bei OpenAI und Anthropic', 'Line chart: advertised jobs in software development at OpenAI and Anthropic'),
+        ),
+      ),
+      Explain(
+        t('Am $day hatte OpenAI ${now('openai')} Stellen für Softwareentwicklung ausgeschrieben, Anthropic ${now('anthropic')}. Bei OpenAI sind das ${share('openai')} der ${now('openai_all')} Anzeigen insgesamt, bei Anthropic ${share('anthropic')} der ${now('anthropic_all')}. ${begun ? 'Im ${t.monthName(m.periods.first)} waren es ${first('openai')} und ${first('anthropic')}.' : 'Das ist die erste Zählung. Jeden Monat kommt eine dazu, erst dann ist eine Entwicklung zu sehen.'}',
+            'On $day OpenAI advertised ${now('openai')} jobs in software development, Anthropic ${now('anthropic')}. That is ${share('openai')} of all ${now('openai_all')} postings at OpenAI and ${share('anthropic')} of all ${now('anthropic_all')} at Anthropic. ${begun ? 'In ${t.monthName(m.periods.first)} it was ${first('openai')} and ${first('anthropic')}.' : 'This is the first count. One is added every month, and only then will a trend be visible.'}'),
+      ),
+      Details([
+        (
+          t('Ausgeschriebene Stellen', 'Advertised jobs'),
+          t('Anzeigen auf den Karriereseiten der beiden Unternehmen. Eine Anzeige kann für mehrere Stellen stehen, und dieselbe Stelle kann für mehrere Orte ausgeschrieben sein.',
+              'Postings on the career pages of the two companies. One posting can stand for several jobs, and the same job can be advertised for several places.'),
+        ),
+        (
+          t('Softwareentwicklung', 'Software development'),
+          t('Eigene Zuordnung nach dem Titel der Anzeige: „Software Engineer“ in allen Varianten, dazu Full Stack, Frontend, Backend, Android, iOS, Daten und maschinelles Lernen. Nicht gezählt sind Forschung, IT-Sicherheit, Hardware, Kundenbetreuung und Teamleitung, auch wenn dort programmiert wird.',
+              'Sorted by us by the title of the posting: “Software Engineer” in all variants, also full stack, frontend, backend, Android, iOS, data and machine learning. Research, IT security, hardware, customer support and team leads are not counted, even if they program.'),
+        ),
+        (
+          t('Beginn der Reihe', 'Start of the series'),
+          t('Januar 2027. Die Karriereseiten zeigen nur den heutigen Stand, Zahlen für frühere Monate liegen uns nicht vor.', 'January 2027. The career pages only show what is open today, and we have no figures for earlier months.'),
+        ),
+      ]),
+    ];
+  }
+
+  List<Widget> _aiLayoffs(Texts t) {
+    final (d, m) = (widget.aiLayoffs, widget.aiLayoffs.months);
+    final (ai, last) = (m.values['ai']!, t.monthName(m.periods.last));
+    final high = ai.nonNulls.reduce(math.max);
+    final top = t.monthName(m.periods[ai.indexOf(high)]);
+    final (sum, before) = (d.soFar('ai')!, d.soFar('ai', back: 1));
+    final january = m.periods.last.endsWith('-01');
+    final (span, spanEn) = january ? ('Im $last', 'In $last') : ('Von Januar bis $last', 'From January to $last');
+    return [
+      Heading(t('Entlassungen in den USA, die mit KI begründet werden', 'Layoffs in the USA that are attributed to AI')),
+      const SizedBox(height: 4),
+      Text(
+        _layoffShare ? t('Anteil an allen angekündigten Entlassungen in Prozent', 'Share of all announced layoffs in percent') : t('Von Unternehmen angekündigt, je Monat', 'Announced by companies, per month'),
+        style: mutedText,
+      ),
+      _chips({false: t('Entlassungen', 'Layoffs'), true: t('Anteil an allen', 'Share of all')}, _layoffShare, (v) => _layoffShare = v),
+      Panel(
+        child: TrendChart(
+          columns: true,
+          events: const [],
+          periods: m.periods,
+          series: [ChartSeries(t('Mit KI begründet', 'Attributed to AI'), Palette.series[3], _layoffShare ? d.shares : ai)],
+          format: _layoffShare ? t.percent : t.number,
+          axisFormat: _layoffShare ? t.percent : t.number,
+          periodName: t.monthName,
+          label: t('Säulendiagramm: in den USA angekündigte Entlassungen, die Unternehmen mit KI begründen', 'Column chart: layoffs announced in the USA that companies attribute to AI'),
+        ),
+      ),
+      Explain(
+        _layoffShare
+            ? t('Im $last wurden ${t.percent(d.shares.last, 0)} der in den USA angekündigten Entlassungen mit KI begründet. $span waren es ${t.percent(sum / d.soFar('all')! * 100, 0)}. Die übrigen hatten andere Gründe, zum Beispiel die Wirtschaftslage oder Schließungen.',
+                'In $last, ${t.percent(d.shares.last, 0)} of the layoffs announced in the USA were attributed to AI. $spanEn it was ${t.percent(sum / d.soFar('all')! * 100, 0)}. The others had different reasons, such as the economy or closures.')
+            : t('Im $last haben Unternehmen in den USA ${t.number(ai.last!)} Entlassungen angekündigt und mit KI begründet, am meisten waren es im $top mit ${t.number(high)}. $span waren es zusammen ${t.number(sum)}${before == null ? '' : ', im gleichen Zeitraum ein Jahr zuvor ${t.number(before)}'}.',
+                'In $last companies in the USA announced ${t.number(ai.last!)} layoffs and attributed them to AI, the most were ${t.number(high)} in $top. $spanEn it was ${t.number(sum)} in total${before == null ? '' : ', in the same period a year earlier ${t.number(before)}'}.'),
+      ),
+      Details([
+        (
+          t('Angekündigte Entlassungen', 'Announced layoffs'),
+          t('In allen Branchen, nicht nur in der IT. Die Beratungsfirma Challenger, Gray & Christmas sammelt sie jeden Monat. Es sind Pläne, keine vollzogenen Kündigungen.',
+              'In all industries, not only in IT. The consulting firm Challenger, Gray & Christmas collects them every month. They are plans, not dismissals that have taken place.'),
+        ),
+        (
+          t('Mit KI begründet', 'Attributed to AI'),
+          t('Das Unternehmen hat KI selbst als Grund genannt. Ob KI wirklich der Grund war, zeigt die Zahl nicht.', 'The company itself named AI as the reason. The figure does not show whether AI really was the reason.'),
+        ),
+        (
+          t('Früher', 'Earlier'),
+          t('Seit 2023 wird KI als eigener Grund gezählt. 2023 waren es ${t.number(4247)} Entlassungen, 2024 waren es ${t.number(12742)}. 2025 wurden weitere ${t.number(20219)} mit neuer Technik begründet, bei der KI nur möglicherweise eine Rolle spielt. Sie sind hier nicht enthalten.',
+              'AI has been counted as a separate reason since 2023. In 2023 it was ${t.number(4247)} layoffs, in 2024 it was ${t.number(12742)}. In 2025 another ${t.number(20219)} were attributed to new technology in which AI only possibly plays a part. They are not included here.'),
+        ),
+        (t('Deutschland', 'Germany'), t('Eine solche Zählung ist uns für Deutschland nicht bekannt.', 'We know of no such count for Germany.')),
+      ]),
+      LinkButton('Challenger, Gray & Christmas', 'https://www.challengergray.com/blog/category/job-cuts-report/'),
     ];
   }
 

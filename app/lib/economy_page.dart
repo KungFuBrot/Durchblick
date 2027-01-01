@@ -88,7 +88,7 @@ class EconomyPage extends StatelessWidget {
           chart: Sparkline([
             for (var i = 0; i < labour.periods.length; i++) labour.values['unemployed']![i]! / labour.values['vacancies']![i]!,
           ], Palette.series[2]),
-          onTap: () => open(WorkPage(data.work, data.software, data.ai)),
+          onTap: () => open(WorkPage(data.work, data.software, data.ai, data.aiJobs, data.aiLayoffs)),
         ),
         _Figure(
           title: t('Staatshaushalt', 'State budget'),

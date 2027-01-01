@@ -368,7 +368,7 @@ class ChartPainter extends CustomPainter {
   static double plotWidth(double width) => width - left - right;
 
   static double _xOf(TrendChart chart, double width, int i) =>
-      chart.columns ? left + plotWidth(width) / chart.periods.length * (i + 0.5) : left + plotWidth(width) * i / (chart.periods.length - 1);
+      chart.columns ? left + plotWidth(width) / chart.periods.length * (i + 0.5) : left + plotWidth(width) * (chart.periods.length > 1 ? i / (chart.periods.length - 1) : 0.5); // a series that has just begun stands in the middle
 
   static List<EventMark> marks(List<(String, (int, int?))> events, TrendChart chart, double width, TextScaler scaler) => EventMark.place([
     for (final (name, (from, until)) in events)
@@ -395,7 +395,7 @@ class ChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final n = chart.periods.length;
     final all = [for (final s in chart.series) ...s.values.nonNulls];
-    if (all.isEmpty || n < 2) return;
+    if (all.isEmpty) return;
     var low = all.reduce(math.min);
     final high = all.reduce(math.max);
     if (chart.fromZero || chart.columns) low = math.min(0, low);

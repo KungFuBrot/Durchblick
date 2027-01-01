@@ -228,9 +228,10 @@ class Current {
 class Series {
   Series(this.periods, this.values);
 
-  factory Series.fromRows(Object? rows, List<String> keys) {
+  /// [least]: a series that has just begun may have a single period.
+  factory Series.fromRows(Object? rows, List<String> keys, {int least = 2}) {
     final list = (rows! as List).cast<Json>();
-    if (list.length < 2) throw const FormatException('series too short');
+    if (list.length < least) throw const FormatException('series too short');
     return Series(
       [for (final r in list) r['period'] as String],
       {for (final k in keys) k: [for (final r in list) (r[k] as num?)?.toDouble()]},
@@ -410,6 +411,37 @@ class AiProgress {
 
   /// People with a doctorate on the questions about science, in percent.
   final double experts;
+}
+
+/// Open jobs at OpenAI and Anthropic, counted once a month since January 2027.
+class AiJobs {
+  AiJobs.fromJson(Json j)
+    : months = Series.fromRows(j['jobs'], ['openai', 'openai_all', 'anthropic', 'anthropic_all'], least: 1),
+      day = ((j['jobs'] as List).last as Json)['day'] as String;
+
+  /// Postings for software developers, and with `_all` the postings of the whole company.
+  final Series months;
+
+  /// Day of the latest count.
+  final String day;
+}
+
+/// Layoffs announced in the USA: those companies explain with AI, and all.
+class AiLayoffs {
+  AiLayoffs.fromJson(Json j) : months = Series.fromRows(j['layoffs'], ['ai', 'all']);
+
+  final Series months;
+
+  /// In percent of all announced layoffs.
+  List<double> get shares => [for (var i = 0; i < months.periods.length; i++) months.values['ai']![i]! / months.values['all']![i]! * 100];
+
+  /// Sum from January to the latest month, or the same months [back] years earlier; null if some are missing.
+  double? soFar(String key, {int back = 0}) {
+    final last = months.periods.last;
+    final year = '${int.parse(last.substring(0, 4)) - back}';
+    final found = [for (final (i, p) in months.periods.indexed) if (p.startsWith(year) && p.substring(5).compareTo(last.substring(5)) <= 0) months.values[key]![i]!];
+    return found.length == int.parse(last.substring(5)) ? found.reduce((a, b) => a + b) : null;
+  }
 }
 
 /// Costs of companies without banks and insurers, dividends and board pay of the DAX companies, and share prices.
@@ -814,6 +846,8 @@ class AppData extends ChangeNotifier {
   final _work = _File('arbeit', Work.fromJson);
   final _software = _File('software', Software.fromJson);
   final _ai = _File('ki', AiProgress.fromJson);
+  final _aiJobs = _File('ki_stellen', AiJobs.fromJson);
+  final _aiLayoffs = _File('ki_entlassungen', AiLayoffs.fromJson);
   final _debt = _File('schulden', Debt.fromJson);
   final _budget = _File('haushalt', Budget.fromJson);
   final _profits = _File('gewinne', SizeProfits.fromJson);
@@ -823,7 +857,7 @@ class AppData extends ChangeNotifier {
   final _inequality = _File('verteilung', Inequality.fromJson);
   final _parties = _File('parteien', Parties.fromJson);
   final _rules = _File('leistungen', (j) => BenefitRules(j['params'] as Json)..check(const BenefitInput(age: 40, coldRent: 500)));
-  late final List<_File<Object>> _files = [_politics, _current, _economy, _work, _software, _ai, _budget, _profits, _burden, _companies, _generations, _inequality, _debt, _parties, _rules];
+  late final List<_File<Object>> _files = [_politics, _current, _economy, _work, _software, _ai, _aiJobs, _aiLayoffs, _budget, _profits, _burden, _companies, _generations, _inequality, _debt, _parties, _rules];
 
   Politics get politics => _politics.value!;
   Current get current => _current.value!;
@@ -831,6 +865,8 @@ class AppData extends ChangeNotifier {
   Work get work => _work.value!;
   Software get software => _software.value!;
   AiProgress get ai => _ai.value!;
+  AiJobs get aiJobs => _aiJobs.value!;
+  AiLayoffs get aiLayoffs => _aiLayoffs.value!;
   Debt get debt => _debt.value!;
   Budget get budget => _budget.value!;
   SizeProfits get profits => _profits.value!;

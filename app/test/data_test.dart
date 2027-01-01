@@ -78,7 +78,7 @@ void main() {
     });
     await d.loadLocal();
     await d.refresh();
-    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'arbeit', 'software', 'ki', 'haushalt', 'gewinne', 'steuerlast', 'unternehmen', 'rente', 'verteilung', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
+    expect(asked.map((u) => '$u').toSet(), {for (final n in ['politik', 'aktuell', 'wirtschaft', 'arbeit', 'software', 'ki', 'ki_stellen', 'ki_entlassungen', 'haushalt', 'gewinne', 'steuerlast', 'unternehmen', 'rente', 'verteilung', 'schulden', 'parteien', 'leistungen']) '$siteUrl/data/$n.json'});
   });
 
   test('votes on a rejection are turned around', () async {
@@ -215,5 +215,18 @@ void main() {
     expect(usa.debtUsd, closeTo(usa.debt.last!, usa.debt.last! * 0.01)); // both in US dollars
     expect(d.debt.sorted(const Texts(Lang.en)).last.eu, false);
     expect(d.debt.countries.where((c) => c.eu).length, 27);
+  });
+
+  test('jobs at AI companies may have a single month, layoffs add up', () async {
+    final d = data((_) async => http.Response('', 404));
+    await d.loadLocal();
+    final jobs = json('ki_stellen');
+    jobs['jobs'] = [(jobs['jobs'] as List).first];
+    expect(AiJobs.fromJson(jobs).months.periods, ['2027-01']);
+    final layoffs = json('ki_entlassungen');
+    layoffs['layoffs'] = [for (final r in layoffs['layoffs'] as List) if (((r as Map)['period'] as String).compareTo('2026-11') <= 0) r];
+    final l = AiLayoffs.fromJson(layoffs);
+    expect([l.soFar('ai'), l.soFar('ai', back: 1), l.soFar('ai', back: 2)], [142393, 54694, null]); // as published by Challenger
+    expect(l.shares.last, closeTo(27.9, 0.05));
   });
 }

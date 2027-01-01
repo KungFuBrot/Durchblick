@@ -182,6 +182,38 @@ function postingsSection({ postings }) {
     + `Am meisten Anzeigen für Softwareentwicklung gab es in Deutschland im ${month(top.period)}.`;
 }
 
+function hiringSection({ jobs }) {
+  const COMPANIES = [{ key: "openai", name: "OpenAI", color: "var(--s1)" }, { key: "anthropic", name: "Anthropic", color: "var(--s2)" }];
+  const [first, now] = [jobs[0], jobs.at(-1)];
+  panel("hiring", { rows: jobs, series: COMPANIES, label: month, yearOf, zero: true, events: [], format: (v) => number(v), axis: (v, digits) => number(v, digits),
+    title: "Liniendiagramm: ausgeschriebene Stellen für Softwareentwicklung bei OpenAI und Anthropic je Monat" });
+  const all = (key) => `${number((now[key] / now[`${key}_all`]) * 100)}\u00a0% der ${number(now[`${key}_all`])}`;
+  $("hiring-text").textContent = `Am ${longDate(now.day)} hatte OpenAI ${number(now.openai)} Stellen für Softwareentwicklung ausgeschrieben, Anthropic ${number(now.anthropic)}. Bei OpenAI sind das ${all("openai")} Anzeigen insgesamt, bei Anthropic ${all("anthropic")}. `
+    + (jobs.length > 1 ? `Im ${month(first.period)} waren es ${number(first.openai)} und ${number(first.anthropic)}.` : "Das ist die erste Zählung. Jeden Monat kommt eine dazu, erst dann ist eine Entwicklung zu sehen.");
+}
+
+function layoffsSection({ layoffs }) {
+  const now = layoffs.at(-1);
+  const share = (r) => (r.ai / r.all) * 100;
+  const top = layoffs.reduce((best, r) => (r.ai > best.ai ? r : best));
+  const upTo = (year) => layoffs.filter((r) => yearOf(r.period) === String(year) && r.period.slice(5) <= now.period.slice(5));
+  const [thisYear, lastYear] = [upTo(yearOf(now.period)), upTo(yearOf(now.period) - 1)];
+  const sum = (rows, key) => rows.reduce((s, r) => s + r[key], 0);
+  const span = now.period.endsWith("-01") ? `Im ${month(now.period)}` : `Von Januar bis ${month(now.period)}`;
+  onSwitch("layoffs-mode", (mode) => {
+    const count = mode === "count";
+    panel("layoffs", { type: "column", zero: true, rows: layoffs.map((r) => ({ period: r.period, value: count ? r.ai : share(r) })), label: month, yearOf, events: [],
+      series: [{ key: "value", name: count ? "mit KI begründete Entlassungen" : "der angekündigten Entlassungen mit KI begründet", color: "var(--s4)" }],
+      title: count ? "Säulendiagramm: in den USA angekündigte Entlassungen, die Unternehmen mit KI begründen, je Monat" : "Säulendiagramm: Anteil der mit KI begründeten an allen in den USA angekündigten Entlassungen in Prozent",
+      format: count ? (v) => number(v) : (v) => `${number(v, 1)}\u00a0%`, axis: count ? (v, digits) => number(v, digits) : percentAxis });
+    $("layoffs-note").textContent = count ? "Von Unternehmen angekündigt, je Monat." : "Anteil an allen angekündigten Entlassungen in Prozent.";
+    $("layoffs-text").textContent = count
+      ? `Im ${month(now.period)} haben Unternehmen in den USA ${number(now.ai)} Entlassungen angekündigt und mit KI begründet, am meisten waren es im ${month(top.period)} mit ${number(top.ai)}. ${span} waren es zusammen ${number(sum(thisYear, "ai"))}`
+        + (lastYear.length === thisYear.length ? `, im gleichen Zeitraum ein Jahr zuvor ${number(sum(lastYear, "ai"))}.` : ".")
+      : `Im ${month(now.period)} wurden ${number(share(now))}\u00a0% der in den USA angekündigten Entlassungen mit KI begründet. ${span} waren es ${number((sum(thisYear, "ai") / sum(thisYear, "all")) * 100)}\u00a0%. Die übrigen hatten andere Gründe, zum Beispiel die Wirtschaftslage oder Schließungen.`;
+  });
+}
+
 /** Hours as people say them: 36 Sek., 4 Min., 2,0 Std. */
 const span = (h) => (h < 1 / 60 ? `${number(h * 3600)} Sek.` : h < 1 ? `${number(h * 60)} Min.` : `${number(h, 1)} Std.`);
 
@@ -221,4 +253,6 @@ loadData("software").then((data) => {
   softwareSection(data);
   postingsSection(data);
 }).catch((error) => { $("software-section").hidden = $("postings-section").hidden = true; showError(error); });
+loadData("ki_stellen").then(hiringSection).catch((error) => { $("hiring-section").hidden = true; showError(error); });
+loadData("ki_entlassungen").then(layoffsSection).catch((error) => { $("layoffs-section").hidden = true; showError(error); });
 loadData("ki").then(progressSection).catch((error) => { $("progress-section").hidden = true; showError(error); });

@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "generated_at": "2027-01-01T12:41:07Z",
+ "checked": "2027-01-01",
+ "jobs": [
+  {
+   "period": "2027-01",
+   "day": "2027-01-01",
+   "openai": 176,
+   "openai_all": 875,
+   "anthropic": 100,
+   "anthropic_all": 736
+  }
+ ]
+}

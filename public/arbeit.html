@@ -116,6 +116,33 @@
       <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="postings-table"></div></details>
     </section>
 
+    <section class="card" id="hiring-section" aria-labelledby="h-hiring">
+      <div class="section-head"><h2 id="h-hiring">Softwareentwicklung: offene Stellen bei OpenAI und Anthropic</h2><p>Ausgeschriebene Stellen weltweit, ein Stand je Monat.</p></div>
+      <div id="hiring"></div>
+      <p class="reading" id="hiring-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Ausgeschriebene Stellen:</b> Anzeigen auf den Karriereseiten der beiden Unternehmen. Eine Anzeige kann für mehrere Stellen stehen, und dieselbe Stelle kann für mehrere Orte ausgeschrieben sein.</p>
+        <p><b>Softwareentwicklung:</b> eigene Zuordnung nach dem Titel der Anzeige. Gezählt ist „Software Engineer“ in allen Varianten, dazu Full Stack, Frontend, Backend, Android, iOS, Daten und maschinelles Lernen. Nicht gezählt sind Forschung, IT-Sicherheit, Hardware, Kundenbetreuung und Teamleitung, auch wenn dort programmiert wird.</p>
+        <p><b>Beginn der Reihe:</b> Januar 2027. Die Karriereseiten zeigen nur den heutigen Stand, Zahlen für frühere Monate liegen uns nicht vor. Gezählt wird immer zu Beginn des Monats.</p>
+        <p><b>Warum diese beiden:</b> Sie entwickeln KI-Systeme, die auch programmieren. Auf andere Unternehmen lassen sich die Zahlen nicht übertragen.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="hiring-table"></div></details>
+    </section>
+
+    <section class="card" id="layoffs-section" aria-labelledby="h-layoffs">
+      <div class="section-head"><h2 id="h-layoffs">Entlassungen in den USA, die mit KI begründet werden</h2><p id="layoffs-note"></p></div>
+      <div class="switch" id="layoffs-mode" role="group" aria-label="Darstellung"><button type="button" value="count" aria-pressed="true">Anzahl</button><button type="button" value="share" aria-pressed="false">Anteil an allen</button></div>
+      <div id="layoffs"></div>
+      <p class="reading" id="layoffs-text"></p>
+      <details><summary>Was genau gezählt wird</summary>
+        <p><b>Angekündigte Entlassungen</b> in allen Branchen, nicht nur in der IT. Die Beratungsfirma Challenger, Gray &amp; Christmas sammelt sie jeden Monat. Es sind Pläne, keine vollzogenen Kündigungen.</p>
+        <p><b>Mit KI begründet</b> heißt: Das Unternehmen hat KI selbst als Grund genannt. Ob KI wirklich der Grund war, zeigt die Zahl nicht.</p>
+        <p><b>Früher:</b> Seit 2023 wird KI als eigener Grund gezählt. 2023 waren es 4.247 Entlassungen, 2024 waren es 12.742. 2025 wurden weitere 20.219 mit neuer Technik begründet, bei der KI nur möglicherweise eine Rolle spielt. Sie sind hier nicht enthalten.</p>
+        <p><b>Deutschland:</b> Eine solche Zählung ist uns für Deutschland nicht bekannt.</p>
+      </details>
+      <details><summary>Werte als Tabelle</summary><div class="table-wrap" id="layoffs-table"></div></details>
+    </section>
+
     <section class="card" id="progress-section" aria-labelledby="h-progress">
       <div class="section-head"><h2 id="h-progress">Wie schnell wird KI besser?</h2><p id="progress-note"></p></div>
       <div class="switch" id="progress-mode" role="group" aria-label="Darstellung"><button type="button" value="tests" aria-pressed="true">Prüfungen</button><button type="button" value="tasks" aria-pressed="false">Länge der Aufgaben</button></div>
@@ -150,7 +177,7 @@
   </main>
   <footer>
     <p>Gestrichelte Linien in den Diagrammen: Agenda 2010 (Reformen am Arbeitsmarkt, angekündigt im März 2003, Hartz IV ab 2005), Finanzkrise (Pleite der Bank Lehman Brothers im September 2008), Corona (März 2020 bis Ende 2022) und ChatGPT (veröffentlicht am 30. November 2022). Sie zeigen nur den Zeitpunkt, nicht, ob das Ereignis der Grund für eine Veränderung war.</p>
-    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a> (Beschäftigte, Arbeitszeit, Berufe, Bevölkerung), <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a> (Arbeitslose, gemeldete Stellen, Softwareentwicklung), <a href="https://doku.iab.de/kurzber/2024/kb2024-05.pdf">IAB</a> (Automatisierbarkeit), <a href="https://www.bundesbank.de">Deutsche Bundesbank</a> (Arbeitslose und Stellen, saisonbereinigt), <a href="https://www.oecd.org">OECD</a> (Arbeitszeit bis 1990), <a href="https://github.com/hiring-lab/job_postings_tracker">Indeed Hiring Lab</a> (Stellenanzeigen, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Monatsmittel selbst berechnet), <a href="https://epoch.ai/benchmarks">Epoch AI</a> und <a href="https://metr.org/time-horizons/">METR</a> (Leistung von KI, CC BY 4.0). Die Schätzung, die Gruppen der Berufe und ihre Automatisierbarkeit sind eigene Berechnungen. <span id="stand"></span></p>
+    <p>Quellen: <a href="https://ec.europa.eu/eurostat">Eurostat</a> (Beschäftigte, Arbeitszeit, Berufe, Bevölkerung), <a href="https://statistik.arbeitsagentur.de">Statistik der Bundesagentur für Arbeit</a> (Arbeitslose, gemeldete Stellen, Softwareentwicklung), <a href="https://doku.iab.de/kurzber/2024/kb2024-05.pdf">IAB</a> (Automatisierbarkeit), <a href="https://www.bundesbank.de">Deutsche Bundesbank</a> (Arbeitslose und Stellen, saisonbereinigt), <a href="https://www.oecd.org">OECD</a> (Arbeitszeit bis 1990), <a href="https://github.com/hiring-lab/job_postings_tracker">Indeed Hiring Lab</a> (Stellenanzeigen, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Monatsmittel selbst berechnet), <a href="https://epoch.ai/benchmarks">Epoch AI</a> und <a href="https://metr.org/time-horizons/">METR</a> (Leistung von KI, CC BY 4.0), Karriereseiten von <a href="https://openai.com/careers/">OpenAI</a> und <a href="https://www.anthropic.com/jobs">Anthropic</a> (ausgeschriebene Stellen), <a href="https://www.challengergray.com/blog/">Challenger, Gray &amp; Christmas</a> (Entlassungen in den USA). Die Schätzung, die Gruppen der Berufe, ihre Automatisierbarkeit und die Zuordnung der Stellen zur Softwareentwicklung sind eigene Berechnungen. <span id="stand"></span></p>
     <p>Auch als <a href="https://github.com/KungFuBrot/Durchblick#android-app">Android-App</a>.</p>
     <p>Privates Projekt ohne Verbindung zu Parteien oder Behörden. Keine Cookies, kein Tracking, keine Anmeldung.</p>
   </footer>

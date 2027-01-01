@@ -25,7 +25,7 @@ test("every page has the same menu and allows no foreign sources", () => {
 
 test("every chart has a short explanation", () => {
   const charts = {
-    "wirtschaft.html": ["long", "share", "growth"], "arbeit.html": ["market", "hours", "jobs", "outlook", "software", "postings", "progress"], "unternehmen.html": ["split", "costs", "dividends", "board", "shares"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
+    "wirtschaft.html": ["long", "share", "growth"], "arbeit.html": ["market", "hours", "jobs", "outlook", "software", "postings", "hiring", "layoffs", "progress"], "unternehmen.html": ["split", "costs", "dividends", "board", "shares"], "rente.html": ["people"], "verteilung.html": ["people", "trend", "firms", "sizes"],
     "staat.html": ["totals", "spending", "revenue", "investment", "whale", "debt-trend", "debt-ranking", "debt-country-chart"],
   };
   for (const [page, ids] of Object.entries(charts)) {

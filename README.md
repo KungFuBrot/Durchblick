@@ -11,7 +11,7 @@
 - **Politics:** what the Bundestag is debating and how each parliamentary group voted. You can show only votes that probably concern you, each with a short neutral note
 - **Parties:** the main points of seven party programmes, by party or by topic
 - **Economy:** growth and prices, and how wages and pensions have changed since 1970
-- **Work:** people at work, unemployed and vacancies side by side, working hours since 1970, what people do for a living, an estimate until 2050 with and without immigration, the job market for software developers compared with the USA, and how fast AI systems improve
+- **Work:** people at work, unemployed and vacancies side by side, working hours since 1970, what people do for a living, an estimate until 2050 with and without immigration, the job market for software developers compared with the USA, open software jobs at OpenAI and Anthropic, layoffs in the USA attributed to AI, and how fast AI systems improve
 - **Companies:** what they spend their money on and how that has changed since 1995, dividends, the pay of DAX board members, and why the DAX rises faster than profits
 - **Rich and poor:** what the richest 1 % and the poorer half own and earn, and how much of all profits goes to the largest companies
 - **Pensions:** how many children and older people there are for everyone of working age, now and until 2070, what became of output, wages and pensions since 1970, and two opposing views of it
